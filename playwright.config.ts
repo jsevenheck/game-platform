@@ -13,6 +13,7 @@ const nodeCommand = process.platform === 'win32' ? `"${process.execPath}"` : pro
 // Dedicated ports keep tests isolated from a developer's running instance.
 const apiPort = Number(process.env.E2E_API_PORT ?? 3100);
 const clientPort = Number(process.env.E2E_CLIENT_PORT ?? 5273);
+const externalBaseURL = process.env.E2E_EXTERNAL_BASE_URL;
 
 export default defineConfig({
   testDir: '.',
@@ -26,7 +27,7 @@ export default defineConfig({
   workers: 2,
   reporter: [['html', { open: 'never' }]],
   use: {
-    baseURL: `http://localhost:${clientPort}`,
+    baseURL: externalBaseURL ?? `http://localhost:${clientPort}`,
     headless: true,
     trace: 'on-first-retry',
   },
@@ -41,23 +42,25 @@ export default defineConfig({
       use: { browserName: 'webkit' },
     },
   ],
-  webServer: [
-    {
-      command: `${nodeCommand} apps/platform/scripts/dev-server.cjs`,
-      port: apiPort,
-      reuseExistingServer: false,
-      env: {
-        E2E_TESTS: '1',
-        PORT: String(apiPort),
-        SOCKET_ALLOWED_ORIGINS: `http://localhost:${clientPort}`,
-      },
-    },
-    {
-      command: `${pnpmCommand} -C apps/platform dev:client --port ${clientPort} --strictPort`,
-      port: clientPort,
-      reuseExistingServer: false,
-      env: { API_PORT: String(apiPort) },
-      stderr: 'ignore',
-    },
-  ],
+  webServer: externalBaseURL
+    ? undefined
+    : [
+        {
+          command: `${nodeCommand} apps/platform/scripts/dev-server.cjs`,
+          port: apiPort,
+          reuseExistingServer: false,
+          env: {
+            E2E_TESTS: '1',
+            PORT: String(apiPort),
+            SOCKET_ALLOWED_ORIGINS: `http://localhost:${clientPort}`,
+          },
+        },
+        {
+          command: `${pnpmCommand} -C apps/platform dev:client --port ${clientPort} --strictPort`,
+          port: clientPort,
+          reuseExistingServer: false,
+          env: { API_PORT: String(apiPort) },
+          stderr: 'ignore',
+        },
+      ],
 });

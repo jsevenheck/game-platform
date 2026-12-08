@@ -78,6 +78,44 @@ jobs:
         env:
           CI: true
 
+      - name: Set up Docker Buildx for PR smoke
+        if: github.event_name == 'pull_request'
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build production image without publishing
+        if: github.event_name == 'pull_request'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          push: false
+          tags: game-platform:pr-smoke
+
+      - name: Smoke test the container and lobby
+        if: github.event_name == 'pull_request'
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          origin=http://127.0.0.1:3302
+          container=$(docker run --detach --publish 127.0.0.1:3302:3002 \
+            --env SOCKET_ALLOWED_ORIGINS="$origin" \
+            --env DB_PATH=/data/blackout/blackout.sqlite \
+            --env IMPOSTER_PERSIST_WORDS=false game-platform:pr-smoke)
+          cleanup() {
+            status=$?
+            if [ "$status" -ne 0 ]; then docker logs "$container" || true; fi
+            docker rm --force "$container" >/dev/null
+          }
+          trap cleanup EXIT
+          for _ in $(seq 1 30); do
+            if curl -fsS --max-time 2 "$origin/health" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS --max-time 2 "$origin/health" | grep -q '"ok":true'
+          E2E_EXTERNAL_BASE_URL="$origin" pnpm exec playwright test \
+            --project=chromium apps/platform/e2e/party-resume.spec.ts \
+            --grep 'player can leave the game view' --retries=0 --workers=1
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
