@@ -116,55 +116,57 @@ async function seat(page: Page, team: string, role: string) {
   await expect(page.locator(`[data-self-role="${role}"]`)).toHaveAttribute('aria-pressed', 'true');
 }
 
-test('lost/delayed real ACKs reconcile team → role and start → signal without a false timeout', async ({
-  browser,
-}) => {
-  const s = await lobby(browser);
-  const host = s.pages[0]!;
-  try {
-    await host.evaluate(() => {
-      window.signalsFault.holdAcks = ['assignTeam', 'startGame', 'giveSignal'];
-      window.signalsFault.holdSend = 'assignTeam';
-    });
-    const red = host.locator('[data-self-team="red"]');
-    await red.focus();
-    await host.keyboard.press('Enter');
-    await expect(red).toBeFocused();
-    await expect(red).toHaveAttribute('aria-disabled', 'true');
-    await expect(host.getByRole('button', { name: '3', exact: true })).toHaveAttribute(
-      'aria-disabled',
-      'true'
-    );
-    await host.keyboard.press('Enter');
-    expect(await host.evaluate(() => window.signalsFault.sent.assignTeam)).toBe(1);
-    await seat(s.pages[1]!, 'red', 'agent');
-    await expect(red).toHaveAttribute('aria-disabled', 'true');
-    await host.evaluate(() => window.signalsFault.releaseSends());
-    await expect(red).toHaveAttribute('aria-pressed', 'true');
-    await expect(red).toBeFocused();
-    await host.locator('[data-self-role="director"]').click();
-    await expect(host.locator('[data-self-role="director"]')).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
-    await expect.poll(() => host.evaluate(() => window.signalsFault.heldAcks)).toBe(1);
-    await seat(s.pages[2]!, 'blue', 'director');
-    await seat(s.pages[3]!, 'blue', 'agent');
-    await host.getByRole('button', { name: 'Start Game', exact: true }).click();
-    await host.getByLabel('Clue word', { exact: true }).fill(' alpha ');
-    await host.getByRole('button', { name: 'Send Signal', exact: true }).click();
-    await expect(s.pages[1]!.locator('.signal-clue strong')).toHaveText('ALPHA');
-    await expect.poll(() => host.evaluate(() => window.signalsFault.heldAcks)).toBe(3);
-    // Observe beyond the real eight-second deadline, with successful ACKs still withheld.
-    await host.waitForTimeout(8200);
-    await expect(host.locator('.signals-action-error')).toHaveCount(0);
-    await expect(host.locator('.signals-app')).toHaveAttribute('aria-busy', 'false');
-    await host.evaluate(() => window.signalsFault.releaseAcks());
-    await expect(host.locator('.signals-action-error')).toHaveCount(0);
-  } finally {
-    await s.close();
+test(
+  'lost/delayed real ACKs reconcile team → role and start → signal without a false timeout',
+  { tag: '@webkit-smoke' },
+  async ({ browser }) => {
+    const s = await lobby(browser);
+    const host = s.pages[0]!;
+    try {
+      await host.evaluate(() => {
+        window.signalsFault.holdAcks = ['assignTeam', 'startGame', 'giveSignal'];
+        window.signalsFault.holdSend = 'assignTeam';
+      });
+      const red = host.locator('[data-self-team="red"]');
+      await red.focus();
+      await host.keyboard.press('Enter');
+      await expect(red).toBeFocused();
+      await expect(red).toHaveAttribute('aria-disabled', 'true');
+      await expect(host.getByRole('button', { name: '3', exact: true })).toHaveAttribute(
+        'aria-disabled',
+        'true'
+      );
+      await host.keyboard.press('Enter');
+      expect(await host.evaluate(() => window.signalsFault.sent.assignTeam)).toBe(1);
+      await seat(s.pages[1]!, 'red', 'agent');
+      await expect(red).toHaveAttribute('aria-disabled', 'true');
+      await host.evaluate(() => window.signalsFault.releaseSends());
+      await expect(red).toHaveAttribute('aria-pressed', 'true');
+      await expect(red).toBeFocused();
+      await host.locator('[data-self-role="director"]').click();
+      await expect(host.locator('[data-self-role="director"]')).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      );
+      await expect.poll(() => host.evaluate(() => window.signalsFault.heldAcks)).toBe(1);
+      await seat(s.pages[2]!, 'blue', 'director');
+      await seat(s.pages[3]!, 'blue', 'agent');
+      await host.getByRole('button', { name: 'Start Game', exact: true }).click();
+      await host.getByLabel('Clue word', { exact: true }).fill(' alpha ');
+      await host.getByRole('button', { name: 'Send Signal', exact: true }).click();
+      await expect(s.pages[1]!.locator('.signal-clue strong')).toHaveText('ALPHA');
+      await expect.poll(() => host.evaluate(() => window.signalsFault.heldAcks)).toBe(3);
+      // Observe beyond the real eight-second deadline, with successful ACKs still withheld.
+      await host.waitForTimeout(8200);
+      await expect(host.locator('.signals-action-error')).toHaveCount(0);
+      await expect(host.locator('.signals-app')).toHaveAttribute('aria-busy', 'false');
+      await host.evaluate(() => window.signalsFault.releaseAcks());
+      await expect(host.locator('.signals-action-error')).toHaveCount(0);
+    } finally {
+      await s.close();
+    }
   }
-});
+);
 
 test('keyboard mark retains focus while pending; unrelated state and late ACK cannot release newer ownership; resume remains playable', async ({
   browser,

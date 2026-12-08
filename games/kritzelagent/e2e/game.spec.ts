@@ -1,4 +1,11 @@
-import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import {
+  expect,
+  test,
+  type Browser,
+  type BrowserContext,
+  type BrowserContextOptions,
+  type Page,
+} from '@playwright/test';
 import type { RoomView } from '../core/src/types';
 
 interface Session {
@@ -7,8 +14,7 @@ interface Session {
 }
 
 async function createParty(page: Page, name: string): Promise<string> {
-  await page.goto('/');
-  await page.getByRole('tab', { name: 'Host a Party' }).click();
+  await page.goto('/?tab=host');
   await page.getByLabel('Your Name').fill(name);
   await page.getByRole('button', { name: 'Create Party', exact: true }).click();
   await page.waitForURL(/\/party\/[A-Z0-9]+/);
@@ -16,8 +22,7 @@ async function createParty(page: Page, name: string): Promise<string> {
 }
 
 async function joinParty(page: Page, name: string, inviteCode: string): Promise<void> {
-  await page.goto('/');
-  await page.getByRole('tab', { name: 'Join with Code' }).click();
+  await page.goto('/?tab=join');
   await page.getByLabel('Your Name').fill(name);
   await page.getByLabel('Invite Code').fill(inviteCode);
   await page.getByRole('button', { name: 'Join Party', exact: true }).click();
@@ -27,10 +32,11 @@ async function joinParty(page: Page, name: string, inviteCode: string): Promise<
 async function createSession(
   browser: Browser,
   observePage?: (page: Page) => void,
-  playerCount = 5
+  playerCount = 5,
+  contextOptions?: BrowserContextOptions
 ): Promise<Session> {
   const contexts = await Promise.all(
-    Array.from({ length: playerCount }, () => browser.newContext())
+    Array.from({ length: playerCount }, () => browser.newContext(contextOptions))
   );
   const pages = await Promise.all(contexts.map((context) => context.newPage()));
   pages.forEach((page) => observePage?.(page));
@@ -114,6 +120,114 @@ async function completeDrawing(session: Session): Promise<void> {
 }
 
 test.describe('Kritzelagent game', () => {
+  test(
+    'keeps accepted mobile drawing and continues after the drawer reconnects',
+    { tag: '@webkit-smoke' },
+    async ({ browser, browserName }) => {
+      const rooms = new Map<Page, RoomView>();
+      const session = await createSession(
+        browser,
+        (page) => {
+          page.on('websocket', (socket) =>
+            socket.on('framereceived', ({ payload }) => {
+              const prefix = '42/g/kritzelagent,';
+              if (typeof payload !== 'string' || !payload.startsWith(prefix)) return;
+              const [event, room] = JSON.parse(payload.slice(prefix.length));
+              if (event === 'roomUpdate') rooms.set(page, room);
+            })
+          );
+        },
+        5,
+        { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
+      );
+      const [host] = session.pages;
+      const notice = (page: Page) => page.getByRole('dialog', { name: 'Your turn to draw!' });
+      const activeDrawer = async () => {
+        let active: Page[] = [];
+        await expect
+          .poll(async () => {
+            const visible = await Promise.all(
+              session.pages.map((page) => notice(page).isVisible())
+            );
+            active = session.pages.filter((_, index) => visible[index]);
+            return active.length;
+          })
+          .toBe(1);
+        return active[0]!;
+      };
+      const draw = async (page: Page) => {
+        await notice(page).getByRole('button', { name: 'Start drawing' }).tap();
+        const canvas = page.getByRole('img', { name: 'Shared doodle canvas' });
+        await canvas.scrollIntoViewIfNeeded();
+        const box = (await canvas.boundingBox())!;
+        const point = (fraction: number) => ({
+          x: Math.round(box.x + box.width * fraction),
+          y: Math.round(box.y + box.height * fraction),
+        });
+        if (browserName === 'chromium') {
+          const input = await page.context().newCDPSession(page);
+          try {
+            await input.send('Input.dispatchTouchEvent', {
+              type: 'touchStart',
+              touchPoints: [point(0.25)],
+            });
+            for (const fraction of [0.4, 0.6, 0.75]) {
+              await input.send('Input.dispatchTouchEvent', {
+                type: 'touchMove',
+                touchPoints: [point(fraction)],
+              });
+            }
+            await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+          } finally {
+            await input.detach();
+          }
+        } else {
+          // Playwright exposes touch taps, but not a WebKit touch drag. Use a real pointer drag.
+          const start = point(0.25);
+          const end = point(0.75);
+          await page.mouse.move(start.x, start.y);
+          await page.mouse.down();
+          await page.mouse.move(end.x, end.y, { steps: 5 });
+          await page.mouse.up();
+        }
+      };
+      try {
+        await launchGame(session);
+        await host!.getByRole('button', { name: 'Start game', exact: true }).tap();
+        const first = await activeDrawer();
+        const witness = session.pages.find((page) => page !== first)!;
+        await expect
+          .poll(() => rooms.get(witness)?.players.filter((p) => p.connected).length)
+          .toBe(5);
+        const firstId = rooms.get(witness)!.activePlayerId;
+        expect(firstId).toBeTruthy();
+        await draw(first);
+        await expect.poll(() => rooms.get(witness)?.strokes.length).toBe(1);
+        const stroke = rooms.get(witness)!.strokes[0];
+        expect(stroke!.points.length).toBeGreaterThanOrEqual(2);
+        const matchUrl = first.url();
+        rooms.delete(first);
+        await first.goto('about:blank');
+        await expect
+          .poll(() => rooms.get(witness)?.players.find((p) => p.id === firstId)?.connected)
+          .toBe(false);
+        await first.goto(matchUrl);
+        await expect
+          .poll(() => rooms.get(witness)?.players.find((p) => p.id === firstId)?.connected)
+          .toBe(true);
+        await expect.poll(() => rooms.get(first)?.strokes).toEqual([stroke]);
+        await expect(first.getByRole('img', { name: 'Shared doodle canvas' })).toBeVisible();
+        const next = await activeDrawer();
+        expect(next).not.toBe(first);
+        await draw(next);
+        await expect.poll(() => rooms.get(first)?.strokes.length).toBe(2);
+        expect(rooms.get(first)!.strokes[0]).toEqual(stroke);
+      } finally {
+        await closeSession(session);
+      }
+    }
+  );
+
   test('finishes voting when only one participant and a resumed spectator remain', async ({
     browser,
   }) => {

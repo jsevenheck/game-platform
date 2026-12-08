@@ -4,6 +4,15 @@ Historische Review-Basis: `origin/main` `ad8cee9f4a365bde53770b1996b57cb2eb7f9e2
 
 Historische Review-Gates (04.11.2026): Unit-Tests 658/658, Chromium-E2E 73/73 ohne Retries, Lint, Format, Typecheck, Game-Typecheck, Build und `pnpm audit --audit-level=high` bestanden. Ein moderates Advisory in der Dev-Abhängigkeit `minimatch` war damals noch offen. Produktionsbuild lokal per HTTP und Desktop-/Mobile-Browser geprüft; kein Deployment. Docker-Build/-Runtime weiterhin nicht verifiziert.
 
+## Gezielte Browser-Abnahme für PR #30
+
+- Die CI führt zusätzlich zur vollständigen Chromium-Suite zwei markierte Tests unter WebKit aus:
+  Kritzelagent behält den bestätigten Strich nach Reconnect und akzeptiert den nächsten Zug;
+  Secret Signals bleibt bei verzögerten Serverbestätigungen ohne falschen Timeout spielbar.
+- Kritzelagent nutzt in Chromium Touch-Gesten, in WebKit Touch-Taps und einen Pointer-Drag
+  im mobilen Browserkontext. Ein echter iPhone-Test bleibt offen.
+- Lokal gezielt: `pnpm exec playwright test --project=webkit-smoke`.
+
 ## Dependency-Refresh und Mehrspieler-Abnahme (08.12.2026)
 
 - Bestehender PR #30: pnpm-Workspace und Lockfile aktualisiert, einschließlich Vue Router 5,

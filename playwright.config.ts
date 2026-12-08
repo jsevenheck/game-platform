@@ -35,6 +35,11 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
+    {
+      name: 'webkit-smoke',
+      grep: /@webkit-smoke/,
+      use: { browserName: 'webkit' },
+    },
   ],
   webServer: [
     {
