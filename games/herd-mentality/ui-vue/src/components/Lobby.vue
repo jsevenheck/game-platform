@@ -47,8 +47,9 @@ const connected = computed(() => props.players.filter((player) => player.connect
     <ul class="ui-player-list mt-4" :aria-label="t('herd-mentality.lobby.players')">
       <li v-for="player in players" :key="player.id" class="ui-player-item">
         <span class="ui-avatar" aria-hidden="true">{{ player.name.charAt(0).toUpperCase() }}</span>
-        <span>{{ player.name }}</span
-        ><span v-if="player.isHost" class="ui-badge">{{ t('herd-mentality.lobby.host') }}</span>
+        <span>{{ player.name }}</span><span v-if="player.isHost" class="ui-badge">{{
+          t('herd-mentality.lobby.host')
+        }}</span>
         <span v-if="!player.connected" class="ui-badge">{{
           t('herd-mentality.lobby.disconnected')
         }}</span>

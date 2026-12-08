@@ -200,8 +200,11 @@ onBeforeUnmount(() => {
     tabindex="-1"
   >
     <div v-if="store.errorMessage" class="ui-panel herd-error" role="alert" aria-live="assertive">
-      <span>{{ localizeError(store.errorMessage, 'herd-mentality') }}</span
-      ><button class="ui-btn-secondary" type="button" @click="store.clearError">
+      <span>{{ localizeError(store.errorMessage, 'herd-mentality') }}</span><button
+        class="ui-btn-secondary"
+        type="button"
+        @click="store.clearError"
+      >
         {{ t('herd-mentality.dismiss') }}
       </button>
     </div>

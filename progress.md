@@ -4,6 +4,20 @@ Historische Review-Basis: `origin/main` `ad8cee9f4a365bde53770b1996b57cb2eb7f9e2
 
 Historische Review-Gates (04.11.2026): Unit-Tests 658/658, Chromium-E2E 73/73 ohne Retries, Lint, Format, Typecheck, Game-Typecheck, Build und `pnpm audit --audit-level=high` bestanden. Ein moderates Advisory in der Dev-Abhängigkeit `minimatch` war damals noch offen. Produktionsbuild lokal per HTTP und Desktop-/Mobile-Browser geprüft; kein Deployment. Docker-Build/-Runtime weiterhin nicht verifiziert.
 
+## Dependency-Refresh und Mehrspieler-Abnahme (08.12.2026)
+
+- Bestehender PR #30: pnpm-Workspace und Lockfile aktualisiert, einschließlich Vue Router 5,
+  Vite 8, Playwright und SQLite. TypeScript bleibt auf 6.0.3 (`typescript-eslint` unterstützt
+  nur `<6.1`), Node-Typen auf der 24er-Linie passend zur CI-/Docker-Runtime.
+- GitHub Actions auf verifizierte Release-SHAs aktualisiert; Auslöser, Freigaben und
+  Veröffentlichung unverändert. Vier Vue-Dateien an den neuen Formatter angepasst.
+- Lokal: format, lint, Plattform- und Game-Typechecks, Produktionsbuild und beide pnpm-Audits
+  bestanden. Keine bekannten Findings im Gesamt- oder Produktionsgraphen beim Audit.
+- 718 Unit-Tests, 81 Chromium-E2E und 18 separate Tests gegen den gebauten Server bestanden.
+  Die Produktionssuite prüft Kritzelagent-Zeichnen mit nativen Pointer-Ereignissen und
+  Reconnect sowie die Secret-Signals-Flows mit verlorenen/verzögerten Bestätigungen.
+- Keine neue gehostete CI, kein Docker-Build (Daemon nicht erreichbar), kein Merge oder Deployment.
+
 ## Double-Check-Nachbesserungen (08.11.2026)
 
 Aktueller Branch: `fix/kritzelagent-turn-feedback`, unverändert von der unten

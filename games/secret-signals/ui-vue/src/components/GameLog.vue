@@ -21,8 +21,7 @@ const reversedLog = computed(() => [...(store.room?.log ?? [])].reverse());
             aria-hidden="true"
           />
           <span class="sr-only">{{ t(`secret-signals.teams.${entry.teamColor}`) }}</span>
-          <strong>{{ entry.signal.word }}</strong
-          ><span>{{ entry.signal.number }}</span>
+          <strong>{{ entry.signal.word }}</strong><span>{{ entry.signal.number }}</span>
         </div>
         <ul class="log-cards">
           <li
