@@ -13,4 +13,10 @@ next session, yours or a teammate's, starts from it instead of digging again.
 Commit this folder and `.claude/settings.json` once. After that, commit new
 learnings with the change they came from. Learnings are short summaries, never
 transcripts, and plain markdown without trail installed. What
-`.trail/.gitignore` lists stays on each machine.
+`.trail/.gitignore` lists stays on each machine, except for the committed
+wiring stamp. It records the shared setup intent (`global: false`), not graph
+content. On a fresh checkout, use Trail 0.30.5, run `trail build`, and restart
+the MCP client once the graph exists. The MCP registration pins that same
+version; update it and regenerate the wiring stamp together when upgrading.
+The generated launchers retain upstream compatibility aliases, but the
+repository no longer registers or requires the legacy Graft tool.

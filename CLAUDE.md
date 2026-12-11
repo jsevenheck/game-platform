@@ -238,11 +238,7 @@ The platform runs as **exactly one process**. Parties, matches, game rooms and r
 
 See [docs/adding-a-new-game.md](docs/adding-a-new-game.md) for the full guide: folder structure, server module contract, `PlatformAdapter.vue` pattern, platform registration points, design system usage, and the integration checklist.
 
-## Skills
+## Agent tooling
 
-Skills are split across two directories depending on which agent uses them:
-
-- **`.claude/skills/`** — skills for Claude (this agent). When a task falls within a skill's domain, read the corresponding `.claude/skills/<name>/SKILL.md` and follow its procedures.
-- **`.agents/skills/`** — skills for other coding agents (e.g. `pi`). These are maintained separately and should not be used by Claude unless explicitly instructed.
-
-Available `.claude/skills/`: `frontend-design`, `pinia`, `playwright-best-practices`, `playwright-cli`, `pnpm`, `tailwind-design-system`, `ui-ux-pro-max`, `vite`, `vitest`, `vue-best-practices`, `vue-pinia-best-practices`, `websocket-engineer`.
+Use the Trail workflow in `AGENTS.md` for repository context. Agent skills
+are managed outside this repository.
