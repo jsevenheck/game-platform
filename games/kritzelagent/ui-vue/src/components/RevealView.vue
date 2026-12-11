@@ -51,8 +51,7 @@ const formatPoints = (points: number) =>
     <h3 class="mt-5 text-lg font-semibold">{{ t('kritzelagent.reveal.votes') }}</h3>
     <ul class="kritzelagent-vote-results">
       <li v-for="entry in room.voteCounts" :key="entry.playerId">
-        <span>{{ entry.name }}</span
-        ><strong>{{ entry.votes }}</strong>
+        <span>{{ entry.name }}</span><strong>{{ entry.votes }}</strong>
       </li>
     </ul>
     <ScoreStandings

@@ -8,3 +8,5 @@ pnpm-lock.yaml
 .pi/
 .agents/
 .claude/
+# Generated Trail cache (not source).
+.trail/cache/
