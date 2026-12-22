@@ -82,7 +82,7 @@ onBeforeUnmount(() => {
 <template>
   <main class="home-root">
     <div class="home-card" :class="activeTab === 'browse' ? 'home-card-wide' : 'home-card-compact'">
-      <div class="home-language">
+      <div class="home-language" :class="{ 'home-language-inline': activeTab !== 'browse' }">
         <LanguageSwitcher />
       </div>
 
@@ -112,17 +112,17 @@ onBeforeUnmount(() => {
       </div>
 
       <div
-        v-if="store.sessionEndedNotice"
+        v-if="store.sessionNotice"
         class="home-session-notice"
         role="status"
         data-testid="session-ended-notice"
       >
-        <p>{{ t('session.ended') }}</p>
+        <p>{{ store.sessionNotice === 'removed' ? t('party.removed') : t('session.ended') }}</p>
         <button
           type="button"
           class="ui-btn-ghost home-session-notice-dismiss"
           :aria-label="t('common.dismiss')"
-          @click="store.sessionEndedNotice = false"
+          @click="store.sessionNotice = null"
         >
           ×
         </button>
@@ -283,8 +283,15 @@ onBeforeUnmount(() => {
   z-index: 1;
 }
 
-/* On phones the absolutely placed switcher would sit on top of the wrapped title;
-   put it in the flow above the hero instead. */
+/* On phones and in the narrow Host/Join card the absolutely placed switcher would
+   sit on top of the title; put it in the flow above the hero instead. */
+.home-language-inline {
+  position: static;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
 @media (max-width: 640px), (pointer: coarse) {
   .home-language {
     position: static;
@@ -300,7 +307,8 @@ onBeforeUnmount(() => {
 }
 
 .home-title {
-  font-size: 1.625rem;
+  /* The one-word German title must fit a 320px screen. */
+  font-size: clamp(1.25rem, 5.9vw, 1.625rem);
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--color-foreground);

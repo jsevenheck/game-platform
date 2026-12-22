@@ -57,8 +57,11 @@ export const usePartyStore = defineStore('platform-party', () => {
   const playerId = ref<string | null>(null);
   const playerName = ref<string | null>(null);
   const resumeToken = ref<string | null>(null);
-  /** Shown once on the home screen after a stored session turned out to be gone. */
-  const sessionEndedNotice = ref(false);
+  /**
+   * Why the player landed on the home screen without leaving on their own: the
+   * party is gone (`ended`) or an admin removed them (`removed`). Shown once.
+   */
+  const sessionNotice = ref<'ended' | 'removed' | null>(null);
   const persistenceUnavailable = ref(false);
   let memorySession: PersistedSession | null = null;
   let sessionRead = false;
@@ -166,9 +169,9 @@ export const usePartyStore = defineStore('platform-party', () => {
   }
 
   /** Drop a session that can no longer be resumed and tell the player why. */
-  function endSession(): void {
+  function endSession(reason: 'ended' | 'removed' = 'ended'): void {
     clearSession();
-    sessionEndedNotice.value = true;
+    sessionNotice.value = reason;
   }
 
   return {
@@ -185,7 +188,7 @@ export const usePartyStore = defineStore('platform-party', () => {
     loadSession,
     clearSession,
     endSession,
-    sessionEndedNotice,
+    sessionNotice,
     persistenceUnavailable,
   };
 });

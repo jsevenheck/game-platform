@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount, shallowRef } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { isTerminalResumeError, usePartyStore } from '../stores/party';
@@ -30,6 +30,15 @@ useModalDialog(leaveDialogRef, { onEscape: () => (showLeaveConfirm.value = false
 // When it changes, Vue re-mounts the game adapter with the new match.
 const matchKey = computed(() => store.party?.activeMatch?.matchKey ?? null);
 const namespace = computed(() => store.party?.activeMatch?.namespace ?? `/g/${props.gameId}`);
+
+// The running match decides which game is shown, not the URL: a player who was
+// offline while the host switched games resumes with a stale route.
+const activeGameId = computed(() => store.party?.activeMatch?.gameId ?? props.gameId);
+watch(activeGameId, () => {
+  gameComponent.value = null;
+  loadError.value = '';
+  void loadGameComponent();
+});
 
 // Platform callbacks passed down to the game adapter
 async function onReplayGame(): Promise<void> {
@@ -65,18 +74,29 @@ function handlePartyUpdate(view: Parameters<typeof store.applyPartyUpdate>[0]) {
       socket.emit('ackReturnedToLobby', { playerId: store.playerId });
     }
     router.push(`/party/${props.inviteCode}`);
+    return;
+  }
+
+  if (view.activeMatch && view.activeMatch.gameId !== props.gameId) {
+    router.replace(`/party/${props.inviteCode}/game/${view.activeMatch.gameId}`);
   }
 }
 
+function reloadPage(): void {
+  window.location.reload();
+}
+
 function handlePartyKicked(): void {
-  store.clearSession();
+  store.endSession('removed');
   router.push('/');
 }
 
 async function loadGameComponent(retries = 2): Promise<void> {
-  const game = getClientGame(props.gameId);
+  const gameId = activeGameId.value;
+  const isCurrent = () => isActive() && gameId === activeGameId.value;
+  const game = getClientGame(gameId);
   if (!game) {
-    loadError.value = t('gameView.unknownGame', { id: props.gameId });
+    loadError.value = t('gameView.unknownGame', { id: gameId });
     return;
   }
 
@@ -84,7 +104,7 @@ async function loadGameComponent(retries = 2): Promise<void> {
   for (let i = 0; i <= retries; i++) {
     try {
       const mod = await game.loadClient();
-      if (!isActive()) return;
+      if (!isCurrent()) return;
       gameComponent.value = mod.default;
       loadError.value = '';
       return;
@@ -97,7 +117,7 @@ async function loadGameComponent(retries = 2): Promise<void> {
     }
   }
 
-  if (isActive()) loadError.value = t('gameView.loadFailed', { reason: String(lastError) });
+  if (isCurrent()) loadError.value = t('gameView.loadFailed', { reason: String(lastError) });
 }
 
 // Initial reload and reconnect share one bounded, cancellable resume path.
@@ -201,6 +221,9 @@ onBeforeUnmount(() => {
       <span class="game-state-icon">⚠️</span>
       <p class="game-state-title">{{ t('gameView.loadFailedTitle') }}</p>
       <p class="game-state-msg">{{ loadError }}</p>
+      <button type="button" class="ui-btn-secondary game-state-action" @click="reloadPage">
+        {{ t('gameView.reload') }}
+      </button>
     </div>
 
     <div v-else-if="!gameComponent || !matchKey" class="game-state-screen">
@@ -352,6 +375,10 @@ onBeforeUnmount(() => {
   color: var(--color-muted-foreground);
   text-align: center;
   max-width: 320px;
+}
+
+.game-state-action {
+  margin-top: 1rem;
 }
 
 @keyframes spin {

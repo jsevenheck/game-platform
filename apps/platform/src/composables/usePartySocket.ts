@@ -83,9 +83,10 @@ export const PARTY_ACK_TIMEOUT_MS = 10_000;
 export function usePartySocket(apiBaseUrl?: string): PartySocket {
   if (!socket) {
     const base = apiBaseUrl ?? '';
-    socket = io(`${base}/party`, {
+    const created = io(`${base}/party`, {
       autoConnect: false,
     }) as PartySocket;
+    socket = created;
     socket.on('connect', () => {
       partyConnectionLost.value = false;
       partyServerRestarting.value = false;
@@ -95,6 +96,10 @@ export function usePartySocket(apiBaseUrl?: string): PartySocket {
     });
     socket.on('disconnect', (reason) => {
       partyConnectionLost.value = reason !== 'io client disconnect';
+      // Socket.IO never reconnects on its own after the server closed the
+      // socket (admin kick or cleanup), which would leave the player behind
+      // the "reconnecting" banner for good.
+      if (reason === 'io server disconnect') created.connect();
     });
     socket.on('connect_error', () => {
       partyConnectionLost.value = true;

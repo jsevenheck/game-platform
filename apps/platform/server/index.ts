@@ -20,6 +20,7 @@ import { getTrustedProxyHops, resolveClientIp } from './observability/clientIp';
 import { createSocketOriginPolicy } from './observability/socketOrigin';
 
 const app = express();
+app.disable('x-powered-by');
 const httpServer = createServer(app);
 const serverLogger = createComponentLogger('platform-server');
 

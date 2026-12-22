@@ -61,7 +61,8 @@ function gameDescription(id: string): string {
 }
 
 function avatarBg(name: string): string {
-  const palette = ['#8b5cf6', '#06b6d4', '#f97316', '#e11d48', '#22c55e', '#f59e0b', '#3b82f6'];
+  // Light enough for the dark initials on top.
+  const palette = ['#a78bfa', '#06b6d4', '#f97316', '#fb7185', '#22c55e', '#f59e0b', '#60a5fa'];
   let hash = 0;
   for (let i = 0; i < name.length; i++) {
     hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
@@ -143,9 +144,9 @@ function handlePartyUpdate(view: Parameters<typeof store.applyPartyUpdate>[0]) {
   }
 }
 
-function handlePartyKicked(data: { reason: string }): void {
-  store.clearSession();
-  error.value = data.reason || t('party.removed');
+function handlePartyKicked(): void {
+  // This view is about to unmount, so the home screen has to explain why.
+  store.endSession('removed');
   router.push('/');
 }
 
@@ -254,7 +255,7 @@ onBeforeUnmount(() => {
               class="ui-avatar"
               :style="{
                 background: member.connected ? avatarBg(member.name) : 'var(--color-elevated)',
-                color: member.connected ? '#fff' : 'var(--color-muted)',
+                color: member.connected ? 'var(--color-canvas)' : 'var(--color-muted)',
               }"
             >
               {{ avatarInitials(member.name) }}
@@ -262,7 +263,7 @@ onBeforeUnmount(() => {
             <span class="flex-1 font-semibold text-sm">{{ member.name }}</span>
             <span
               v-if="member.playerId === store.party?.hostPlayerId"
-              class="ui-badge bg-accent text-white"
+              class="ui-badge bg-accent text-canvas"
               >{{ t('party.host') }}</span
             >
             <span v-if="!member.connected" class="party-away-badge">{{ t('party.away') }}</span>
@@ -415,6 +416,13 @@ onBeforeUnmount(() => {
   padding: 0.4rem 1rem;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-pill);
+}
+
+/* Phones: the player list right below shows the same count. */
+@media (max-width: 479px) {
+  .party-player-count {
+    display: none;
+  }
 }
 
 /* ── In-progress banner ── */
@@ -603,7 +611,7 @@ onBeforeUnmount(() => {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.7);
+  background: currentColor;
   animation: pulse 1s ease-in-out infinite;
 }
 

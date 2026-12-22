@@ -91,21 +91,28 @@ export const useGameStore = defineStore('secret-signals-game', () => {
       resumeToken: resumeToken.value,
       name: playerName.value,
     };
-    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    } catch {
+      // Storage can be blocked; the match stays playable without it.
+    }
   }
 
   function loadSession(): StoredSession | null {
-    const raw = localStorage.getItem(SESSION_KEY);
-    if (!raw) return null;
     try {
-      return JSON.parse(raw) as StoredSession;
+      const raw = localStorage.getItem(SESSION_KEY);
+      return raw ? (JSON.parse(raw) as StoredSession) : null;
     } catch {
       return null;
     }
   }
 
   function clearSession() {
-    localStorage.removeItem(SESSION_KEY);
+    try {
+      localStorage.removeItem(SESSION_KEY);
+    } catch {
+      /* Storage can be blocked. */
+    }
     reset();
   }
 

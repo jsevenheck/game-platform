@@ -161,4 +161,21 @@ test.describe('platform party resume', () => {
     await ctx2.close();
     await ctx3.close();
   });
+
+  test('a stale game URL shows the match that is actually running', async ({ browser }) => {
+    const contexts = await Promise.all([browser.newContext(), browser.newContext()]);
+    const [host, guest] = await Promise.all(contexts.map((context) => context.newPage()));
+
+    const inviteCode = await createParty(host!, 'Alice');
+    await joinParty(guest!, 'Bob', inviteCode);
+    await launchGame(host!, 'Estimate');
+    await guest!.waitForURL(/\/game\/estimate/, { timeout: 15_000 });
+
+    // The guest slept through a game switch and comes back on the old route.
+    await guest!.goto(`/party/${inviteCode}/game/scout`);
+    await expect(guest!.getByTestId('estimate-lobby')).toBeVisible({ timeout: 15_000 });
+    await expect(guest!).toHaveURL(new RegExp(`/party/${inviteCode}/game/estimate$`));
+
+    await Promise.all(contexts.map((context) => context.close()));
+  });
 });
