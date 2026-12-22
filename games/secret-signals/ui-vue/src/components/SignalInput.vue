@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MAX_SIGNAL_NUMBER } from '@shared/constants';
+import { MAX_SIGNAL_LENGTH, MAX_SIGNAL_NUMBER } from '@shared/constants';
 import type { TeamColor } from '@shared/types';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -47,7 +47,7 @@ function submit() {
         autocomplete="off"
         autocapitalize="characters"
         spellcheck="false"
-        maxlength="100"
+        :maxlength="MAX_SIGNAL_LENGTH"
       />
     </div>
     <div class="number-field">

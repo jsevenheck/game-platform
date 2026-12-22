@@ -116,6 +116,7 @@ export const de: SecretSignalsMessages = {
     only_host_can_skip: 'Nur der Host kann überspringen.',
     player_not_found: 'Spieler nicht gefunden.',
     signal_cannot_match_a_word_on_the_board: 'Das Signal darf kein Wort auf dem Brett sein.',
+    signal_is_too_long: 'Das Signal ist zu lang.',
     signal_must_be_a_single_word: 'Das Signal muss ein einzelnes Wort sein.',
     unauthorized: 'Dazu bist du nicht berechtigt.',
     number_must_be_n_n: 'Die Zahl muss zwischen {0} und {1} liegen.',

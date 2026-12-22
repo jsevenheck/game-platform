@@ -20,6 +20,7 @@ import {
   recordNamespaceConnection,
   recordNamespaceDisconnect,
 } from '../../../../apps/platform/server/observability/socketNamespaceMetrics';
+import { createAbsentPlayerRecheck } from '../../../../apps/platform/server/party/gameAuth';
 import { getPartyByActiveMatch } from '../../../../apps/platform/server/party/partyStore';
 import type { PartyMember } from '../../../../apps/platform/server/party/types';
 import {
@@ -249,6 +250,9 @@ export function registerScout(io: Server, namespace = '/g/scout'): void {
   const nsp = io.of(namespace);
   const gameLogger = createComponentLogger('game-server', { gameId, namespace });
   const socketEventDebugEnabled = readLoggingConfig().socketEvents;
+  const absentPlayerRecheck = createAbsentPlayerRecheck((err) =>
+    gameLogger.error({ err }, 'absent player recheck failed')
+  );
 
   nsp.use((socket, next) => {
     const auth = socket.handshake.auth || {};
@@ -323,6 +327,14 @@ export function registerScout(io: Server, namespace = '/g/scout'): void {
               !authorization.hostConnected
             );
             broadcastRoom(nsp, existingRoom);
+            absentPlayerRecheck.schedule(existingRoom.code, () => {
+              if (getRoom(existingRoom.code) !== existingRoom) return;
+              if (!handlePlayerDisconnected(existingRoom)) return;
+              broadcastRoom(nsp, existingRoom);
+              if (existingRoom.phase === 'ended') {
+                scheduleRoomCleanup(existingRoom.code, ROOM_ENDED_CLEANUP_MS);
+              }
+            });
             socketLogger.info(
               { roomCode: existingRoom.code, playerId: player.id, sessionId, resumed: true },
               'player rejoined scout room'

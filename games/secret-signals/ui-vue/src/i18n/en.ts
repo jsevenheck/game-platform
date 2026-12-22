@@ -112,6 +112,7 @@ export const en = {
     only_host_can_skip: 'Only the host can skip.',
     player_not_found: 'Player not found.',
     signal_cannot_match_a_word_on_the_board: 'The signal cannot match a word on the board.',
+    signal_is_too_long: 'The signal is too long.',
     signal_must_be_a_single_word: 'The signal must be a single word.',
     unauthorized: 'You are not allowed to do that.',
     number_must_be_n_n: 'The number must be {0}–{1}.',

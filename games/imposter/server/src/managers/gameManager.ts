@@ -12,6 +12,7 @@ import {
   MIN_TARGET_SCORE,
   MAX_TARGET_SCORE,
 } from '../../../core/src/constants';
+import { getOwnPlayer } from '../../../../../apps/platform/server/party/gameAuth';
 import { getRandomInt, shuffle } from '../utils/helpers';
 import { getGlobalWordLibrary } from '../utils/wordLibrary';
 
@@ -37,7 +38,12 @@ export function initGameState(room: Room): void {
 
 export function setInfiltratorCount(room: Room, count: number): string | null {
   const connectedCount = Object.values(room.players).filter((player) => player.connected).length;
-  if (count < 0 || count > MAX_INFILTRATOR_COUNT || count >= connectedCount) {
+  if (
+    !Number.isInteger(count) ||
+    count < 0 ||
+    count > MAX_INFILTRATOR_COUNT ||
+    count >= connectedCount
+  ) {
     return `Infiltrator count must be between 0 and ${Math.min(MAX_INFILTRATOR_COUNT, Math.max(connectedCount - 1, 0))}`;
   }
 
@@ -208,7 +214,7 @@ export function submitVote(room: Room, voterId: string, targetId: string): strin
     return 'Player not found or disconnected';
   }
 
-  if (!room.players[targetId]) {
+  if (!getOwnPlayer(room.players, targetId)) {
     return 'Target player not found';
   }
 
@@ -353,12 +359,17 @@ function getDescriptionOrder(room: Room): string[] {
 }
 
 function advanceDescriptionTurn(room: Room): void {
-  const nextPlayerId = getDescriptionOrder(room).find(
-    (playerId) => room.descriptions[playerId] === undefined
-  );
+  // Players who are offline when their turn comes up are skipped — unless
+  // nobody is connected, so a shared connection drop does not burn the phase.
+  const skipDisconnected = getConnectedPlayerOrder(room).length > 0;
 
-  if (nextPlayerId) {
-    room.currentDescriberId = nextPlayerId;
+  for (const playerId of getDescriptionOrder(room)) {
+    if (room.descriptions[playerId] !== undefined) continue;
+    if (skipDisconnected && !room.players[playerId]?.connected) {
+      room.descriptions[playerId] = '';
+      continue;
+    }
+    room.currentDescriberId = playerId;
     return;
   }
 
