@@ -31,7 +31,7 @@ const winnerName = computed(() => {
 
     <div
       v-if="winnerName"
-      class="rounded-md bg-blackout px-8 py-3 text-xl font-semibold text-white"
+      class="rounded-md bg-blackout-hover px-8 py-3 text-xl font-semibold text-white"
     >
       {{ t('blackout.scoreboard.gotItRight', { name: winnerName }) }}
     </div>
@@ -48,7 +48,7 @@ const winnerName = computed(() => {
       >
         <span class="min-w-8 font-semibold text-muted-foreground">#{{ index + 1 }}</span>
         <span class="flex-1 text-foreground">{{ player.name }}</span>
-        <span class="text-xl font-bold text-blackout">{{ player.score }}</span>
+        <span class="text-xl font-bold text-blackout-text">{{ player.score }}</span>
       </div>
     </div>
 

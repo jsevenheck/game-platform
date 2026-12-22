@@ -73,7 +73,9 @@ Game UI source is scanned via `@source` directives so Tailwind generates classes
 
 ### Shared component classes (`@layer components`)
 
-`ui-shell-header`, `ui-panel`, `ui-overlay`, `ui-dialog`, `ui-btn-primary`, `ui-btn-secondary`, `ui-btn-ghost`, `ui-btn-danger`, `ui-input`, `ui-badge`, `ui-stepper-btn`, `ui-section-label`, `ui-game-card`, `ui-game-card-selected`, `ui-game-card-banner`, `ui-game-card-body`, `ui-player-item`, `ui-avatar`, `ui-tab-group`, `ui-tab`, `ui-progress-track`, `ui-progress-fill`.
+`ui-shell-header`, `ui-panel`, `ui-overlay`, `ui-dialog`, `ui-btn-primary`, `ui-btn-secondary`, `ui-btn-ghost`, `ui-btn-danger`, `ui-input`, `ui-badge`, `ui-stepper-btn`, `ui-section-label`, `ui-game-card`, `ui-game-card-selected`, `ui-game-card-banner`, `ui-game-card-body`, `ui-player-list`, `ui-player-item`, `ui-avatar`, `ui-tab-group`, `ui-tab`, `ui-progress-track`, `ui-progress-fill`.
+
+`ui-btn-primary` has a dark label, because white on the orange accent fails WCAG AA. A game that overrides the background with a dark accent (violet, crimson) must set `color: white` in the same rule.
 
 Avoid Tailwind `!important` arbitrary classes like `bg-flip7!`. Prefer scoped `<style>` blocks in Vue SFCs.
 
@@ -152,7 +154,7 @@ Every game server module exposes:
 
 `apps/platform/server/party/gameAuth.ts` exports `authorizePartyJoin`, `syncRoomHostAfterJoin`, and supporting helpers (`assignHost`, `clearHost`, `isConnectedPlayer`, `restoreHostToFirstConnectedPlayer`, `normalizeJoinToken`, `normalizeStablePlayerId`). Every game's `autoJoinRoom` handler MUST call `authorizePartyJoin(gameId, sessionId, playerId, joinToken)` at the top and use the returned `member.playerId` / `member.name` as the authoritative identity — never trust client-supplied `playerId` / `name` / `isHost`.
 
-The same module also exports the payload-shape helpers `readString`, `readFiniteNumber`, `readArrayIndex` — use these to read any client-supplied field before calling a string/number-only method on it (`.trim()`, `.toUpperCase()`, arithmetic, array indexing). Socket.IO does not validate a payload against the compile-time event types at runtime, and calling such a method directly on an unchecked field throws a `TypeError` that crashes the entire process (nothing in the Socket.IO dispatch path catches a synchronous throw from a handler, and the platform's `uncaughtException` handler exits on it) — not just the connection that sent the bad payload. Also exports `createSocketIndex()`, a factory for the socket→{roomCode, playerId} index every game maintains — call it once per game module rather than hand-rolling the map.
+The same module also exports the payload-shape helpers `readString`, `readFiniteNumber`, `readArrayIndex` — use these to read any client-supplied field before calling a string/number-only method on it (`.trim()`, `.toUpperCase()`, arithmetic, array indexing). Socket.IO does not validate a payload against the compile-time event types at runtime, and calling such a method directly on an unchecked field throws a `TypeError` that crashes the entire process (nothing in the Socket.IO dispatch path catches a synchronous throw from a handler, and the platform's `uncaughtException` handler exits on it) — not just the connection that sent the bad payload. Look up players by a client-supplied id with `getOwnPlayer(room.players, id)`, never `room.players[id]`: `'__proto__'` would resolve to `Object.prototype`. `createAbsentPlayerRecheck()` provides the per-room grace timer (10 s) that moves a match on when everyone dropped and an awaited player does not return. Also exports `createSocketIndex()`, a factory for the socket→{roomCode, playerId} index every game maintains — call it once per game module rather than hand-rolling the map.
 
 ### Props passed to PlatformAdapter.vue
 

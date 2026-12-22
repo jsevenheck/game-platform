@@ -64,10 +64,10 @@ function saveExcludedLetters() {
         :class="{ 'opacity-50': !player.connected }"
       >
         <span class="flex-1 text-foreground">{{ player.name }}</span>
-        <span v-if="store.room?.ownerId === player.id" class="ui-badge bg-signals text-white">{{
+        <span v-if="store.room?.ownerId === player.id" class="ui-badge bg-signals text-canvas">{{
           t('blackout.lobby.owner')
         }}</span>
-        <span v-if="player.isHost" class="ui-badge bg-blackout text-white">{{
+        <span v-if="player.isHost" class="ui-badge bg-blackout-hover text-white">{{
           t('blackout.lobby.host')
         }}</span>
         <span v-if="!player.connected" class="ui-badge bg-elevated text-muted-foreground">{{
@@ -161,10 +161,11 @@ function saveExcludedLetters() {
 
 <style scoped>
 .btn-blackout {
-  background: var(--color-blackout);
+  background: var(--color-blackout-hover);
+  color: white;
 }
 .btn-blackout-hover:hover:not(:disabled) {
-  background: var(--color-blackout-hover);
+  background: #6d28d9;
 }
 .border-blackout-active {
   border-color: var(--color-blackout);

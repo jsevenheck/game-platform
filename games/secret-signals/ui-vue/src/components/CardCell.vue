@@ -64,7 +64,7 @@ const cardStyle = computed(() => ({
     :aria-disabled="pending || !clickable || card.revealed"
     @click="!pending && clickable && !card.revealed && $emit('select')"
   >
-    <span class="card-word">{{ card.word }}</span>
+    <span class="card-word" :style="{ '--word-length': card.word.length }">{{ card.word }}</span>
     <svg
       v-if="card.revealed"
       class="reveal-check"
@@ -107,6 +107,7 @@ const cardStyle = computed(() => ({
   gap: 0.2rem;
   width: 100%;
   min-width: 0;
+  container-type: inline-size;
   min-height: 4rem;
   aspect-ratio: 1.35;
   padding: 0.5rem 0.2rem;
@@ -126,6 +127,10 @@ const cardStyle = computed(() => ({
 }
 .card-word {
   width: 100%;
+  /* Shrink long words to one line (an uppercase letter is about 0.74em wide)
+     before breaking them; below the minimum size they are hyphenated. */
+  font-size: clamp(0.5625rem, 100cqw / (var(--word-length) * 0.74), 1em);
+  hyphens: auto;
   overflow-wrap: anywhere;
 }
 .card-cell:disabled {

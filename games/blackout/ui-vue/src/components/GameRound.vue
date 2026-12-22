@@ -50,8 +50,10 @@ const selectablePlayers = computed(() => {
             >{{ t('blackout.round.alreadyPlayed') }}</span
           >
           <p class="mb-2 text-2xl text-foreground">{{ round?.category?.name }}</p>
-          <p class="mb-1 text-blackout">{{ taskText }}</p>
-          <p v-if="round?.letter" class="text-6xl font-black text-blackout">{{ round?.letter }}</p>
+          <p class="mb-1 text-blackout-text">{{ taskText }}</p>
+          <p v-if="round?.letter" class="text-6xl font-black text-blackout-text">
+            {{ round?.letter }}
+          </p>
         </div>
         <button
           class="ui-btn-primary btn-blackout px-12 py-4 text-2xl btn-blackout-hover"
@@ -69,7 +71,7 @@ const selectablePlayers = computed(() => {
       </div>
       <div v-else class="flex flex-col items-center gap-6">
         <p class="uppercase tracking-wide text-muted">{{ t('blackout.round.waitingForReveal') }}</p>
-        <p class="text-xl font-semibold text-blackout">
+        <p class="text-xl font-semibold text-blackout-text">
           {{
             t('blackout.round.hostName', {
               name: store.room?.players.find((p) => p.id === round?.readerId)?.name,
@@ -92,10 +94,10 @@ const selectablePlayers = computed(() => {
             >{{ t('blackout.round.alreadyPlayed') }}</span
           >
           <p class="mb-2 text-2xl text-foreground">{{ round?.category?.name }}</p>
-          <p class="mb-1 text-blackout">{{ taskText }}</p>
+          <p class="mb-1 text-blackout-text">{{ taskText }}</p>
           <p
             v-if="round?.letter"
-            class="text-7xl font-black text-blackout"
+            class="text-7xl font-black text-blackout-text"
             style="text-shadow: 0 0 30px rgba(139, 92, 246, 0.4)"
           >
             {{ round?.letter }}
@@ -113,7 +115,7 @@ const selectablePlayers = computed(() => {
               player.name
             }}</span>
             <button
-              class="inline-flex items-center justify-center gap-2 rounded-lg bg-success px-4 py-2.5 font-semibold text-white transition-all hover:opacity-90 cursor-pointer select-none"
+              class="inline-flex items-center justify-center gap-2 rounded-lg bg-success px-4 py-2.5 font-semibold text-canvas transition-all hover:opacity-90 cursor-pointer select-none"
               @click="$emit('selectWinner', player.id)"
             >
               {{ t('blackout.round.correct') }}
@@ -140,10 +142,11 @@ const selectablePlayers = computed(() => {
 
 <style scoped>
 .btn-blackout {
-  background: var(--color-blackout);
+  background: var(--color-blackout-hover);
+  color: white;
 }
 .btn-blackout-hover:hover:not(:disabled) {
-  background: var(--color-blackout-hover);
+  background: #6d28d9;
 }
 .border-blackout-active {
   border-color: var(--color-blackout);

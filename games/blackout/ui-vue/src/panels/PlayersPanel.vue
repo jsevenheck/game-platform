@@ -23,7 +23,7 @@ const store = useGameStore();
         :class="store.currentRound?.readerId === player.id ? 'text-warning' : 'text-foreground'"
         >{{ player.name }}</span
       >
-      <span class="font-bold text-blackout">{{ player.score }}</span>
+      <span class="font-bold text-blackout-text">{{ player.score }}</span>
     </div>
   </aside>
 </template>

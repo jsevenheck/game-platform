@@ -61,7 +61,7 @@ useModalDialog(dialogRef);
           <template v-if="isHost">
             <p class="mb-6 text-sm text-muted-foreground">{{ t('replay.prompt') }}</p>
             <div class="flex flex-col gap-3">
-              <button class="btn-replay" @click="onReplayGame?.()">
+              <button class="btn-replay ui-btn-primary" @click="onReplayGame?.()">
                 {{ t('replay.playAgain') }}
               </button>
               <button class="btn-lobby ui-btn-secondary" @click="onReturnToLobby?.()">
@@ -82,7 +82,7 @@ useModalDialog(dialogRef);
 <style scoped>
 .btn-replay {
   background: var(--color-signals);
-  color: white;
+  color: var(--color-canvas);
 }
 .btn-replay:hover:not(:disabled) {
   background: var(--color-signals-hover);

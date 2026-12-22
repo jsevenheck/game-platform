@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { createNumberFormat } from '../lib/numberFormat';
 import NumberLine from './NumberLine.vue';
 import ScoreStandings, { type StandingEntry } from '@platform/components/ScoreStandings.vue';
 import type { RoomView } from '@shared/types';
@@ -14,9 +15,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ reveal: []; next: [] }>();
 const { t, locale } = useI18n();
-const numberFormatter = computed(
-  () => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 6 })
-);
+const numberFormatter = computed(() => createNumberFormat(locale.value));
 const standings = computed<StandingEntry[]>(() => {
   const winnerIds = new Set(props.room.winners.map((winner) => winner.playerId));
   return props.room.scores.map((score) => ({
