@@ -10,3 +10,7 @@ pnpm-lock.yaml
 .claude/
 # Generated Trail cache (not source).
 .trail/cache/
+# Rewritten by Trail on session start; formatting them only causes churn.
+.trail/hook.cjs
+.trail/statusline.cjs
+AGENTS.md
