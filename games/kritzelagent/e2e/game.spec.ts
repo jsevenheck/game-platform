@@ -102,13 +102,22 @@ async function drawStroke(page: Page, steps = 2): Promise<void> {
 async function completeDrawing(session: Session): Promise<void> {
   for (let turn = 0; turn < 10; turn += 1) {
     let activePage: Page | undefined;
-    for (const page of session.pages) {
-      if (await page.getByText('Your turn: draw exactly one stroke.').isVisible()) {
-        activePage = page;
-        break;
-      }
-    }
-    expect(activePage, `active page for turn ${turn + 1}`).toBeDefined();
+    // The next player's page switches only after the room update arrived, so a
+    // single pass over the pages can look at it a moment too early.
+    await expect
+      .poll(
+        async () => {
+          for (const page of session.pages) {
+            if (await page.getByText('Your turn: draw exactly one stroke.').isVisible()) {
+              activePage = page;
+              return true;
+            }
+          }
+          return false;
+        },
+        { message: `active page for turn ${turn + 1}` }
+      )
+      .toBe(true);
     // Exercise a realistic long gesture (>80 pointer samples), not only a two-point line.
     await drawStroke(activePage!, turn === 0 ? 160 : 2);
     await expect(activePage!.getByText('Invalid stroke.', { exact: true })).toHaveCount(0);
