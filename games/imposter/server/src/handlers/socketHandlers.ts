@@ -240,6 +240,8 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
     if (room.phase !== 'voting' && room.phase !== 'description') return;
     absentPlayerRecheck.schedule(room.code, () => {
       if (getRoom(room.code) !== room) return;
+      // Everyone left again: wait for a player instead of playing on alone.
+      if (!Object.values(room.players).some((player) => player.connected)) return;
       if (room.phase === 'description') {
         syncDescriptionTurn(room);
         ensureDiscussionTimer(room);

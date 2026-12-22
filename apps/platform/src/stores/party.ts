@@ -90,6 +90,7 @@ export const usePartyStore = defineStore('platform-party', () => {
     inviteCode: string;
     resumeToken?: string;
   }): void {
+    sessionNotice.value = null;
     playerId.value = data.playerId;
     playerName.value = data.playerName;
     if (data.resumeToken) resumeToken.value = data.resumeToken;

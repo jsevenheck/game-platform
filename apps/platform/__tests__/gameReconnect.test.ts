@@ -179,6 +179,19 @@ describe('imposter', () => {
     expect(room.descriptions[second]).toBe('');
   });
 
+  it('does not use up clue turns while nobody is connected', () => {
+    const match = startMatch('imposter', registerImposter, ['a', 'b', 'c', 'd']);
+    const room = getImposterRoom(match.roomCode)!;
+    match.act('a', 'startGame');
+    // The current describer leaves last, so the others' turns are still open.
+    for (const playerId of [...room.descriptionOrder].reverse()) match.drop(playerId);
+    expect(room.phase).toBe('description');
+    const cluesAfterDrop = { ...room.descriptions };
+
+    vi.advanceTimersByTime(15_000);
+    expect(room.descriptions).toEqual(cluesAfterDrop);
+  });
+
   it('rejects votes for inherited object keys', () => {
     const { match, room } = startVoting();
     expect(match.act('a', 'submitVote', { targetId: '__proto__' })).toMatchObject({ ok: false });

@@ -329,6 +329,8 @@ export function registerScout(io: Server, namespace = '/g/scout'): void {
             broadcastRoom(nsp, existingRoom);
             absentPlayerRecheck.schedule(existingRoom.code, () => {
               if (getRoom(existingRoom.code) !== existingRoom) return;
+              // Everyone left again: wait for a player instead of playing on alone.
+              if (!Object.values(existingRoom.players).some((p) => p.connected)) return;
               if (!handlePlayerDisconnected(existingRoom)) return;
               broadcastRoom(nsp, existingRoom);
               if (existingRoom.phase === 'ended') {
