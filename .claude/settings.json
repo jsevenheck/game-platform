@@ -78,7 +78,6 @@
       "Read(**/.env*)",
       "Edit(**/pnpm-lock.yaml)",
       "Write(**/pnpm-lock.yaml)",
-      "Write(**/package.json)",
       "Bash(rm -rf*)",
       "Bash(sudo*)",
       "Bash(su*)"
