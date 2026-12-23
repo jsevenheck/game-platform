@@ -105,8 +105,8 @@ onBeforeUnmount(() => {
 <style scoped>
 .board {
   display: block;
-  /* Leaves room for the task above and the tools below. */
-  width: min(100%, calc((100dvh - 24rem) * 4 / 3));
+  /* By default this leaves room for the task above and the tools below. */
+  width: var(--board-width, min(100%, calc((100dvh - 24rem) * 4 / 3)));
   min-width: min(16rem, 100%);
   margin-inline: auto;
   aspect-ratio: 4 / 3;
