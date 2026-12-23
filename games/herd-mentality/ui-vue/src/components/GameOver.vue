@@ -40,9 +40,6 @@ const sorted = computed(() =>
 </template>
 
 <style scoped>
-.ui-player-item {
-  flex-wrap: wrap;
-}
 /* Only the name may break inside a word. */
 .rank,
 .score {

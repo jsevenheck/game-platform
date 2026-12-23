@@ -203,7 +203,7 @@ onBeforeUnmount(() => {
         <span class="party-code-eyebrow">{{ t('party.code') }}</span>
         <span class="party-code-value">{{ store.party?.inviteCode ?? inviteCode }}</span>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center gap-3">
         <span class="party-player-count">
           {{ store.connectedMembers.length }}
           <span class="party-player-count-label"> {{ t('common.online') }}</span>
@@ -275,7 +275,7 @@ onBeforeUnmount(() => {
       <!-- Game selection (host) -->
       <section v-if="store.isHost && !gameInProgress">
         <h2 class="ui-section-label">{{ t('party.selectGame') }}</h2>
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="party-game-grid">
           <button
             v-for="game in clientGameRegistry"
             :key="game.definition.id"
@@ -374,6 +374,20 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+/* ── Game selection ── */
+.party-game-grid {
+  display: grid;
+  gap: 0.75rem;
+  /* Two columns on phones; one when a large font would leave too little room for the names. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(7rem, calc(50% - 0.75rem))), 1fr));
+}
+
+@media (min-width: 40rem) {
+  .party-game-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 /* ── Header ── */
 .party-code-block {
   display: flex;

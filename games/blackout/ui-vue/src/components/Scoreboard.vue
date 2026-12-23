@@ -24,18 +24,21 @@ const winnerName = computed(() => {
 </script>
 
 <template>
-  <div class="flex flex-col items-center gap-6 px-4 py-8">
+  <div class="flex flex-col items-center gap-6 px-[min(1rem,16px)] py-8">
     <h2 class="text-foreground">
       {{ t('blackout.scoreboard.complete', { round: lastResult?.roundNumber }) }}
     </h2>
 
     <div
       v-if="winnerName"
-      class="rounded-md bg-blackout-hover px-8 py-3 text-xl font-semibold text-white"
+      class="rounded-md bg-blackout-hover max-w-full px-[min(2rem,32px)] py-3 text-center text-xl font-semibold text-white"
     >
       {{ t('blackout.scoreboard.gotItRight', { name: winnerName }) }}
     </div>
-    <div v-else class="rounded-md bg-elevated px-8 py-3 text-muted">
+    <div
+      v-else
+      class="rounded-md bg-elevated max-w-full px-[min(2rem,32px)] py-3 text-center text-muted"
+    >
       {{ t('blackout.scoreboard.skipped') }}
     </div>
 
@@ -43,11 +46,11 @@ const winnerName = computed(() => {
       <div
         v-for="(player, index) in sortedPlayers"
         :key="player.id"
-        class="mb-2 flex items-center gap-3 rounded-sm bg-elevated px-3 py-2.5"
+        class="mb-2 flex flex-wrap items-center gap-3 rounded-sm bg-elevated px-3 py-2.5"
         :class="index === 0 && 'border-2 border-blackout'"
       >
         <span class="min-w-8 font-semibold text-muted-foreground">#{{ index + 1 }}</span>
-        <span class="flex-1 text-foreground">{{ player.name }}</span>
+        <span class="min-w-0 flex-[1_1_5rem] wrap-anywhere text-foreground">{{ player.name }}</span>
         <span class="text-xl font-bold text-blackout-text">{{ player.score }}</span>
       </div>
     </div>

@@ -139,7 +139,7 @@ function handleSelect(id: string) {
    * and inside the narrow Browse two-column layout (Plan 03), where viewport
    * media queries would produce too many columns and overflow.
    */
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(160px, 100%), 1fr));
   gap: 1rem;
 }
 
@@ -207,6 +207,7 @@ function handleSelect(id: string) {
 }
 
 .game-library-card__name {
+  max-width: 100%;
   font-size: 0.95rem;
   font-weight: 700;
   color: var(--color-foreground);
@@ -215,6 +216,7 @@ function handleSelect(id: string) {
 
 .game-library-card__chip {
   align-self: flex-start;
+  max-width: 100%;
   font-size: 0.62rem;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -222,9 +224,8 @@ function handleSelect(id: string) {
   color: var(--color-muted-foreground);
   background: var(--color-elevated);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-lg); /* A pill as one line, still tidy when a long category wraps. */
   padding: 0.15rem 0.5rem;
-  white-space: nowrap;
 }
 
 .game-library-card__range {

@@ -13,7 +13,7 @@ const rankedPlayers = computed(() =>
 </script>
 
 <template>
-  <main class="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center gap-6 p-6">
+  <main class="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center gap-6 p-[min(1.5rem,24px)]">
     <section class="ui-panel text-center">
       <p class="text-sm font-semibold uppercase tracking-[0.3em] text-scout">
         {{ t('scout.gameOver.label') }}
@@ -35,10 +35,10 @@ const rankedPlayers = computed(() =>
         <li
           v-for="(player, index) in rankedPlayers"
           :key="player.id"
-          class="flex items-center justify-between rounded-xl border border-border bg-card p-4"
+          class="flex flex-wrap items-center justify-between gap-x-3 rounded-xl border border-border bg-card p-4"
           :class="store.room?.winnerIds.includes(player.id) ? 'border-scout bg-scout-muted' : ''"
         >
-          <div>
+          <div class="min-w-0 max-w-full wrap-break-word">
             <p class="font-bold text-foreground">
               #{{ index + 1 }} {{ player.name
               }}<span v-if="player.id === store.playerId" class="ml-1">{{ t('scout.you') }}</span>

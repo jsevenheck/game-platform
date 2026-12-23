@@ -13,7 +13,7 @@ const waitingCount = computed(
 </script>
 
 <template>
-  <main class="mx-auto flex min-h-dvh max-w-5xl flex-col justify-center gap-6 p-6">
+  <main class="mx-auto flex min-h-dvh max-w-5xl flex-col justify-center gap-6 p-[min(1.5rem,24px)]">
     <section class="ui-panel text-center">
       <p class="text-sm font-semibold uppercase tracking-[0.3em] text-scout">
         {{ t('scout.setup.label') }}
@@ -25,7 +25,7 @@ const waitingCount = computed(
     </section>
 
     <section class="ui-panel">
-      <div class="mb-4 flex items-center justify-between">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-x-3">
         <h2 class="font-bold text-foreground">{{ t('scout.setup.yourRow') }}</h2>
         <span class="text-sm text-muted">{{
           t('scout.setup.count', { count: store.myRow.length })

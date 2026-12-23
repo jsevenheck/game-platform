@@ -43,11 +43,13 @@ const store = useGameStore();
         <li
           v-for="player in store.room?.players"
           :key="player.id"
-          class="flex items-center gap-3 rounded-sm px-3 py-2"
+          class="flex flex-wrap items-center gap-x-3 rounded-sm px-3 py-2"
           :class="player.id === store.playerId ? 'bg-flip7-muted' : 'bg-elevated'"
         >
           <span class="size-2 rounded-full" :class="player.connected ? 'bg-success' : 'bg-muted'" />
-          <span class="flex-1 text-sm font-medium">{{ player.name }}</span>
+          <span class="min-w-0 flex-[1_1_5rem] wrap-anywhere text-sm font-medium">{{
+            player.name
+          }}</span>
           <span v-if="player.isHost" class="ui-badge text-xs text-flip7">{{
             t('flip7.lobby.host')
           }}</span>

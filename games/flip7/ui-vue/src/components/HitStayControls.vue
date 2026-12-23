@@ -13,7 +13,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="flex gap-3">
+  <div class="flex flex-wrap gap-3">
     <button
       class="ui-btn-primary btn-flip7 flex-1 text-lg font-bold"
       type="button"

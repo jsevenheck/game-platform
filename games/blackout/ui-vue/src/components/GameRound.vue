@@ -38,12 +38,14 @@ const selectablePlayers = computed(() => {
 </script>
 
 <template>
-  <div class="game-round flex flex-col items-center gap-6 px-4 py-8">
+  <div class="game-round flex flex-col items-center gap-6 px-[min(1rem,16px)] py-8">
     <!-- Pre-reveal: Host sees category, others wait -->
     <template v-if="!round?.revealed">
-      <div v-if="isReader" class="flex flex-col items-center gap-6">
+      <div v-if="isReader" class="flex w-full flex-col items-center gap-6 text-center">
         <p class="uppercase tracking-wide text-muted">{{ t('blackout.round.youAreHost') }}</p>
-        <div class="rounded-lg border-2 border-blackout bg-elevated px-12 py-8 text-center">
+        <div
+          class="rounded-lg border-2 border-blackout max-w-full bg-elevated px-[min(3rem,48px)] py-8 text-center"
+        >
           <span
             v-if="isCategoryReused"
             class="mb-2 inline-block rounded-pill bg-danger-muted px-3 py-0.5 text-[0.7rem] font-bold uppercase tracking-wide text-danger"
@@ -56,7 +58,7 @@ const selectablePlayers = computed(() => {
           </p>
         </div>
         <button
-          class="ui-btn-primary btn-blackout px-12 py-4 text-2xl btn-blackout-hover"
+          class="ui-btn-primary btn-blackout max-w-full px-[min(3rem,48px)] py-4 text-2xl btn-blackout-hover"
           @click="$emit('reveal')"
         >
           {{ t('blackout.round.reveal') }}
@@ -69,9 +71,9 @@ const selectablePlayers = computed(() => {
         </button>
         <p class="text-sm text-muted-foreground">{{ t('blackout.round.revealHint') }}</p>
       </div>
-      <div v-else class="flex flex-col items-center gap-6">
+      <div v-else class="flex w-full flex-col items-center gap-6 text-center">
         <p class="uppercase tracking-wide text-muted">{{ t('blackout.round.waitingForReveal') }}</p>
-        <p class="text-xl font-semibold text-blackout-text">
+        <p class="max-w-full text-xl font-semibold text-blackout-text">
           {{
             t('blackout.round.hostName', {
               name: store.room?.players.find((p) => p.id === round?.readerId)?.name,
@@ -86,7 +88,7 @@ const selectablePlayers = computed(() => {
 
     <!-- Post-reveal: Host picks the winner -->
     <template v-else>
-      <div class="flex flex-col items-center gap-6">
+      <div class="flex w-full flex-col items-center gap-6 text-center">
         <div class="text-center">
           <span
             v-if="isCategoryReused"
@@ -109,11 +111,12 @@ const selectablePlayers = computed(() => {
           <div
             v-for="player in selectablePlayers"
             :key="player.id"
-            class="mb-2 flex items-center gap-3 rounded-md bg-elevated p-4"
+            class="mb-2 flex flex-wrap items-center gap-3 rounded-md bg-elevated p-4 text-left"
           >
-            <span class="min-w-0 flex-1 truncate text-2xl text-foreground sm:text-xl">{{
-              player.name
-            }}</span>
+            <span
+              class="min-w-0 flex-[1_1_7rem] text-2xl wrap-anywhere text-foreground sm:text-xl"
+              >{{ player.name }}</span
+            >
             <button
               class="inline-flex items-center justify-center gap-2 rounded-lg bg-success px-4 py-2.5 font-semibold text-canvas transition-all hover:opacity-90 cursor-pointer select-none"
               @click="$emit('selectWinner', player.id)"

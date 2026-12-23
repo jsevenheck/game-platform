@@ -13,7 +13,7 @@ const canStart = computed(() => store.isHost && playerCount.value >= MIN_PLAYERS
 </script>
 
 <template>
-  <main class="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center gap-6 p-6">
+  <main class="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center gap-6 p-[min(1.5rem,24px)]">
     <section class="ui-panel text-center">
       <p class="text-sm font-semibold uppercase tracking-[0.3em] text-scout">Scout</p>
       <h1 class="mt-2 text-4xl font-black text-foreground">{{ t('scout.lobby.title') }}</h1>
@@ -23,7 +23,7 @@ const canStart = computed(() => store.isHost && playerCount.value >= MIN_PLAYERS
     </section>
 
     <section class="ui-panel">
-      <div class="mb-4 flex items-center justify-between">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-x-3">
         <h2 class="text-xl font-bold text-foreground">
           {{ t('scout.lobby.players', { count: playerCount }) }}
         </h2>
@@ -35,9 +35,9 @@ const canStart = computed(() => store.isHost && playerCount.value >= MIN_PLAYERS
         <li
           v-for="player in store.room?.players ?? []"
           :key="player.id"
-          class="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3"
+          class="flex flex-wrap items-center justify-between gap-x-3 rounded-lg border border-border bg-card px-4 py-3"
         >
-          <span class="font-semibold text-foreground">
+          <span class="min-w-0 max-w-full font-semibold wrap-break-word text-foreground">
             {{ player.name
             }}<span v-if="player.id === store.playerId" class="ml-1">{{ t('scout.you') }}</span>
           </span>

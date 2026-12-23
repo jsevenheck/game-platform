@@ -33,7 +33,7 @@ const singleWinner = computed(() =>
 
 <template>
   <div
-    class="game-over flex flex-col items-center gap-6 px-4 py-8 min-h-dvh bg-linear-to-br from-imposter-gradient-1 via-imposter-gradient-2 to-imposter-gradient-3"
+    class="game-over flex flex-col items-center gap-6 px-[min(1rem,16px)] py-8 min-h-dvh bg-linear-to-br from-imposter-gradient-1 via-imposter-gradient-2 to-imposter-gradient-3"
   >
     <h1
       class="text-4xl font-black bg-linear-to-br from-imposter via-danger to-pink-500 bg-clip-text text-transparent"
@@ -67,13 +67,15 @@ const singleWinner = computed(() =>
       <div
         v-for="(player, index) in sortedPlayers"
         :key="player.id"
-        class="flex items-center gap-3 px-3.5 py-2.5 bg-white/4 border border-white/8 rounded-md mb-2"
+        class="flex flex-wrap items-center gap-3 px-3.5 py-2.5 bg-white/4 border border-white/8 rounded-md mb-2"
         :class="{
           'border-imposter/40! bg-imposter/8!': player.score === topScore,
         }"
       >
         <span class="text-muted-foreground font-bold min-w-8">#{{ index + 1 }}</span>
-        <span class="flex-1 text-foreground font-medium">{{ player.name }}</span>
+        <span class="min-w-0 flex-[1_1_5rem] wrap-anywhere text-foreground font-medium">{{
+          player.name
+        }}</span>
         <span class="text-imposter font-extrabold text-xl font-mono-num">{{ player.score }}</span>
       </div>
     </div>
@@ -84,14 +86,16 @@ const singleWinner = computed(() =>
       <div
         v-for="(round, index) in store.room.roundHistory"
         :key="index"
-        class="flex items-center gap-3 px-3 py-2 bg-white/3 border border-white/6 rounded-sm mb-1.5"
+        class="flex flex-wrap items-center gap-3 px-3 py-2 bg-white/3 border border-white/6 rounded-sm mb-1.5"
         :class="{
           'round-row-civilians': round.winner === 'civilians',
           'round-row-imposter': round.winner !== 'civilians',
         }"
       >
         <span class="text-muted-foreground text-xs font-bold min-w-8">R{{ index + 1 }}</span>
-        <span class="flex-1 text-foreground text-sm">{{ round.secretWord }}</span>
+        <span class="min-w-0 flex-[1_1_5rem] wrap-anywhere text-foreground text-sm">{{
+          round.secretWord
+        }}</span>
         <span
           class="text-xs font-semibold"
           :class="round.winner === 'civilians' ? 'text-success' : 'text-danger'"
