@@ -85,6 +85,7 @@ const emit = defineEmits<{ start: []; setRounds: [rounds: number] }>();
 <style scoped>
 .kritzelagent-lobby {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.35rem;
 }
 .kritzelagent-lobby h2 {

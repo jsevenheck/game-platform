@@ -210,7 +210,7 @@
 
   /* Large primary action (e.g. "Start game" in every lobby). */
   .ui-btn-lg {
-    padding: 0.875rem 2rem;
+    padding: 0.875rem min(2rem, 10vw);
     font-size: 1.125rem;
     min-width: min(12rem, 100%);
   }

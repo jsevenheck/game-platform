@@ -22,7 +22,7 @@ const store = useGameStore();
 </script>
 
 <template>
-  <div class="flex min-h-dvh flex-col items-center justify-center gap-8 p-6">
+  <div class="flex min-h-dvh flex-col items-center justify-center gap-8 p-[min(1.5rem,24px)]">
     <!-- Header -->
     <div class="text-center">
       <div class="mb-2 inline-flex items-center gap-2">
