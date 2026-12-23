@@ -48,8 +48,6 @@ Design goals:
   round setup, clue turn order, voting, reveal, scoring, resets
 - `managers/broadcastManager.ts`
   converts internal `Room` state into per-player `RoomView`
-- `managers/phaseManager.ts`
-  thin transition wrappers, used only by their unit test; the handlers call `gameManager` directly
 
 ### Utilities
 
