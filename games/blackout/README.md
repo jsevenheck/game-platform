@@ -45,7 +45,7 @@ games/blackout/
 ├── docs/             # Architecture and API docs
 ├── __tests__/        # Vitest unit tests
 ├── e2e/              # Playwright E2E tests (via platform)
-└── scripts/          # DB import utilities
+└── scripts/          # Copies schema and CSVs into the build
 ```
 
 ## Tech Stack
