@@ -85,7 +85,7 @@ Handler responsibilities:
 `resumePlayer`, and keeps the local session in sync with the platform-launched game lifecycle.
 
 If a player disconnects during an active match, they reclaim the same slot through
-`autoJoinRoom` or `resumePlayer` with the stored `resumeToken`.
+`autoJoinRoom` (platform `joinToken`) or `resumePlayer` (stored `resumeToken`).
 
 ### UI action and privacy boundaries
 

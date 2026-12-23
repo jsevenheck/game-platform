@@ -100,8 +100,8 @@ in local storage for reconnect support.
 
 The platform provides `sessionId`, `playerId`, and `playerName`.
 The client emits `autoJoinRoom`, and the server resolves the room through the in-memory
-`sessionId -> roomCode` map. When reclaiming an existing slot, the client must supply the
-server-issued `resumeToken`; the server rejects missing or mismatched tokens.
+`sessionId -> roomCode` map. The platform `joinToken` authenticates every
+join, including a rejoin; the game's own `resumeToken` is only checked by `resumePlayer`.
 
 Reconnect paths:
 

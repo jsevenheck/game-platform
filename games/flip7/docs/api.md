@@ -19,7 +19,7 @@ Creates or rejoins a Flip 7 room for the given session.
   playerId?: string;       // Stable platform player ID (omit on first join)
   isHost?: boolean;        // UI hint only; server derives host from party state
   joinToken?: string;      // Platform resume token — validated against the active party member
-  resumeToken?: string;    // Required when rejoining an existing player slot
+  resumeToken?: string;    // Optional, not checked; joinToken authenticates rejoins too
 }
 ```
 
@@ -33,8 +33,6 @@ Creates or rejoins a Flip 7 room for the given session.
 Error strings:
 
 - `'Missing session info'` — sessionId or name is blank
-- `'Resume token required'` — player slot exists but no token provided
-- `'Invalid resume token'` — wrong token for existing slot
 - `'Name already taken'` — another player in the lobby has the same name
 - `'Game already started'` — trying to join a room mid-game
 

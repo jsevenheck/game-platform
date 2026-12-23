@@ -224,16 +224,7 @@ function registerGameHandlers(
     let room = getRoomBySession(sessionId);
     let player = room && findPlayer(room, playerId);
     const resumed = player !== undefined;
-    if (room && player) {
-      const resumeToken = readString(data.resumeToken);
-      if (!resumeToken) return { ok: false, error: 'Resume token required' };
-      if (resumeToken !== player.resumeToken) return { ok: false, error: 'Invalid resume token' };
-    } else if (room) {
-      if (room.phase !== 'lobby') return { ok: false, error: 'Game already started' };
-      if (room.players.some((other) => other.name.toLowerCase() === name.toLowerCase()))
-        return { ok: false, error: 'Name already taken' };
-      player = attachPlayerToRoom(room, name, playerId);
-    } else {
+    if (!room) {
       room = createRoom(name, {
         matchKey: sessionId,
         hostPlayerId: playerId,
@@ -241,6 +232,11 @@ function registerGameHandlers(
         seenQuestionIds: getSeenQuestions(authorization.party),
       });
       player = room.players[0]!;
+    } else if (!player) {
+      if (room.phase !== 'lobby') return { ok: false, error: 'Game already started' };
+      if (room.players.some((other) => other.name.toLowerCase() === name.toLowerCase()))
+        return { ok: false, error: 'Name already taken' };
+      player = attachPlayerToRoom(room, name, playerId);
     }
 
     bindPlayer(socket, room, playerId);

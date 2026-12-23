@@ -178,4 +178,22 @@ test.describe('platform party resume', () => {
 
     await Promise.all(contexts.map((context) => context.close()));
   });
+
+  test('a player whose browser lost the game session still gets back in', async ({ browser }) => {
+    const contexts = await Promise.all([browser.newContext(), browser.newContext()]);
+    const [host, guest] = await Promise.all(contexts.map((context) => context.newPage()));
+
+    const inviteCode = await createParty(host!, 'Alice');
+    await joinParty(guest!, 'Bob', inviteCode);
+    await launchGame(host!, 'Estimate');
+    const lobby = guest!.getByTestId('estimate-lobby');
+    await expect(lobby).toContainText('Alice', { timeout: 15_000 });
+
+    // Same state as after a join response that never arrived.
+    await guest!.evaluate(() => localStorage.removeItem('estimate.session'));
+    await guest!.reload();
+    await expect(lobby).toContainText('Alice', { timeout: 15_000 });
+
+    await Promise.all(contexts.map((context) => context.close()));
+  });
 });

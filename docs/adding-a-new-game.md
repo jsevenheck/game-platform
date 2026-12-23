@@ -195,7 +195,7 @@ This is the critical integration point. The handler must:
 
 1. **Authorize with `joinToken`** — call `authorizePartyJoin(gameId, sessionId, stablePlayerId, joinToken)` from `apps/platform/server/party/gameAuth.ts` at the top of the handler. Use the returned `member.playerId` and `member.name` as the authoritative identity — never trust client-supplied `playerId` / `name` / `isHost`.
 2. **Create a room** if none exists for the given `sessionId` (matchKey).
-3. **Rejoin** if the player's `playerId` already exists in the room (reconnection) — **validate the `resumeToken`**: if the slot has a server-issued token, require the client to supply it; reject with `{ ok: false, error: 'Resume token required' }` if absent or `'Invalid resume token'` if wrong.
+3. **Rejoin** if the player's `playerId` already exists in the room (reconnection). `authorizePartyJoin` has already authenticated them, so do not demand the game's own `resumeToken` here: a client that never received the join response would be locked out for the rest of the match. Binding the new socket must unindex the previous one.
 4. **Sync host from party state** — call `syncRoomHostAfterJoin(room, authorization.hostPlayerId, !authorization.hostConnected)` after binding the player. Treat `data.isHost` only as an optional client/UI hint.
 5. **Call back** with `{ ok: true, roomCode, playerId, resumeToken }` on success or `{ ok: false, error }` on failure.
 6. The server-issued `resumeToken` must never be included in any broadcast room view sent to clients.

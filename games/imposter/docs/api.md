@@ -70,8 +70,7 @@ Notes:
 
 - Names must be 20 characters or fewer.
 - `isHost` is an optional UI hint only; the server derives host status from the platform party.
-- On first join for a given `playerId`, `resumeToken` is not required.
-- When reclaiming an existing slot, `resumeToken` must be present and valid.
+- `resumeToken` is optional and not checked here; the platform `joinToken` authenticates every join, including a rejoin.
 
 #### `resumePlayer`
 
@@ -340,7 +339,7 @@ Common error strings include:
 - `'Unauthorized'`
 - `'Room not found'`
 - `'Player not found'`
-- `'Invalid resume token'`
+- `'Invalid resume token'` (`resumePlayer` only)
 - `'Name already taken'`
 - `'Game already started'`
 - `'Only host can configure'`

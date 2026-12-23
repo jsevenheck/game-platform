@@ -43,9 +43,6 @@ Error response (`{ ok: false, error: string }`) on:
 
 - `'Not authorized for this match'` — missing / wrong `joinToken`, or `playerId` is not a
   party member of the active match
-- `'Resume token required'` — a returning player must supply a `resumeToken` once the
-  room has been created
-- `'Invalid resume token'` — supplied `resumeToken` does not match the stored token
 - `'Name already taken'` — another player already uses this name in the room
 - `'Game already started'` — new joiner tries to enter after the game has begun
 - `'Room is full'` — `room.players.length >= MAX_PLAYERS`

@@ -244,39 +244,6 @@ describe('registerEstimate', () => {
       expect(room!.hostPlayerId).toBeDefined();
     });
 
-    it('requires resumeToken for a returning player who already has one', () => {
-      const ns = setupServer();
-      const { tokens } = setupParty();
-
-      const hostSocket = makeSocket('game-host-socket');
-      ns.connect(hostSocket);
-      const first = autoJoin(hostSocket, 'host', tokens.host);
-      const hostResume = first.resumeToken as string;
-
-      const reconnect = makeSocket('game-host-reconnect-socket');
-      ns.connect(reconnect);
-      const cb = vi.fn();
-      reconnect.handlers.autoJoinRoom(
-        { sessionId: 'match-estimate', playerId: 'host', joinToken: tokens.host },
-        cb
-      );
-      expect(cb).toHaveBeenCalledWith({ ok: false, error: 'Resume token required' });
-
-      // With correct resumeToken it succeeds.
-      const cb2 = vi.fn();
-      reconnect.handlers.autoJoinRoom(
-        {
-          sessionId: 'match-estimate',
-          playerId: 'host',
-          joinToken: tokens.host,
-          resumeToken: hostResume,
-        },
-        cb2
-      );
-      const res = cb2.mock.calls[0]![0] as Record<string, unknown>;
-      expect(res.ok).toBe(true);
-    });
-
     it('disconnects and unindexes a superseded socket when a player reconnects', () => {
       const ns = setupServer();
       const { tokens } = setupParty();
@@ -366,7 +333,7 @@ describe('registerEstimate', () => {
       );
     });
 
-    it('rejects rejoin with a wrong resumeToken', () => {
+    it.each([undefined, 'stale-token'])('rejoins with the game resume token %s', (resumeToken) => {
       const ns = setupServer();
       const { tokens } = setupParty();
 
@@ -382,11 +349,11 @@ describe('registerEstimate', () => {
           sessionId: 'match-estimate',
           playerId: 'host',
           joinToken: tokens.host,
-          resumeToken: 'not-the-real-token',
+          resumeToken,
         },
         cb
       );
-      expect(cb).toHaveBeenCalledWith({ ok: false, error: 'Invalid resume token' });
+      expect(cb).toHaveBeenCalledWith(expect.objectContaining({ ok: true, playerId: 'host' }));
     });
 
     it('synchronizes the platform host before a host-only action', () => {

@@ -226,26 +226,7 @@ describe('kritzelagent socket security and lifecycle', () => {
     expect(getRoomByCode('does-not-exist')).toBeUndefined();
   });
 
-  // F20 regression: kritzelagent's own test suite covered the wrong-token
-  // case but not the missing-token case, unlike herd-mentality's suite for
-  // the identical pattern.
-  it('requires a resume token at all when reconnecting an existing identity', () => {
-    const namespace = makeNamespace();
-    registerKritzelagent({ of: vi.fn(() => namespace.nsp) } as never, '/g/kritzelagent');
-    const { tokens } = setupParty();
-    const hostSocket = makeSocket('host-game');
-    namespace.connect(hostSocket);
-    autoJoin(hostSocket, 'host', tokens.host!, 'match-kritzelagent');
-
-    const reconnect = makeSocket('host-reconnect');
-    namespace.connect(reconnect);
-    expect(autoJoin(reconnect, 'host', tokens.host!, 'match-kritzelagent')).toEqual({
-      ok: false,
-      error: 'Resume token required',
-    });
-  });
-
-  it('requires the exact resume token when reconnecting an existing identity', () => {
+  it.each([undefined, 'stale-token'])('reconnects with the game resume token %s', (resumeToken) => {
     const namespace = makeNamespace();
     registerKritzelagent({ of: vi.fn(() => namespace.nsp) } as never, '/g/kritzelagent');
     const { tokens } = setupParty();
@@ -256,11 +237,13 @@ describe('kritzelagent socket security and lifecycle', () => {
 
     const reconnect = makeSocket('host-reconnect');
     namespace.connect(reconnect);
-    expect(autoJoin(reconnect, 'host', tokens.host!, 'match-kritzelagent', 'wrong-token')).toEqual({
-      ok: false,
-      error: 'Invalid resume token',
+    expect(
+      autoJoin(reconnect, 'host', tokens.host!, 'match-kritzelagent', resumeToken)
+    ).toMatchObject({ ok: true, playerId: 'host' });
+    expect(getRoomByCode(roomCode)?.players[0]).toMatchObject({
+      connected: true,
+      socketId: 'host-reconnect',
     });
-    expect(getRoomByCode(roomCode)?.players[0]?.connected).toBe(true);
   });
 
   it('derives the stroke owner from the authorized socket identity', () => {

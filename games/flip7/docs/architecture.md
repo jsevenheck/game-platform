@@ -76,7 +76,7 @@ All player face-up cards (`numberCards`, `modifierAdds`, `hasX2`) are public —
 
 ## Reconnection
 
-`autoJoinRoom` handles reconnect by matching on stable `playerId` from socket auth or request body. A `resumeToken` is required for any player slot that was already active; mismatched tokens are rejected to prevent session hijacking.
+`autoJoinRoom` handles reconnect by matching on stable `playerId` from socket auth or request body. The platform `joinToken` authenticates every join, including a rejoin; the previous socket of that player is disconnected.
 
 On disconnect, the host role is transferred to the next connected player. If all players disconnect, a 5-minute idle cleanup timer is scheduled.
 

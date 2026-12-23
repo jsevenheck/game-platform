@@ -12,7 +12,7 @@ never has to configure min/max per question. The game uses a CSV-based question 
 that ships with the platform and is trivially extensible.
 
 Estimate runs only through the platform party flow. The platform launches the match and the
-game uses `autoJoinRoom` plus resume tokens for join and reconnect behaviour.
+game uses `autoJoinRoom` with the platform join token for join and reconnect behaviour.
 
 ## Quick reference
 

@@ -158,7 +158,7 @@ describe('registerFlip7 — autoJoinRoom', () => {
     });
   });
 
-  it('rejects with "Resume token required" when player exists but no token provided', () => {
+  it('rejoins an existing player whose client lost the game resume token', () => {
     const joinToken = setupParty('player-1', 'Host');
     const ns = makeNamespace();
     const io = makeIo(ns.nsp);
@@ -177,10 +177,12 @@ describe('registerFlip7 — autoJoinRoom', () => {
       cb
     );
 
-    expect(cb).toHaveBeenCalledWith({ ok: false, error: 'Resume token required' });
+    expect(cb).toHaveBeenCalledWith(
+      expect.objectContaining({ ok: true, roomCode: 'ABCD', playerId: 'player-1' })
+    );
   });
 
-  it('rejects with "Invalid resume token" when wrong token is given', () => {
+  it('rejoins an existing player whose client holds a stale game resume token', () => {
     const joinToken = setupParty('player-1', 'Host');
     const ns = makeNamespace();
     const io = makeIo(ns.nsp);
@@ -200,12 +202,14 @@ describe('registerFlip7 — autoJoinRoom', () => {
         name: 'Host',
         playerId: 'player-1',
         joinToken,
-        resumeToken: 'wrong-token',
+        resumeToken: 'stale-token',
       },
       cb
     );
 
-    expect(cb).toHaveBeenCalledWith({ ok: false, error: 'Invalid resume token' });
+    expect(cb).toHaveBeenCalledWith(
+      expect.objectContaining({ ok: true, roomCode: 'ABCD', playerId: 'player-1' })
+    );
   });
 
   it('rejoins with correct resume token', () => {

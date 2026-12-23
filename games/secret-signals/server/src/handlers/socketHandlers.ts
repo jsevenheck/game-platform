@@ -126,8 +126,6 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
 
         const authorizedPlayerId = authorization.member.playerId;
         const name = authorization.member.name;
-        const providedResumeToken =
-          typeof data.resumeToken === 'string' ? data.resumeToken : undefined;
 
         const mappedRoomCode = getSessionRoom(sessionId);
         const mappedRoom = mappedRoomCode ? getRoom(mappedRoomCode) : undefined;
@@ -156,21 +154,6 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
 
         if (mappedRoom.players[authorizedPlayerId]) {
           const existingPlayer = mappedRoom.players[authorizedPlayerId];
-          // Require the server-issued resumeToken to prevent slot hijacking via public playerId.
-          if (providedResumeToken && existingPlayer.resumeToken !== providedResumeToken) {
-            socketLogger.warn(
-              { roomCode: mappedRoom.code, playerId: existingPlayer.id, sessionId },
-              'autoJoinRoom rejected: invalid secret-signals resume token'
-            );
-            return respond({ ok: false, error: 'Invalid resume token' });
-          }
-          if (!providedResumeToken && existingPlayer.resumeToken) {
-            socketLogger.warn(
-              { roomCode: mappedRoom.code, playerId: existingPlayer.id, sessionId },
-              'autoJoinRoom rejected: secret-signals resume token required'
-            );
-            return respond({ ok: false, error: 'Resume token required' });
-          }
 
           if (existingPlayer.socketId && existingPlayer.socketId !== socket.id) {
             deleteSocketIndex(existingPlayer.socketId);

@@ -35,7 +35,7 @@ Round participation is frozen to the connected players at round start. Each
 participant has two scheduled drawing slots; a slot skipped while disconnected
 is forfeited, not replayed on resume. Drawing ends when that fixed schedule is
 exhausted, even if someone submitted fewer than two strokes. Accepted strokes
-remain visible. A valid resume token restores identity and any remaining slots.
+remain visible. Rejoining with the platform token restores identity and any remaining slots.
 Players absent at round start spectate until the next round: no private topic,
 vote, vote-target eligibility, or artist points for the current round. If a
 missing voter disconnects, voting resolves from the remaining connected players.

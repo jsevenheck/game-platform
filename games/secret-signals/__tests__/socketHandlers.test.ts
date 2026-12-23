@@ -122,7 +122,7 @@ describe('secret-signals socketHandlers', () => {
     deleteRoom(roomCode);
   });
 
-  it('rejects autoJoinRoom reconnect with a wrong resume token', () => {
+  it('reconnects via autoJoinRoom with a stale game resume token', () => {
     const { namespace, connectionHandler } = setupGame();
     const hostSocket = createSocket('socket-1');
     namespace.sockets.set(hostSocket.id, hostSocket);
@@ -141,10 +141,11 @@ describe('secret-signals socketHandlers', () => {
       sessionId: 'session-2',
       playerId: 'host-2',
       name: 'Host',
-      resumeToken: 'totally-wrong-token',
+      resumeToken: 'stale-token',
     });
 
-    expect(cb).toHaveBeenCalledWith({ ok: false, error: 'Invalid resume token' });
+    expect(cb).toHaveBeenCalledWith(expect.objectContaining({ ok: true, playerId: 'host-2' }));
+    expect(getRoom(roomCode)?.players['host-2']?.socketId).toBe('socket-2');
     deleteRoom(roomCode);
   });
 

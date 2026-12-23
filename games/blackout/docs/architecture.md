@@ -109,7 +109,7 @@ flowchart TD
   B --> C[autoJoinRoom with sessionId, playerId, name, joinToken, isHost]
   C --> D{Session mapping exists?}
   D -->|no| E[Create room and map sessionId -> roomCode]
-  D -->|yes and player exists| F[Validate resumeToken and reconnect player]
+  D -->|yes and player exists| F[Reconnect player]
   D -->|yes and player missing| G[Add player to mapped room]
   E --> H[broadcastRoom]
   F --> H

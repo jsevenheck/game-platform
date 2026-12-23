@@ -145,16 +145,11 @@ describe('joining', () => {
   });
 
   it('rejects wrong tokens, unknown players and late joiners', () => {
-    const { join, act, resumeTokens } = setup(['anna', 'ben', 'clara', 'david']);
+    const { join, act } = setup(['anna', 'ben', 'clara', 'david']);
     expect(join('anna', { joinToken: 'wrong' })).toMatchObject({ ok: false });
     expect(join('nobody')).toMatchObject({ ok: false });
     for (const id of ['anna', 'ben', 'clara']) join(id);
-    expect(join('ben', { resumeToken: undefined })).toMatchObject({
-      error: 'Resume token required',
-    });
-    expect(join('ben', { resumeToken: resumeTokens.clara })).toMatchObject({
-      error: 'Invalid resume token',
-    });
+    expect(join('ben', { joinToken: 'wrong' })).toMatchObject({ ok: false });
     act('anna', 'startGame');
     expect(join('david')).toEqual({ ok: false, error: 'Game already started' });
   });
