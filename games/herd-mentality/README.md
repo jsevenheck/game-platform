@@ -19,6 +19,9 @@ Ziel in derselben Runde, wird das Ziel gemäß dem offiziellen Tiebreaker um ein
 5. Eine einzelne Antwort außerhalb einer eindeutigen Mehrheit erhält die Pink Cow.
 6. Wer das aktuelle Kuhziel ohne Pink Cow erreicht, gewinnt. Bei einem Gleichstand wird
    das Ziel um eine Kuh erhöht.
+7. Sind alle Fragen gespielt, ohne dass jemand das Ziel allein erreicht hat, gewinnt, wer die
+   meisten Kühe und nicht die Pink Cow hat. Gleichstände werden geteilt. Das ist eine
+   Plattformregel; das Original kennt kein Rundenlimit.
 
 Antworten werden für die digitale Variante deterministisch verglichen: Unicode-NFKC,
 Trim, zusammengefasste Leerzeichen und Kleinschreibung. Synonyme und semantische

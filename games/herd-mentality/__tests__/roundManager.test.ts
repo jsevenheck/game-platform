@@ -156,6 +156,29 @@ describe('round lifecycle', () => {
     expect(room.roundResult?.winnerIds).toEqual([ids[0]]);
     expect(room.phase).toBe('ended');
   });
+  it('crowns the leaders without the Pink Cow when the questions run out', () => {
+    const { room, ids } = roomWithFour();
+    room.currentRound = room.totalRounds;
+    room.cows.set(ids[0]!, 2);
+    room.cows.set(ids[1]!, 2);
+    room.cows.set(ids[3]!, 5);
+    submitAnswer(room, ids[0]!, 'Pizza');
+    submitAnswer(room, ids[1]!, 'Pizza');
+    submitAnswer(room, ids[2]!, 'Pizza');
+    submitAnswer(room, ids[3]!, 'Salat');
+    revealAnswers(room);
+    expect(room.pinkCowPlayerId).toBe(ids[3]);
+    expect(room.phase).toBe('ended');
+    expect(room.roundResult?.winnerIds).toEqual([ids[0], ids[1]]);
+  });
+  it('names no winner when the questions run out and nobody has a cow', () => {
+    const { room, ids } = roomWithFour();
+    room.currentRound = room.totalRounds;
+    ['a', 'b', 'c', 'd'].forEach((answer, index) => submitAnswer(room, ids[index]!, answer));
+    revealAnswers(room);
+    expect(room.phase).toBe('ended');
+    expect(room.roundResult?.winnerIds).toEqual([]);
+  });
   it('does not award cows when the most common answers are tied', () => {
     const { room, ids } = roomWithFour();
     submitAnswer(room, ids[0]!, 'Pizza');

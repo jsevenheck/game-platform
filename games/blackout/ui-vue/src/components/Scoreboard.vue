@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
+import { sharedRank } from '@platform/utils/ranking';
 import { useGameStore } from '../stores/game';
 import { computed } from 'vue';
 
@@ -21,6 +22,12 @@ const winnerName = computed(() => {
   if (!lastResult.value?.winnerId) return null;
   return store.room?.players.find((p) => p.id === lastResult.value!.winnerId)?.name;
 });
+
+const rank = (score: number) =>
+  sharedRank(
+    score,
+    sortedPlayers.value.map((player) => player.score)
+  );
 </script>
 
 <template>
@@ -44,12 +51,12 @@ const winnerName = computed(() => {
 
     <div class="w-full max-w-xs">
       <div
-        v-for="(player, index) in sortedPlayers"
+        v-for="player in sortedPlayers"
         :key="player.id"
         class="mb-2 flex flex-wrap items-center gap-3 rounded-sm bg-elevated px-3 py-2.5"
-        :class="index === 0 && 'border-2 border-blackout'"
+        :class="rank(player.score) === 1 && 'border-2 border-blackout'"
       >
-        <span class="min-w-8 font-semibold text-muted-foreground">#{{ index + 1 }}</span>
+        <span class="min-w-8 font-semibold text-muted-foreground">#{{ rank(player.score) }}</span>
         <span class="min-w-0 flex-[1_1_5rem] wrap-anywhere text-foreground">{{ player.name }}</span>
         <span class="text-xl font-bold text-blackout-text">{{ player.score }}</span>
       </div>

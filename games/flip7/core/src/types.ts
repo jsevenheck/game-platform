@@ -8,6 +8,8 @@ export interface Player {
   resumeToken: string;
   totalScore: number;
   connected: boolean;
+  /** When the player last dropped (see `isPlayerAbsent`). */
+  disconnectedAt?: number | null;
   isHost: boolean;
   socketId: string | null;
 }
@@ -47,6 +49,8 @@ export interface RoundState {
   dealerIndex: number;
   turnOrder: string[];
   currentTurnIndex: number;
+  /** Whose turn it was before a Flip Three moved play to its target; play goes on from there. */
+  resumeTurnIndex: number | null;
   deck: Card[];
   discard: Card[];
   players: Record<string, RoundPlayer>;

@@ -352,6 +352,29 @@ describe('Action cards', () => {
     expect(room.currentRound!.players['p2'].flipThreeRemaining).toBe(3);
   });
 
+  it('continues after the player who dealt Flip Three, not after its target', () => {
+    const room = makeRoom(['p1', 'p2', 'p3']);
+    startRoundReady(room);
+    const round = room.currentRound!;
+    injectDeck(room, [
+      { kind: 'action', action: 'flipThree' },
+      { kind: 'number', value: 1 },
+      { kind: 'number', value: 2 },
+      { kind: 'number', value: 3 },
+    ]);
+    const [drawer, next, target] = round.turnOrder as [string, string, string];
+    round.currentTurnIndex = 0;
+    playerHit(room, drawer);
+    chooseActionTarget(room, drawer, target);
+    expect(round.turnOrder[round.currentTurnIndex]).toBe(target);
+
+    for (let draw = 0; draw < 3; draw += 1) playerHit(room, target);
+
+    expect(round.players[target]!.numberCards).toEqual([1, 2, 3]);
+    expect(round.turnOrder[round.currentTurnIndex]).toBe(next);
+    expect(round.resumeTurnIndex).toBeNull();
+  });
+
   it('freeze auto-targets self when only active player', () => {
     const room = makeRoom(['p1', 'p2', 'p3']);
     startRoundReady(room);

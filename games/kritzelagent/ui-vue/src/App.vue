@@ -58,6 +58,7 @@ function failJoin(message: string) {
 function joinRoom() {
   clearJoinTimer();
   joinState.value = 'joining';
+  store.clearError();
   hasJoinAck.value = false;
   const saved = store.loadSession();
   joinTimer = setTimeout(() => failJoin(t('kritzelagent.joinTimeout')), 8000);
@@ -182,9 +183,7 @@ onMounted(() => {
     joinState.value = 'connecting';
     pending.value = false;
   });
-  socket.on('connect_error', (error) =>
-    failJoin(error.message || t('kritzelagent.connectionFailed'))
-  );
+  socket.on('connect_error', () => failJoin(t('kritzelagent.connectionFailed')));
   socket.connect();
 });
 

@@ -8,7 +8,7 @@ const emit = defineEmits<{ choose: [flip: boolean] }>();
 const { t } = useI18n();
 const store = useGameStore();
 const waitingCount = computed(
-  () => store.room?.players.filter((p) => !p.setupConfirmed).length ?? 0
+  () => store.room?.players.filter((p) => p.connected && !p.setupConfirmed).length ?? 0
 );
 </script>
 

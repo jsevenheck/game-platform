@@ -363,7 +363,7 @@ onBeforeUnmount(() => {
       <button
         v-if="store.isHost && !gameInProgress"
         class="ui-btn-primary party-launch-btn"
-        :disabled="!store.party?.selectedGameId || launching"
+        :disabled="!store.party?.selectedGameId || store.party.status !== 'lobby' || launching"
         @click="handleLaunch"
       >
         <span v-if="launching" class="party-launching-dot" />

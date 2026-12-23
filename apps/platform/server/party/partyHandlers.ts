@@ -614,6 +614,7 @@ export function registerPartyHandlers(io: Server): void {
           );
         }
 
+        settleReturnIfAllAcked(party);
         broadcastPartyAndLobbies(io, party);
         socketLogger.info(
           {
@@ -920,20 +921,13 @@ export function registerPartyHandlers(io: Server): void {
 
         party.returnAcks.add(data.playerId);
 
-        const connected = Array.from(party.members.values())
-          .filter((m) => m.connected)
-          .map((m) => m.playerId);
-
-        const allAcked = connected.every((id) => party.returnAcks.has(id));
-        if (allAcked && party.status === 'returning') {
-          party.status = 'lobby';
-          party.returnAcks = new Set();
+        if (settleReturnIfAllAcked(party)) {
           broadcastPartyAndLobbies(io, party);
           socketLogger.info(
             {
               partyId: party.partyId,
               inviteCode: party.inviteCode,
-              acknowledgedPlayers: connected.length,
+              acknowledgedPlayers: connectedMemberCount(party),
             },
             'all connected players acknowledged lobby return'
           );
@@ -1112,6 +1106,7 @@ export function registerPartyHandlers(io: Server): void {
           );
         }
 
+        settleReturnIfAllAcked(party);
         broadcastPartyAndLobbies(io, party);
         socketLogger.info(
           {
@@ -1131,6 +1126,22 @@ export function registerPartyHandlers(io: Server): void {
       }
     });
   });
+}
+
+/**
+ * Finishes the return to the lobby once nobody connected still has to
+ * acknowledge it. Also called when a member drops or leaves, so the lobby does
+ * not wait out the 10 s fallback for someone who is gone. The caller broadcasts.
+ */
+function settleReturnIfAllAcked(party: PartySession): boolean {
+  if (party.status !== 'returning') return false;
+  const connected = Array.from(party.members.values()).filter((m) => m.connected);
+  if (connected.length === 0 || !connected.every((m) => party.returnAcks.has(m.playerId))) {
+    return false;
+  }
+  party.status = 'lobby';
+  party.returnAcks = new Set();
+  return true;
 }
 
 function scheduleReturnCleanup(

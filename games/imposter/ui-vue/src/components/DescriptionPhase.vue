@@ -206,7 +206,7 @@ function handleSubmit() {
         <div
           class="ui-progress-fill btn-imposter"
           :style="{
-            transform: `scaleX(${(store.room?.submittedDescriptionIds.length ?? 0) / (store.connectedPlayers.length || 1)})`,
+            transform: `scaleX(${(store.room?.submittedDescriptionIds.length ?? 0) / (orderedPlayers.length || 1)})`,
           }"
         ></div>
       </div>
@@ -214,7 +214,7 @@ function handleSubmit() {
         {{
           t('imposter.description.submittedCount', {
             count: store.room?.submittedDescriptionIds.length ?? 0,
-            total: store.connectedPlayers.length,
+            total: orderedPlayers.length,
           })
         }}
       </p>

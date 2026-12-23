@@ -67,6 +67,7 @@ function joinRoom() {
   joinAck.value = false;
   roomSnapshot.value = false;
   joinState.value = 'joining';
+  store.clearError();
   const saved = store.loadSession();
   if (joinTimeout) clearTimeout(joinTimeout);
   joinTimeout = setTimeout(() => {
@@ -176,9 +177,7 @@ onMounted(() => {
     roomSnapshot.value = false;
     joinState.value = 'connecting';
   });
-  socket.on('connect_error', (error) =>
-    fail(error.message || t('herd-mentality.connectionFailed'))
-  );
+  socket.on('connect_error', () => fail(t('herd-mentality.connectionFailed')));
   socket.connect();
 });
 onBeforeUnmount(() => {
@@ -265,7 +264,9 @@ onBeforeUnmount(() => {
         :is-host="false"
         :pending="false"
         @reveal="revealAnswers"
-        @next="nextRound" /><GameOver :scores="store.room.scores"
+        @next="nextRound" /><GameOver
+        :scores="store.room.scores"
+        :winner-ids="store.room.winners.map((winner) => winner.playerId)"
     /></template>
   </main>
 </template>

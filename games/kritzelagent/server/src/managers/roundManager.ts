@@ -8,6 +8,7 @@ import {
 } from '../../../core/src/constants';
 import { normalizeStroke } from '../../../core/src/drawing';
 import type { ServerRoom } from '../../../core/src/types';
+import { isPlayerAbsent } from '../../../../../apps/platform/server/party/gameAuth';
 import { findPlayer } from '../models/room';
 import { getTopicLibrary, pickRandomTopics, topicMatchesGuess } from '../utils/topicLibrary';
 import { getVoteLeaders, toRoundResult } from './scoreManager';
@@ -28,12 +29,15 @@ export function currentDrawingPlayerId(room: ServerRoom): string | null {
   return room.drawingOrder[room.drawingTurn % room.drawingOrder.length] ?? null;
 }
 
-function connectedRoundPlayers(room: ServerRoom) {
-  return connectedPlayers(room).filter((player) => room.drawingOrder.includes(player.id));
+/** Round participants the match still waits for (dropped players keep a short grace period). */
+function awaitedRoundPlayers(room: ServerRoom) {
+  return room.players.filter(
+    (player) => !isPlayerAbsent(player) && room.drawingOrder.includes(player.id)
+  );
 }
 
 export function allConnectedPlayersDrew(room: ServerRoom): boolean {
-  const players = connectedRoundPlayers(room);
+  const players = awaitedRoundPlayers(room);
   return (
     players.length > 0 &&
     players.every((player) => player.strokesSubmitted >= DRAWING_TURNS_PER_PLAYER)
@@ -41,7 +45,7 @@ export function allConnectedPlayersDrew(room: ServerRoom): boolean {
 }
 
 export function allConnectedPlayersVoted(room: ServerRoom): boolean {
-  const players = connectedRoundPlayers(room);
+  const players = awaitedRoundPlayers(room);
   // Self-votes are forbidden. With fewer than two available participants there
   // can be no further legal ballot; resolve using any votes already cast.
   return players.length < 2 || players.every((player) => room.votes.has(player.id));
@@ -120,12 +124,11 @@ function advanceDrawingTurn(room: ServerRoom): void {
     return;
   }
 
-  const connected = new Set(connectedPlayers(room).map((player) => player.id));
   const totalTurns = room.drawingOrder.length * DRAWING_TURNS_PER_PLAYER;
   while (room.drawingTurn < totalTurns) {
     const playerId = room.drawingOrder[room.drawingTurn % room.drawingOrder.length];
     const player = playerId ? findPlayer(room, playerId) : undefined;
-    if (player && connected.has(player.id) && player.strokesSubmitted < DRAWING_TURNS_PER_PLAYER)
+    if (player && !isPlayerAbsent(player) && player.strokesSubmitted < DRAWING_TURNS_PER_PLAYER)
       return;
     room.drawingTurn += 1;
   }
@@ -140,9 +143,9 @@ function resolveVotingIfReady(room: ServerRoom): void {
 
   const leaders = getVoteLeaders(room.votes);
   const agentWasCaught = leaders.length === 1 && leaders[0] === room.agentId;
-  const agentConnected = connectedPlayers(room).some((player) => player.id === room.agentId);
+  const agentPresent = awaitedRoundPlayers(room).some((player) => player.id === room.agentId);
 
-  if (agentWasCaught && agentConnected) {
+  if (agentWasCaught && agentPresent) {
     room.phase = 'agentGuess';
     return;
   }
@@ -152,13 +155,13 @@ function resolveVotingIfReady(room: ServerRoom): void {
   resolveVotes(room, agentWasCaught ? false : null);
 }
 
-/** Re-evaluate phase completion after a player disconnects. */
+/** Re-evaluate phase completion once a dropped player's grace period is over. */
 export function recheckAfterDisconnect(room: ServerRoom): void {
   if (room.phase === 'drawing') advanceDrawingTurn(room);
   if (room.phase === 'voting') resolveVotingIfReady(room);
   if (
     room.phase === 'agentGuess' &&
-    !connectedPlayers(room).some((player) => player.id === room.agentId)
+    !awaitedRoundPlayers(room).some((player) => player.id === room.agentId)
   ) {
     resolveVotes(room, false);
   }
@@ -216,9 +219,8 @@ export function submitVote(room: ServerRoom, playerId: string, targetId: string)
   const player = findPlayer(room, playerId);
   const target = findPlayer(room, targetId);
   if (!player?.connected) throw new KritzelagentError('Player is not connected in this room');
-  if (!target || !target.connected)
-    throw new KritzelagentError('Vote target is not connected in this room');
-  if (!room.drawingOrder.includes(playerId) || !room.drawingOrder.includes(targetId))
+  // A dropped participant stays votable: the agent must not escape by disconnecting.
+  if (!target || !room.drawingOrder.includes(playerId) || !room.drawingOrder.includes(targetId))
     throw new KritzelagentError('Player is not participating in this round');
   if (playerId === targetId) throw new KritzelagentError('You cannot vote for yourself');
   if (room.votes.has(playerId)) throw new KritzelagentError('You already voted this round');

@@ -69,6 +69,7 @@ function joinRoom() {
   joinAck.value = false;
   roomSnapshot.value = false;
   joinState.value = 'joining';
+  store.clearError();
   const saved = store.loadSession();
   if (joinTimeout) clearTimeout(joinTimeout);
   joinTimeout = setTimeout(() => {
@@ -184,7 +185,7 @@ onMounted(() => {
     // The ack of an action sent just before the drop never arrives.
     pending.value = null;
   });
-  socket.on('connect_error', (error) => fail(error.message || t('bluff-quiz.connectionFailed')));
+  socket.on('connect_error', () => fail(t('bluff-quiz.connectionFailed')));
   socket.connect();
 });
 onBeforeUnmount(() => {

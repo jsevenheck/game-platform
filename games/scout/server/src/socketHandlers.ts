@@ -20,9 +20,19 @@ import {
   recordNamespaceConnection,
   recordNamespaceDisconnect,
 } from '../../../../apps/platform/server/observability/socketNamespaceMetrics';
-import { createAbsentPlayerRecheck } from '../../../../apps/platform/server/party/gameAuth';
+import {
+  authorizePartyJoin,
+  createAbsentPlayerRecheck,
+  markPlayerConnected,
+  markPlayerDisconnected,
+  isConnectedPlayer,
+  normalizeJoinToken,
+  normalizeStablePlayerId,
+  restoreHostToFirstConnectedPlayer,
+  syncRoomHostAfterJoin,
+  syncRoomHostFromParty,
+} from '../../../../apps/platform/server/party/gameAuth';
 import { getPartyByActiveMatch } from '../../../../apps/platform/server/party/partyStore';
-import type { PartyMember } from '../../../../apps/platform/server/party/types';
 import {
   MAX_PLAYERS,
   MIN_PLAYERS,
@@ -65,65 +75,12 @@ function normalizeRequiredString(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-function normalizeStablePlayerId(value: unknown): string | null {
-  if (typeof value !== 'string') return null;
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : null;
-}
-
-function assignHost(room: Room, newHostId: string): void {
-  const nextHost = room.players[newHostId];
-  if (!nextHost) return;
-  for (const player of Object.values(room.players)) {
-    player.isHost = player.id === newHostId;
-  }
-  room.hostId = newHostId;
-}
-
-function clearHost(room: Room): void {
-  for (const player of Object.values(room.players)) {
-    player.isHost = false;
-  }
-  room.hostId = null;
-}
-
-function isConnectedPlayer(room: Room, playerId: string | null | undefined): boolean {
-  return !!playerId && room.players[playerId]?.connected === true;
-}
-
-function restoreHostToFirstConnectedPlayer(room: Room): boolean {
-  if (isConnectedPlayer(room, room.hostId)) return false;
-  const nextHostId = room.playerOrder.find((playerId) => room.players[playerId]?.connected);
-  if (!nextHostId) {
-    clearHost(room);
-    return false;
-  }
-  assignHost(room, nextHostId);
-  return true;
-}
-
-function syncRoomHostFromParty(room: Room, hostPlayerId: string): void {
-  room.ownerId = hostPlayerId;
-  if (isConnectedPlayer(room, hostPlayerId)) {
-    assignHost(room, hostPlayerId);
-    return;
-  }
-  restoreHostToFirstConnectedPlayer(room);
-}
-
 function syncRoomHostFromActiveParty(room: Room, gameId: string): boolean {
   const sessionId = getRoomSession(room.code);
   const party = sessionId ? getPartyByActiveMatch(sessionId, gameId) : undefined;
   if (!party) return false;
   syncRoomHostFromParty(room, party.hostPlayerId);
   return true;
-}
-
-function syncRoomHostAfterJoin(room: Room, hostPlayerId: string, allowFallbackHost: boolean): void {
-  syncRoomHostFromParty(room, hostPlayerId);
-  if (allowFallbackHost || !isConnectedPlayer(room, room.hostId)) {
-    restoreHostToFirstConnectedPlayer(room);
-  }
 }
 
 function verifyIsHost(socket: ScoutSocket, room: Room): boolean {
@@ -186,7 +143,7 @@ function bindPlayerToSocket(
   }
 
   player.socketId = socket.id;
-  player.connected = true;
+  markPlayerConnected(Object.values(room.players), player);
   setSocketIndex(socket.id, room.code, player.id);
   clearRoomCleanup(room.code);
   socket.join(room.code);
@@ -194,55 +151,6 @@ function bindPlayerToSocket(
 
 function callbackErrorMessage(err: unknown): string {
   return err instanceof Error ? err.message : 'Invalid action';
-}
-
-function normalizeJoinToken(payloadValue: unknown, socketValue: unknown): string | null {
-  const value = typeof payloadValue === 'string' ? payloadValue : socketValue;
-  if (typeof value !== 'string') return null;
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : null;
-}
-
-function authorizePartyJoin(
-  matchKey: string,
-  playerId: string | null,
-  joinToken: string | null
-):
-  | {
-      ok: true;
-      member: PartyMember;
-      hostPlayerId: string;
-      hostConnected: boolean;
-      isHost: boolean;
-    }
-  | { ok: false; error: string; reason: string } {
-  if (!playerId) {
-    return { ok: false, error: 'Missing player info', reason: 'missing_player_id' };
-  }
-
-  const party = getPartyByActiveMatch(matchKey, 'scout');
-  if (!party) {
-    return { ok: false, error: 'Match not found', reason: 'match_not_found' };
-  }
-
-  const member = party.members.get(playerId);
-  if (!member) {
-    return { ok: false, error: 'Not authorized for this match', reason: 'member_not_found' };
-  }
-
-  if (!joinToken || member.resumeToken !== joinToken) {
-    return { ok: false, error: 'Not authorized for this match', reason: 'invalid_join_token' };
-  }
-
-  const hostMember = party.members.get(party.hostPlayerId);
-
-  return {
-    ok: true,
-    member,
-    hostPlayerId: party.hostPlayerId,
-    hostConnected: hostMember?.connected ?? false,
-    isHost: party.hostPlayerId === playerId,
-  };
 }
 
 export function registerScout(io: Server, namespace = '/g/scout'): void {
@@ -253,6 +161,18 @@ export function registerScout(io: Server, namespace = '/g/scout'): void {
   const absentPlayerRecheck = createAbsentPlayerRecheck((err) =>
     gameLogger.error({ err }, 'absent player recheck failed')
   );
+
+  /** Play on without players who dropped and did not come back in time. */
+  function scheduleAbsentPlayerRecheck(room: Room): void {
+    absentPlayerRecheck.schedule(room.code, () => {
+      if (getRoom(room.code) !== room) return;
+      // Everyone left again: wait for a player instead of playing on alone.
+      if (!Object.values(room.players).some((player) => player.connected)) return;
+      if (!handlePlayerDisconnected(room)) return;
+      broadcastRoom(nsp, room);
+      if (room.phase === 'ended') scheduleRoomCleanup(room.code, ROOM_ENDED_CLEANUP_MS);
+    });
+  }
 
   nsp.use((socket, next) => {
     const auth = socket.handshake.auth || {};
@@ -284,7 +204,7 @@ export function registerScout(io: Server, namespace = '/g/scout'): void {
           normalizeStablePlayerId(data.playerId) ?? normalizeStablePlayerId(socket.data.playerId);
         const joinToken = normalizeJoinToken(data.joinToken, socket.data.joinToken);
 
-        const authorization = authorizePartyJoin(sessionId, stablePlayerId, joinToken);
+        const authorization = authorizePartyJoin(gameId, sessionId, stablePlayerId, joinToken);
         if (!authorization.ok) {
           socketLogger.warn(
             { sessionId, playerId: stablePlayerId, reason: authorization.reason },
@@ -311,16 +231,7 @@ export function registerScout(io: Server, namespace = '/g/scout'): void {
               !authorization.hostConnected
             );
             broadcastRoom(nsp, existingRoom);
-            absentPlayerRecheck.schedule(existingRoom.code, () => {
-              if (getRoom(existingRoom.code) !== existingRoom) return;
-              // Everyone left again: wait for a player instead of playing on alone.
-              if (!Object.values(existingRoom.players).some((p) => p.connected)) return;
-              if (!handlePlayerDisconnected(existingRoom)) return;
-              broadcastRoom(nsp, existingRoom);
-              if (existingRoom.phase === 'ended') {
-                scheduleRoomCleanup(existingRoom.code, ROOM_ENDED_CLEANUP_MS);
-              }
-            });
+            scheduleAbsentPlayerRecheck(existingRoom);
             socketLogger.info(
               { roomCode: existingRoom.code, playerId: player.id, sessionId, resumed: true },
               'player rejoined scout room'
@@ -615,7 +526,7 @@ export function registerScout(io: Server, namespace = '/g/scout'): void {
           const player = room.players[index.playerId];
           if (player) {
             const wasHost = room.hostId === index.playerId || player.isHost;
-            player.connected = false;
+            markPlayerDisconnected(player);
             player.socketId = null;
 
             if (wasHost || !isConnectedPlayer(room, room.hostId)) {
@@ -624,9 +535,7 @@ export function registerScout(io: Server, namespace = '/g/scout'): void {
               }
             }
 
-            if (room.phase === 'playing') {
-              handlePlayerDisconnected(room);
-            }
+            scheduleAbsentPlayerRecheck(room);
 
             broadcastRoom(nsp, room);
             const allDisconnected = Object.values(room.players).every((p) => !p.connected);

@@ -52,11 +52,18 @@ const orderedPlayers = computed(() => {
     .filter((player): player is PlayerView => Boolean(player));
 });
 
-const otherPlayers = computed(() => {
-  return (
-    store.room?.players.filter((p: PlayerView) => p.id !== store.playerId && p.connected) ?? []
-  );
-});
+// Offline players stay votable, otherwise the imposter could dodge the vote by dropping out.
+const otherPlayers = computed(() =>
+  orderedPlayers.value.filter((player) => player.id !== store.playerId)
+);
+
+const votedIds = computed(() => store.room?.submittedVoteIds ?? []);
+const expectedVoters = computed(
+  () =>
+    store.room?.players.filter(
+      (player: PlayerView) => player.connected || votedIds.value.includes(player.id)
+    ).length ?? 0
+);
 
 function handleVote() {
   if (!selectedTarget.value || store.hasVoted) return;
@@ -183,8 +190,8 @@ function getDescriptionText(playerId: string): string {
         <p class="text-muted-foreground text-xs mb-2">
           {{
             t('imposter.voting.votedCount', {
-              count: store.room?.submittedVoteIds.length ?? 0,
-              total: store.connectedPlayers.length,
+              count: votedIds.length,
+              total: expectedVoters,
             })
           }}
         </p>
@@ -192,7 +199,7 @@ function getDescriptionText(playerId: string): string {
           <div
             class="ui-progress-fill btn-imposter"
             :style="{
-              transform: `scaleX(${(store.room?.submittedVoteIds.length ?? 0) / (store.connectedPlayers.length || 1)})`,
+              transform: `scaleX(${votedIds.length / (expectedVoters || 1)})`,
             }"
           ></div>
         </div>

@@ -12,7 +12,7 @@ creates or reclaims its room through `autoJoinRoom`.
 - Host-driven reveal flow and manual winner selection
 - Round-based scoring with winner-based host handover
 - SQLite-backed categories + tasks
-- Optional pre-reveal prompt reroll (new task/category and letter if required)
+- Optional prompt reroll before or after the reveal (new task/category and letter if required)
 - Host-configurable language (`de`/`en`) and excluded letters
 - Session resume and reconnection support
 - Content tables rebuilt from the CSV files on every server start

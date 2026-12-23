@@ -94,6 +94,13 @@ export function submitAnswer(room: ServerRoom, playerId: string, rawAnswer: unkn
   if (allConnectedPlayersSubmitted(room)) room.phase = 'allSubmitted';
 }
 
+function leadersWithoutPinkCow(room: ServerRoom): string[] {
+  const eligible = room.players.filter((player) => player.id !== room.pinkCowPlayerId);
+  const most = Math.max(0, ...eligible.map((player) => room.cows.get(player.id) ?? 0));
+  if (most === 0) return [];
+  return eligible.filter((player) => room.cows.get(player.id) === most).map((player) => player.id);
+}
+
 export function revealAnswers(room: ServerRoom): void {
   if (room.phase !== 'allSubmitted')
     throw new HerdMentalityError(`Cannot reveal in phase ${room.phase}`);
@@ -115,15 +122,20 @@ export function revealAnswers(room: ServerRoom): void {
     (player) =>
       (room.cows.get(player.id) ?? 0) >= room.targetCows && room.pinkCowPlayerId !== player.id
   );
-  const winnerIds = qualifiedPlayers.length === 1 ? [qualifiedPlayers[0]!.id] : [];
-  if (qualifiedPlayers.length > 1) {
+  const isLastRound = room.currentRound >= room.totalRounds;
+  let winnerIds = qualifiedPlayers.length === 1 ? [qualifiedPlayers[0]!.id] : [];
+  if (isLastRound && winnerIds.length === 0) {
+    // The question limit is a platform rule: when it cuts the match short, the
+    // player(s) with the most cows win. The Pink Cow holder still cannot.
+    winnerIds = leadersWithoutPinkCow(room);
+  } else if (qualifiedPlayers.length > 1) {
     // Official tiebreaker: if multiple players reach the target in one round,
     // raise the target by one and continue until one player leads.
     room.targetCows += 1;
   }
   result.winnerIds = winnerIds;
   room.roundResult = result;
-  room.phase = winnerIds.length > 0 || room.currentRound >= room.totalRounds ? 'ended' : 'reveal';
+  room.phase = winnerIds.length > 0 || isLastRound ? 'ended' : 'reveal';
 }
 
 export function nextRound(room: ServerRoom): void {

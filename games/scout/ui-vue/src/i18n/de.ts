@@ -35,7 +35,7 @@ export const de: ScoutMessages = {
       'Wahl gespeichert. Warte auf {count} Spieler… | Wahl gespeichert. Warte auf {count} Spieler…',
   },
   table: {
-    roundTurn: 'Runde {round} / {total} · Zug {turn}',
+    roundTurn: 'Runde {round} / {total} · Set {turn}',
     yourTurn: 'Du bist dran',
     turnOf: '{name} ist dran',
     taken: 'Genommen: {count}',
@@ -46,8 +46,11 @@ export const de: ScoutMessages = {
     priorSet: 'Aktuelles Set',
     beat: 'Übertreffe {kind} · {count} · niedrig {low} · hoch {high}',
     priorSetSummary: '{kind} / {count} / niedrig {low}',
+    setGone: 'Das Set ist weg. Spiele beliebige Karten aus.',
     leaderOpens: 'Der Startspieler eröffnet mit dem ersten Set.',
     roundScoring: 'Rundenwertung',
+    scoringRulesTwoPlayer:
+      'Zu zweit: +1 pro genommener Karte, +1 pro übrigem Scout-Marker, −1 pro Karte auf der Hand. Jedes Scouten kostet einen Marker, und du bleibst am Zug, bis du ausspielst. Kann jemand weder ausspielen noch scouten, endet die Runde ohne Handabzug für den Besitzer des aktuellen Sets.',
     scoringRules:
       '+1 pro genommener Karte, +1 pro Scout-Marker, −1 pro Karte auf der Hand. Scouten alle anderen nur, bekommt der Besitzer des aktuellen Sets keinen Handabzug.',
   },
@@ -88,7 +91,7 @@ export const de: ScoutMessages = {
     rounds: 'Rundenverlauf',
     round: 'Runde {round}',
     endedBy: 'beendet von',
-    reasons: { handEmpty: 'Hand leer', allScouted: 'alle haben gescoutet' },
+    reasons: { handEmpty: 'Hand leer', allScouted: 'niemand konnte das Set schlagen' },
     noRounds: 'Noch keine Runde beendet.',
   },
   gameOver: {
@@ -106,6 +109,7 @@ export const de: ScoutMessages = {
     invalid_card_selection: 'Ungültige Kartenauswahl.',
     invalid_insert_position: 'Ungültige Einfügeposition.',
     leader_must_play_cards: 'Der Startspieler muss Karten ausspielen.',
+    no_scout_token_remaining: 'Kein Scout-Marker mehr übrig.',
     no_scout_show_token_remaining: 'Kein Scout-&-Ausspielen-Marker mehr übrig.',
     no_prior_set_to_scout_from: 'Es gibt kein Set zum Scouten.',
     no_scout_card_available: 'Keine Karte zum Scouten verfügbar.',

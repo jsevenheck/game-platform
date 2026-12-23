@@ -10,7 +10,7 @@ const sessionToRoom = new Map<string, string>();
 // cleanup timers for empty rooms
 const roomCleanupTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
-const ROOM_CLEANUP_DELAY_MS = 5 * 60 * 1000; // 5 minutes
+const ROOM_CLEANUP_DELAY_MS = 30 * 60 * 1000; // same as the party
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 

@@ -710,7 +710,7 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
         const result = processGuess(room, cardIndex, player.team!);
 
         if (result.gameOver) {
-          addLogEntry(room, result.outcome === 'assassin' ? 'assassin' : 'correct-complete');
+          addLogEntry(room, outcomeToEndReason(result.outcome, false));
           transitionToEnded(room, result.winners!);
         } else if (result.turnEnds) {
           const endReason = outcomeToEndReason(

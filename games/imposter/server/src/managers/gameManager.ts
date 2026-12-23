@@ -12,7 +12,7 @@ import {
   MIN_TARGET_SCORE,
   MAX_TARGET_SCORE,
 } from '../../../core/src/constants';
-import { getOwnPlayer } from '../../../../../apps/platform/server/party/gameAuth';
+import { getOwnPlayer, isPlayerAbsent } from '../../../../../apps/platform/server/party/gameAuth';
 import { getRandomInt, shuffle } from '../utils/helpers';
 import { getGlobalWordLibrary } from '../utils/wordLibrary';
 
@@ -65,7 +65,11 @@ export function setDiscussionDuration(room: Room, durationMs: number): string | 
 }
 
 export function setTargetScore(room: Room, targetScore: number): string | null {
-  if (targetScore < MIN_TARGET_SCORE || targetScore > MAX_TARGET_SCORE) {
+  if (
+    !Number.isInteger(targetScore) ||
+    targetScore < MIN_TARGET_SCORE ||
+    targetScore > MAX_TARGET_SCORE
+  ) {
     return `Target score must be between ${MIN_TARGET_SCORE} and ${MAX_TARGET_SCORE}`;
   }
 
@@ -169,13 +173,16 @@ export function syncDescriptionTurn(room: Room): void {
   }
 
   const currentPlayer = room.currentDescriberId ? room.players[room.currentDescriberId] : null;
-  if (currentPlayer?.connected && room.descriptions[currentPlayer.id] === undefined) {
+  if (
+    !isPlayerAbsent(currentPlayer ?? undefined) &&
+    room.descriptions[currentPlayer!.id] === undefined
+  ) {
     return;
   }
 
   if (
     currentPlayer &&
-    !currentPlayer.connected &&
+    isPlayerAbsent(currentPlayer) &&
     room.descriptions[currentPlayer.id] === undefined
   ) {
     room.descriptions[currentPlayer.id] = '';
@@ -231,7 +238,9 @@ export function submitVote(room: Room, voterId: string, targetId: string): strin
 }
 
 export function allVotesSubmitted(room: Room): boolean {
-  return getConnectedPlayerOrder(room).every((playerId) => room.votes[playerId] !== undefined);
+  return Object.values(room.players).every(
+    (player) => isPlayerAbsent(player) || room.votes[player.id] !== undefined
+  );
 }
 
 export function resolveVotes(room: Room): void {
@@ -359,13 +368,13 @@ function getDescriptionOrder(room: Room): string[] {
 }
 
 function advanceDescriptionTurn(room: Room): void {
-  // Players who are offline when their turn comes up are skipped — unless
+  // Players who are gone when their turn comes up are skipped — unless
   // nobody is connected, so a shared connection drop does not burn the phase.
   const skipDisconnected = getConnectedPlayerOrder(room).length > 0;
 
   for (const playerId of getDescriptionOrder(room)) {
     if (room.descriptions[playerId] !== undefined) continue;
-    if (skipDisconnected && !room.players[playerId]?.connected) {
+    if (skipDisconnected && isPlayerAbsent(room.players[playerId])) {
       room.descriptions[playerId] = '';
       continue;
     }

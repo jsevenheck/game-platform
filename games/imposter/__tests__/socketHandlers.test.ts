@@ -587,6 +587,8 @@ describe('socketHandlers autoJoinRoom', () => {
       const { room, sockets, lastDescriber } = startThreePlayerRound('session-disc-1');
 
       sockets[lastDescriber]!.handlers.disconnect('transport close');
+      expect(room.phase).toBe('description');
+      vi.advanceTimersByTime(15_000);
 
       expect(room.phase).toBe('discussion');
       expect(room.discussionEndsAt).not.toBeNull();

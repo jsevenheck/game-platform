@@ -9,6 +9,8 @@ export interface Player {
   name: string;
   resumeToken: string;
   connected: boolean;
+  /** When the player last dropped (see `isPlayerAbsent`). */
+  disconnectedAt?: number | null;
   isHost: boolean;
   socketId: string | null;
   row: ScoutCard[];
@@ -20,9 +22,9 @@ export interface Player {
   score: number;
   /** Most recent completed round score. */
   roundScore: number;
-  /** Score tokens gained when this player's prior set is scouted (3-5p rules). */
+  /** 3-5p: gained when this player's prior set is scouted. 2p: three per round, one paid per scout. */
   scoutTokens: number;
-  /** Remaining Scout & Show uses for this round: 1 in 3-5p, 3 in 2p variant. */
+  /** Remaining Scout & Show uses for this round: 1 in 3-5p, none in 2p. */
   scoutAndShowTokens: number;
 }
 

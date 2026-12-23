@@ -20,6 +20,8 @@ import {
   assignHost,
   authorizePartyJoin,
   createAbsentPlayerRecheck,
+  markPlayerConnected,
+  markPlayerDisconnected,
   normalizeJoinToken,
   normalizeStablePlayerId,
   readFiniteNumber,
@@ -150,7 +152,7 @@ function bindPlayerToSocket(
   }
 
   player.socketId = socket.id;
-  player.connected = true;
+  markPlayerConnected(Object.values(room.players), player);
   setSocketIndex(socket.id, room.code, player.id);
   clearRoomCleanup(room.code);
   socket.join(room.code);
@@ -225,6 +227,13 @@ export function registerFlip7(io: Server, namespace = '/g/flip7'): void {
     gameLogger.error({ err: toLoggableError(err) }, 'absent player recheck failed')
   );
 
+  /** Play on without players who dropped and did not come back in time. */
+  function scheduleAbsentPlayerRecheck(room: Room): void {
+    absentPlayerRecheck.schedule(room.code, () => {
+      if (getRoom(room.code) === room && room.phase === 'playing') settleRound(room);
+    });
+  }
+
   nsp.on('connection', (socket: Flip7Socket) => {
     const socketLogger = createSocketLogger(gameLogger, socket);
     attachSocketEventDebugLogging(socket, socketLogger, socketEventDebugEnabled);
@@ -274,10 +283,7 @@ export function registerFlip7(io: Server, namespace = '/g/flip7'): void {
               !authorization.hostConnected
             );
             broadcastRoom(nsp, existingRoom);
-            absentPlayerRecheck.schedule(existingRoom.code, () => {
-              if (getRoom(existingRoom.code) !== existingRoom) return;
-              if (existingRoom.phase === 'playing') settleRound(existingRoom);
-            });
+            scheduleAbsentPlayerRecheck(existingRoom);
             socketLogger.info(
               { roomCode: existingRoom.code, playerId: player.id, sessionId, resumed: true },
               'player rejoined flip7 room'
@@ -576,7 +582,7 @@ export function registerFlip7(io: Server, namespace = '/g/flip7'): void {
           const player = room.players[index.playerId];
           if (player) {
             const wasHost = player.isHost;
-            player.connected = false;
+            markPlayerDisconnected(player);
             player.socketId = null;
 
             if (wasHost) {
@@ -596,6 +602,7 @@ export function registerFlip7(io: Server, namespace = '/g/flip7'): void {
             } else {
               broadcastRoom(nsp, room);
             }
+            scheduleAbsentPlayerRecheck(room);
 
             const allDisconnected = Object.values(room.players).every((p) => !p.connected);
             if (allDisconnected) {

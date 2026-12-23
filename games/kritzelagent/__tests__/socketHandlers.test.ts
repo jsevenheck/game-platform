@@ -112,14 +112,16 @@ function autoJoin(
 
 describe('kritzelagent socket security and lifecycle', () => {
   afterEach(() => {
+    vi.useRealTimers();
     __resetRoomStoreForTests();
     clearAllParties();
     vi.clearAllMocks();
   });
 
-  it.each(['skipped-slot', 'round-start-absentee'])(
+  it.each(['skipped-slot', 'quick-reload', 'round-start-absentee'])(
     'completes drawing and voting after authenticated resume: %s',
     (scenario) => {
+      vi.useFakeTimers();
       const namespace = makeNamespace();
       registerKritzelagent({ of: vi.fn(() => namespace.nsp) } as never, '/g/kritzelagent');
       const { party, tokens } = setupParty();
@@ -153,8 +155,15 @@ describe('kritzelagent socket security and lifecycle', () => {
       if (scenario === 'round-start-absentee') sockets.get('guest-6')!.handlers.disconnect!();
       action('host', 'startGame');
       const room = getRoomByCode(roomCode)!;
-      const resumedId = scenario === 'skipped-slot' ? currentDrawingPlayerId(room)! : 'guest-6';
-      if (scenario === 'skipped-slot') sockets.get(resumedId)!.handlers.disconnect!();
+      const resumedId =
+        scenario === 'round-start-absentee' ? 'guest-6' : currentDrawingPlayerId(room)!;
+      if (scenario !== 'round-start-absentee') {
+        sockets.get(resumedId)!.handlers.disconnect!();
+        expect(currentDrawingPlayerId(room)).toBe(resumedId);
+        // Ten seconds of grace: a reload keeps the turn, a longer absence forfeits it.
+        vi.advanceTimersByTime(scenario === 'quick-reload' ? 3_000 : 15_000);
+        expect(currentDrawingPlayerId(room) === resumedId).toBe(scenario === 'quick-reload');
+      }
       const reconnect = makeSocket('resumed-game');
       namespace.connect(reconnect);
       expect(
@@ -195,7 +204,7 @@ describe('kritzelagent socket security and lifecycle', () => {
         });
       expect(room.phase).toBe('voting');
       expect(room.players.find((player) => player.id === resumedId)?.strokesSubmitted).toBe(
-        scenario === 'skipped-slot' ? 1 : 0
+        { 'skipped-slot': 1, 'quick-reload': 2, 'round-start-absentee': 0 }[scenario]
       );
       const artistId = room.drawingOrder.find((id) => id !== room.agentId)!;
       for (const id of room.drawingOrder)

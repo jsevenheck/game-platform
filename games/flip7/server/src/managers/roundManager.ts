@@ -2,6 +2,7 @@ import type { Room, RoundState, RoundPlayer } from '../../../core/src/types';
 import type { Card, NumberCard } from '../../../core/src/deck';
 import { buildDeck } from '../../../core/src/deck';
 import { FLIP7_CARD_COUNT } from '../../../core/src/constants';
+import { isPlayerAbsent } from '../../../../../apps/platform/server/party/gameAuth';
 import { shuffle, draw } from './deckManager';
 import { calculatePlayerRoundScore } from './scoreManager';
 
@@ -95,6 +96,7 @@ export function startRound(room: Room): void {
     dealerIndex,
     turnOrder,
     currentTurnIndex: 0,
+    resumeTurnIndex: null,
     deck,
     discard: carryOver ? previous.discard : [],
     players: roundPlayers,
@@ -279,7 +281,8 @@ function advanceTurnOrFinalize(room: Room): boolean {
     return true;
   }
 
-  const nextIdx = getNextActiveIndex(round, round.currentTurnIndex);
+  const nextIdx = getNextActiveIndex(round, round.resumeTurnIndex ?? round.currentTurnIndex);
+  round.resumeTurnIndex = null;
   if (nextIdx === null) {
     finalizeRound(room);
     return true;
@@ -453,7 +456,9 @@ function resolveAction(
     advanceTurnOrFinalize(room);
   } else if (action === 'flipThree') {
     rp.flipThreeRemaining = 3;
-    // Set current turn to target so their forced draws happen next.
+    // Set current turn to target so their forced draws happen next. Afterwards the
+    // turn passes on from whoever drew the card, so nobody in between is skipped.
+    if (round.phase === 'playing') round.resumeTurnIndex ??= round.currentTurnIndex;
     const targetIdx = round.turnOrder.indexOf(targetId);
     if (targetIdx !== -1) round.currentTurnIndex = targetIdx;
     // This does not auto-draw cards by itself; the forced draws are only
@@ -635,13 +640,13 @@ export function finalizeRound(room: Room): void {
   }
 }
 
-function isConnected(room: Room, playerId: string): boolean {
-  return room.players[playerId]?.connected === true;
+function isPresent(room: Room, playerId: string): boolean {
+  return !isPlayerAbsent(room.players[playerId]);
 }
 
 /**
  * Play for disconnected players so the round never waits on someone who is not
- * there: a disconnected drawer resolves their pending action on themselves
+ * there: once their grace period is over, a disconnected drawer resolves their pending action on themselves
  * (Second Chance goes to the first eligible recipient), and a disconnected
  * current player stays — or keeps drawing while a Flip Three is pending, or
  * when their hand is still empty and staying is not allowed.
@@ -661,7 +666,7 @@ export function autoPlayDisconnectedPlayers(room: Room): boolean {
 
     const pending = round.pendingAction;
     if (pending) {
-      if (isConnected(room, pending.drawerId)) return changed;
+      if (isPresent(room, pending.drawerId)) return changed;
       const targetId =
         pending.action !== 'secondChance' && pending.eligibleTargets.includes(pending.drawerId)
           ? pending.drawerId
@@ -681,7 +686,7 @@ export function autoPlayDisconnectedPlayers(room: Room): boolean {
 
     if (round.phase !== 'playing') return changed;
     const currentId = getCurrentTurnPlayerId(round);
-    if (!currentId || isConnected(room, currentId)) return changed;
+    if (!currentId || isPresent(room, currentId)) return changed;
     const rp = round.players[currentId];
     if (!rp || rp.status !== 'active') return changed;
 

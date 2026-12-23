@@ -43,19 +43,20 @@ platform player ID, avoiding a fresh-ID mismatch on reconnect. A resume binds a
 new socket to the existing authorized player, disconnects the superseded
 transport, and restores the private assignment through the new socket.
 
-Disconnecting players are marked unavailable, their socket index is removed,
-and pending drawing slots are skipped. Round membership is frozen in
+Disconnecting players are marked unavailable and their socket index is removed.
+If they are not back within ten seconds, their pending drawing slots are skipped. Round membership is frozen in
 `drawingOrder` at round start: reconnects restore only remaining scheduled
 slots, never make-up turns. Exhausting both passes always enters voting, even
 when skipped slots left a participant below two accepted strokes. Round-start
 absentees spectate until the next reset; they receive no private assignment,
 cannot vote or be targeted, and receive no artist score delta. `PlayerView`
 exposes `participating` so the UI uses the same eligibility policy. Voting waits
-only for connected round participants. With fewer than two available participants,
+only for round participants who are connected or dropped less than ten seconds ago;
+disconnected participants remain valid vote targets. With fewer than two available participants,
 no additional legal ballot exists (self-votes are forbidden), so voting resolves
 immediately using any votes already cast; no synthetic vote is added. This is
 checked both after disconnects and when drawing enters voting. A
-caught agent who disconnects during `agentGuess` is treated as a missed guess.
+caught agent who stays disconnected during `agentGuess` is treated as a missed guess.
 When all game sockets disconnect, a 30-minute cleanup timer is scheduled.
 
 ## Drawing validation

@@ -38,7 +38,7 @@
    - All implemented action cards may target any `active` player, including the drawer.
    - If the drawer is the only active player left, the action auto-resolves on that player.
    - `freeze` → target status = `stayed`
-   - `flipThree` → target gets 3 forced draws (they emit `hit` for each); current turn switches to target
+   - `flipThree` → target gets 3 forced draws (they emit `hit` for each); current turn switches to target, then play continues after the player who drew the card
    - `secondChance` → target gains the bust-protection token (or advances if already held)
 4. Round ends when:
    - All players are `stayed` or `busted` (`roundEndReason = 'allDone'`)
@@ -78,9 +78,9 @@ All player face-up cards (`numberCards`, `modifierAdds`, `hasX2`) are public —
 
 `autoJoinRoom` handles reconnect by matching on stable `playerId` from socket auth or request body. The platform `joinToken` authenticates every join, including a rejoin; the previous socket of that player is disconnected.
 
-On disconnect, the host role is transferred to the next connected player. If all players disconnect, a 5-minute idle cleanup timer is scheduled.
+On disconnect, the host role is transferred to the next connected player. If all players disconnect, a 30-minute idle cleanup timer is scheduled.
 
-A round never waits on a disconnected player: `autoPlayDisconnectedPlayers` (in `roundManager.ts`) stays for a disconnected current player (or keeps drawing while they owe Flip Three draws or still have an empty hand) and resolves a disconnected drawer's pending Freeze / Flip Three on themselves (a passed-on Second Chance goes to the first eligible player). It runs after every round mutation and on disconnect, and does nothing while nobody is connected.
+A round waits at most 10 seconds for a disconnected player, so a page reload does not cost them their turn. After that `autoPlayDisconnectedPlayers` (in `roundManager.ts`) stays for a disconnected current player (or keeps drawing while they owe Flip Three draws or still have an empty hand) and resolves a disconnected drawer's pending Freeze / Flip Three on themselves (a passed-on Second Chance goes to the first eligible player). It runs after every round mutation and when the grace period ends, and does nothing while nobody is connected.
 
 ## Logging
 

@@ -7,7 +7,7 @@ const rooms = new Map<string, Room>();
 const sessionToRoom = new Map<string, string>();
 const roomCleanupTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
-const ROOM_CLEANUP_DELAY_MS = 5 * 60 * 1000;
+const ROOM_CLEANUP_DELAY_MS = 30 * 60 * 1000; // same as the party
 
 function generateRoomCode(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

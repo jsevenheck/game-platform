@@ -1,19 +1,5 @@
 # Bekannte Einschränkungen
 
-## Scout: 2-Spieler-Regeln
-
-**Betroffen:** Scout bei genau zwei Spielern
-
-**Aktuelles Verhalten:** Die Implementierung verwendet in diesem Modus drei
-Scout-&-Show-Chips und kann eine Runde beenden, sobald der Gegner den aktuellen Satz
-scoutet. Der offizielle 2-Spieler-Modus sieht drei Scout-Chips, keinen Scout-&-Show-Vorrat,
-einen Reservestapel und eine eigene Zugfolge vor.
-
-**Status:** Bekannte Regelabweichung. Siehe auch [Regel-Audit](rules-audit.md).
-
-**Workaround:** Scout derzeit mit mindestens drei Spielern spielen, wenn die offizielle
-2-Spieler-Regel nicht bewusst als Variante akzeptiert werden soll.
-
 ## Admin-Kick während eines aktiven Matches
 
 **Betroffen:** Admin-Konsole und alle integrierten Spiele

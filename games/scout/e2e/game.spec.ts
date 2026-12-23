@@ -162,6 +162,7 @@ async function scoutFromPriorSet(page: Page): Promise<void> {
 
   await expect(page.getByRole('heading', { name: 'Scout a card' })).toBeVisible();
   await expect(page.getByText('Prior set edge cards', { exact: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Flip card' }).click();
   await page.getByRole('button', { name: 'Confirm Scout', exact: true }).click();
 }
 
@@ -273,7 +274,9 @@ test.describe('Scout via Platform', () => {
     }
   });
 
-  test('run, scout response, and official all-scouted scoring flow', async ({ browser }) => {
+  test('run, paid scout that keeps the turn, and scoring when a hand is empty', async ({
+    browser,
+  }) => {
     const session = await createTwoPlayerScoutSession(browser);
     const { hostPage, guestPage } = session;
 
@@ -290,7 +293,13 @@ test.describe('Scout via Platform', () => {
         timeout: 10_000,
       });
 
+      // Two players: the scout costs a token and the same player stays on turn.
       await scoutFromPriorSet(guestPage);
+      await expect(guestPage.getByText('Scout tokens: 2')).toBeVisible();
+      await expect(guestPage.getByRole('heading', { name: 'Your turn' })).toBeVisible();
+      // The flipped card turns 3-4-5 into 2-3-4-5, which empties the hand.
+      expect(await cardPlayValues(playerRow(guestPage))).toEqual(['2', '3', '4', '5']);
+      await playSelectedRowCards(guestPage, [0, 1, 2, 3]);
 
       await expect(hostPage.getByText('Game over', { exact: true })).toBeVisible({
         timeout: 10_000,
@@ -300,8 +309,8 @@ test.describe('Scout via Platform', () => {
       });
       await expect(hostPage.getByText(/Official scoring:/)).toBeVisible();
 
-      const aliceScoreRow = hostPage.getByRole('listitem').filter({ hasText: /#1 Alice/ });
-      await expect(aliceScoreRow).toContainText('0');
+      const aliceScoreRow = hostPage.getByRole('listitem').filter({ hasText: /#2 Alice/ });
+      await expect(aliceScoreRow).toContainText('+2'); // 3 tokens - 1 card
       await expect(hostPage.getByRole('button', { name: 'Play Again' }).first()).toBeVisible();
 
       await expect(hostPage.locator('.ui-dialog')).toBeVisible({ timeout: 5_000 });

@@ -58,6 +58,7 @@ function clearEmbeddedRetryTimer() {
 function handleRoomUpdate(room: RoomView) {
   store.setRoom(room);
   embeddedError.value = '';
+  error.value = '';
   autoJoinRetryCount = 0;
   clearEmbeddedRetryTimer();
   emit('phase-change', room.phase);

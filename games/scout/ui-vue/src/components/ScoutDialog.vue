@@ -89,6 +89,7 @@ const scoutAndShowValid = computed(() => {
   }
 });
 const canScout = computed(() => Boolean(selectedCard.value));
+const isTwoPlayer = computed(() => props.room.players.length === 2);
 const hasScoutAndShowToken = computed(() => (store.self?.scoutAndShowTokens ?? 0) > 0);
 
 function chooseCard(cardId: string) {
@@ -257,7 +258,7 @@ useModalDialog(dialogRef, { onEscape: () => emit('close') });
           </p>
         </section>
 
-        <div class="grid gap-3 sm:grid-cols-2">
+        <div class="grid gap-3" :class="isTwoPlayer ? '' : 'sm:grid-cols-2'">
           <button
             class="ui-btn-secondary"
             type="button"
@@ -267,6 +268,7 @@ useModalDialog(dialogRef, { onEscape: () => emit('close') });
             {{ t('scout.dialog.confirmScout') }}
           </button>
           <button
+            v-if="!isTwoPlayer"
             class="ui-btn-primary btn-scout"
             type="button"
             :disabled="!hasScoutAndShowToken || !scoutAndShowValid"

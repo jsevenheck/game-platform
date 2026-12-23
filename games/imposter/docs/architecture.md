@@ -155,7 +155,7 @@ When a round starts:
 - clues are entered sequentially, not simultaneously
 - every player sees the same shared clue order
 - host can skip the active clue turn
-- disconnected active players are auto-skipped
+- players who stay disconnected for 10 seconds are auto-skipped; a quick reload keeps the turn
 
 ### Discussion Phase
 
@@ -166,7 +166,8 @@ When a round starts:
 
 ### Voting Phase
 
-- one vote per connected player
+- one vote per player; a voter who stays disconnected for 10 seconds is no longer waited for
+- every round participant can be voted for, including disconnected ones
 - self-votes rejected
 - votes remain hidden until everyone has voted or reveal starts
 
@@ -184,11 +185,11 @@ At that point the game moves to `ended`.
 
 ## Server-owned Timers
 
-| Timer         | Runtime                    | E2E   | Trigger                       | Result          |
-| ------------- | -------------------------- | ----- | ----------------------------- | --------------- |
-| Discussion    | configurable, default 90 s | 2 s   | all clues done                | enters `voting` |
-| Guess timeout | 30 s                       | 3 s   | waiting for infiltrator guess | auto-skip guess |
-| Room cleanup  | 5 min                      | 5 min | no connected players          | deletes room    |
+| Timer         | Runtime                    | E2E    | Trigger                       | Result          |
+| ------------- | -------------------------- | ------ | ----------------------------- | --------------- |
+| Discussion    | configurable, default 90 s | 2 s    | all clues done                | enters `voting` |
+| Guess timeout | 30 s                       | 3 s    | waiting for infiltrator guess | auto-skip guess |
+| Room cleanup  | 30 min                     | 30 min | no connected players          | deletes room    |
 
 `E2E_TESTS=1` only shortens timing-related constants. It does not disable randomness.
 

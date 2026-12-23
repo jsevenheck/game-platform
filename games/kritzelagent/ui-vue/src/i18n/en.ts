@@ -97,7 +97,6 @@ export const en = {
     you_already_drew_all_strokes_this_round: 'You already drew all your strokes this round.',
     you_already_voted_this_round: 'You already voted this round.',
     you_cannot_vote_for_yourself: 'You cannot vote for yourself.',
-    vote_target_is_not_connected_in_this_room: 'That player is not connected.',
     player_is_not_connected_in_this_room: 'You are not connected to this room.',
     too_many_strokes_slow_down: 'Too many strokes — slow down.',
     need_n_unique_topics_library_has_n: 'Not enough unique topics (need {0}, have {1}).',

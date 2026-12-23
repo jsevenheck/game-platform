@@ -100,7 +100,6 @@ export const de: KritzelagentMessages = {
       'Du hast in dieser Runde schon alle Striche gezeichnet.',
     you_already_voted_this_round: 'Du hast in dieser Runde schon abgestimmt.',
     you_cannot_vote_for_yourself: 'Du kannst nicht für dich selbst stimmen.',
-    vote_target_is_not_connected_in_this_room: 'Dieser Spieler ist nicht verbunden.',
     player_is_not_connected_in_this_room: 'Du bist nicht mit diesem Raum verbunden.',
     too_many_strokes_slow_down: 'Zu viele Striche — bitte langsamer.',
     need_n_unique_topics_library_has_n:

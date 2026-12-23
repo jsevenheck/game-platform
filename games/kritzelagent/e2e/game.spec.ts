@@ -270,7 +270,10 @@ test.describe('Kritzelagent game', () => {
       expect(room!.players.find((p) => p.name === 'Spieler 6')?.participating).toBe(false);
       await completeDrawing(session);
       await Promise.all(session.contexts.slice(1, 5).map((context) => context.close()));
-      await expect(session.pages[0]!.getByTestId('kritzelagent-reveal')).toBeVisible();
+      await expect(session.pages[0]!.getByTestId('kritzelagent-reveal')).toBeVisible({
+        // Voters who dropped get ten seconds to come back before the vote moves on.
+        timeout: 15_000,
+      });
       await expect(spectator.getByTestId('kritzelagent-reveal')).toBeVisible();
       expect(room!.voteCounts.every((entry) => entry.votes === 0)).toBe(true);
       expect(room!.revealedTopic).not.toBeNull();

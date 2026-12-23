@@ -13,6 +13,13 @@ const canVote = computed(() =>
   )
 );
 
+// Someone who voted and then dropped still counts towards the progress.
+const expectedVoters = computed(() =>
+  props.room.players.filter(
+    (player) => player.participating && (player.connected || player.hasVoted)
+  )
+);
+
 function submit() {
   if (!canVote.value || !selectedId.value || props.pending) return;
   emit('vote', selectedId.value);
@@ -40,7 +47,7 @@ function submit() {
         <div class="kritzelagent-voting__grid">
           <label
             v-for="player in room.players.filter(
-              (candidate) => candidate.connected && candidate.participating && candidate.id !== myId
+              (candidate) => candidate.participating && candidate.id !== myId
             )"
             :key="player.id"
             class="kritzelagent-vote-option"
@@ -72,10 +79,8 @@ function submit() {
     <p class="mt-3 text-sm text-muted-foreground" aria-live="polite">
       {{
         t('kritzelagent.voting.progress', {
-          voted: room.players.filter(
-            (player) => player.connected && player.participating && player.hasVoted
-          ).length,
-          total: room.players.filter((player) => player.connected && player.participating).length,
+          voted: expectedVoters.filter((player) => player.hasVoted).length,
+          total: expectedVoters.length,
         })
       }}
     </p>
