@@ -112,4 +112,12 @@ describe('party session persistence', () => {
     store.saveSession(session.inviteCode);
     expect(store.persistenceUnavailable).toBe(false);
   });
+
+  it('drops an old notice once the player is in a party again', () => {
+    const store = usePartyStore();
+    store.endSession('removed');
+    expect(store.sessionNotice).toBe('removed');
+    store.setSession(session);
+    expect(store.sessionNotice).toBeNull();
+  });
 });

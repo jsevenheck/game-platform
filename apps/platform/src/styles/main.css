@@ -35,6 +35,8 @@
   /* Game accents */
   --color-blackout: #8b5cf6;
   --color-blackout-hover: #7c3aed;
+  /* Lighter violet for text on dark surfaces (WCAG AA). */
+  --color-blackout-text: #a78bfa;
   --color-blackout-muted: rgba(139, 92, 246, 0.12);
 
   --color-imposter: #e11d48;
@@ -94,6 +96,11 @@
 /*  Base Layer                                                         */
 /* ------------------------------------------------------------------ */
 @layer base {
+  /* The app is dark only: native selects, scrollbars and inputs must match. */
+  :root {
+    color-scheme: dark;
+  }
+
   body {
     @apply bg-canvas text-foreground antialiased;
     font-family:
@@ -180,15 +187,17 @@
   }
 
   /* ─── Buttons ─── */
+  /* Dark label: white on the accent orange is only 2.8:1. Games with a dark
+     enough accent (violet, crimson) set `color: white` next to their own background. */
   .ui-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 font-semibold cursor-pointer select-none text-white;
+    @apply inline-flex items-center justify-center gap-2 font-semibold cursor-pointer select-none text-canvas;
     border-radius: var(--radius-md);
     padding: 0.75rem 1.5rem;
     font-size: 1rem;
     border: none;
     transition: all 200ms ease;
     background: linear-gradient(135deg, var(--color-accent) 0%, #fb923c 100%);
-    box-shadow: 0 2px 10px rgba(249, 115, 22, 0.3);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
   }
 
   /* Large primary action (e.g. "Start game" in every lobby). */
@@ -198,16 +207,18 @@
     min-width: 12rem;
   }
 
+  /* Neutral instead of faded, so the label of an unavailable action stays readable.
+     `!important` in this layer also covers the per-game accent backgrounds. */
   .ui-btn-primary:disabled {
-    @apply opacity-35 cursor-not-allowed;
+    @apply cursor-not-allowed;
+    background: var(--color-elevated) !important;
+    color: var(--color-muted-foreground) !important;
     box-shadow: none;
   }
 
   .ui-btn-primary:hover:not(:disabled) {
     background: linear-gradient(135deg, var(--color-accent-hover) 0%, #fca552 100%);
-    box-shadow:
-      0 0 22px rgba(249, 115, 22, 0.45),
-      0 4px 14px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
     transform: translateY(-1px);
   }
 
@@ -291,8 +302,8 @@
     font-size: 1rem;
     border: none;
     transition: all 200ms ease;
-    background: linear-gradient(135deg, var(--color-danger) 0%, #f87171 100%);
-    box-shadow: 0 2px 10px rgba(239, 68, 68, 0.25);
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
   }
 
   .ui-btn-danger:disabled {
@@ -471,7 +482,23 @@
     padding: 0.75rem 0.875rem 0.875rem;
   }
 
+  /* Touch devices: 44px minimum height for every button. */
+  @media (pointer: coarse) {
+    .ui-btn-primary,
+    .ui-btn-secondary,
+    .ui-btn-ghost,
+    .ui-btn-danger {
+      min-height: 2.75rem;
+    }
+  }
+
   /* ─── Player item ─── */
+  .ui-player-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
   .ui-player-item {
     display: flex;
     align-items: center;

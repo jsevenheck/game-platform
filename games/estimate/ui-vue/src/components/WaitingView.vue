@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { createNumberFormat } from '../lib/numberFormat';
 
 defineProps<{
   submitted: number;
@@ -9,9 +10,7 @@ defineProps<{
 }>();
 
 const { t, locale } = useI18n();
-const numberFormatter = computed(
-  () => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 6 })
-);
+const numberFormatter = computed(() => createNumberFormat(locale.value));
 </script>
 
 <template>

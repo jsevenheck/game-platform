@@ -18,6 +18,8 @@ import {
 import { createSocketRateLimiter } from '../../../../../apps/platform/server/observability/rateLimit';
 import {
   authorizePartyJoin,
+  createAbsentPlayerRecheck,
+  getOwnPlayer,
   normalizeJoinToken,
   normalizeStablePlayerId,
   readFiniteNumber,
@@ -203,6 +205,53 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
     discussionTimers.set(room.code, timer);
   }
 
+  const absentPlayerRecheck = createAbsentPlayerRecheck((err) =>
+    gameLogger.error({ err: toLoggableError(err) }, 'absent player recheck failed')
+  );
+
+  /** Close the vote once every connected player has voted. */
+  function resolveVotesIfComplete(room: Room): boolean {
+    if (room.phase !== 'voting') return false;
+    if (!Object.values(room.players).some((player) => player.connected)) return false;
+    if (!allVotesSubmitted(room)) return false;
+
+    resolveVotes(room);
+
+    if (room.waitingForGuess) {
+      clearGuessTimer(room.code);
+      const timer = setTimeout(() => {
+        if (room.waitingForGuess) {
+          doSkipGuess(room);
+          broadcastRoom(nsp, room);
+        }
+        guessTimers.delete(room.code);
+      }, GUESS_TIMEOUT_MS);
+      guessTimers.set(room.code, timer);
+    }
+    return true;
+  }
+
+  /**
+   * Continue without players who dropped and did not come back within the grace
+   * period: otherwise a missing voter, or an absent describer after everyone
+   * dropped, would block the round for good.
+   */
+  function scheduleAbsentPlayerRecheck(room: Room): void {
+    if (room.phase !== 'voting' && room.phase !== 'description') return;
+    absentPlayerRecheck.schedule(room.code, () => {
+      if (getRoom(room.code) !== room) return;
+      // Everyone left again: wait for a player instead of playing on alone.
+      if (!Object.values(room.players).some((player) => player.connected)) return;
+      if (room.phase === 'description') {
+        syncDescriptionTurn(room);
+        ensureDiscussionTimer(room);
+      } else if (!resolveVotesIfComplete(room)) {
+        return;
+      }
+      broadcastRoom(nsp, room);
+    });
+  }
+
   nsp.on('connection', (socket: GameSocket) => {
     const socketLogger = createSocketLogger(gameLogger, socket);
 
@@ -298,6 +347,7 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
 
           socket.join(mappedRoom.code);
           ensureDiscussionTimer(mappedRoom);
+          scheduleAbsentPlayerRecheck(mappedRoom);
           broadcastRoom(nsp, mappedRoom);
           socketLogger.info(
             {
@@ -371,7 +421,7 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
         const room = getRoom(data.roomCode);
         if (!room) return respond({ ok: false, error: 'Room not found' });
 
-        const player = room.players[data.playerId];
+        const player = getOwnPlayer(room.players, data.playerId);
         if (!player) return respond({ ok: false, error: 'Player not found' });
         if (player.resumeToken !== data.resumeToken) {
           socketLogger.warn(
@@ -395,6 +445,7 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
 
         socket.join(room.code);
         ensureDiscussionTimer(room);
+        scheduleAbsentPlayerRecheck(room);
         broadcastRoom(nsp, room);
         socketLogger.info(
           {
@@ -424,7 +475,7 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
           return respond({ ok: false, error: 'Room not found' });
         }
 
-        const player = room.players[data.playerId];
+        const player = getOwnPlayer(room.players, data.playerId);
         if (!player) {
           return respond({ ok: false, error: 'Player not found' });
         }
@@ -441,6 +492,7 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
             scheduleRoomCleanup(room.code);
           } else {
             ensureDiscussionTimer(room);
+            scheduleAbsentPlayerRecheck(room);
           }
 
           broadcastRoom(nsp, room);
@@ -505,7 +557,7 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
           return respond({ ok: false, error: 'Host cannot kick themselves' });
         }
 
-        const target = room.players[data.targetId];
+        const target = getOwnPlayer(room.players, data.targetId);
         if (!target) {
           return respond({ ok: false, error: 'Player not found' });
         }
@@ -801,21 +853,7 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
         const err = gameSubmitVote(room, data.playerId, targetId);
         if (err) return respond({ ok: false, error: err });
 
-        if (allVotesSubmitted(room)) {
-          resolveVotes(room);
-
-          if (room.waitingForGuess) {
-            clearGuessTimer(room.code);
-            const timer = setTimeout(() => {
-              if (room.waitingForGuess) {
-                doSkipGuess(room);
-                broadcastRoom(nsp, room);
-              }
-              guessTimers.delete(room.code);
-            }, GUESS_TIMEOUT_MS);
-            guessTimers.set(room.code, timer);
-          }
-        }
+        resolveVotesIfComplete(room);
 
         broadcastRoom(nsp, room);
         respond({ ok: true });
@@ -1003,6 +1041,7 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
               gameLogger.info({ roomCode: room.code }, 'scheduled imposter room cleanup');
             } else {
               ensureDiscussionTimer(room);
+              scheduleAbsentPlayerRecheck(room);
             }
 
             broadcastRoom(nsp, room);

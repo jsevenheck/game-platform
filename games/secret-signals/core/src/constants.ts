@@ -90,4 +90,5 @@ export function getCardDistribution(teamCount: number): { perTeam: number[]; neu
 }
 
 export const MAX_SIGNAL_NUMBER = 25;
+export const MAX_SIGNAL_LENGTH = 100;
 export const MIN_SIGNAL_NUMBER = 0; // 0 = unlimited guesses

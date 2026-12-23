@@ -19,6 +19,7 @@ import { createSocketRateLimiter } from '../../../../apps/platform/server/observ
 import {
   assignHost,
   authorizePartyJoin,
+  createAbsentPlayerRecheck,
   normalizeJoinToken,
   normalizeStablePlayerId,
   readFiniteNumber,
@@ -220,6 +221,10 @@ export function registerFlip7(io: Server, namespace = '/g/flip7'): void {
     if (room.currentRound?.roundEndReason) advanceAfterRound(room.code);
   }
 
+  const absentPlayerRecheck = createAbsentPlayerRecheck((err) =>
+    gameLogger.error({ err: toLoggableError(err) }, 'absent player recheck failed')
+  );
+
   nsp.on('connection', (socket: Flip7Socket) => {
     const socketLogger = createSocketLogger(gameLogger, socket);
     attachSocketEventDebugLogging(socket, socketLogger, socketEventDebugEnabled);
@@ -285,6 +290,10 @@ export function registerFlip7(io: Server, namespace = '/g/flip7'): void {
               !authorization.hostConnected
             );
             broadcastRoom(nsp, existingRoom);
+            absentPlayerRecheck.schedule(existingRoom.code, () => {
+              if (getRoom(existingRoom.code) !== existingRoom) return;
+              if (existingRoom.phase === 'playing') settleRound(existingRoom);
+            });
             socketLogger.info(
               { roomCode: existingRoom.code, playerId: player.id, sessionId, resumed: true },
               'player rejoined flip7 room'

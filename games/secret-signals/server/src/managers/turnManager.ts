@@ -25,6 +25,7 @@ export function giveSignal(room: Room, word: string, number: number): void {
     teamColor: room.currentTurnTeam!,
     guessesUsed: 0,
   };
+  room.turnRevealedIndexes = [];
   room.turnPhase = 'guessing';
 }
 
@@ -33,6 +34,7 @@ export function processGuess(room: Room, cardIndex: number, guessingTeam: TeamCo
   const card = room.board[cardIndex];
   card.revealed = true;
   card.revealedBy = guessingTeam;
+  room.turnRevealedIndexes.push(cardIndex);
 
   const teamConfig = room.teams.find((team) => team.color === card.type);
   if (teamConfig) {

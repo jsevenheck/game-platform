@@ -198,6 +198,7 @@ This is the critical integration point. The handler must:
 4. **Sync host from party state** — call `syncRoomHostAfterJoin(room, authorization.hostPlayerId, !authorization.hostConnected)` after binding the player. Treat `data.isHost` only as an optional client/UI hint.
 5. **Call back** with `{ ok: true, roomCode, playerId, resumeToken }` on success or `{ ok: false, error }` on failure.
 6. The server-issued `resumeToken` must never be included in any broadcast room view sent to clients.
+7. **After a rejoin**, re-check whether the match waits for a player who is still gone. If all players dropped, no further disconnect event will trigger that check. Use `createAbsentPlayerRecheck()` from `gameAuth.ts` (see Flip 7, Scout, Imposter).
 
 > **Use the shared helpers** — `authorizePartyJoin`, `syncRoomHostAfterJoin`, `assignHost`, `restoreHostToFirstConnectedPlayer`, `normalizeJoinToken`, `normalizeStablePlayerId`, `readString`, `readFiniteNumber`, `readArrayIndex`, and `createSocketIndex` are all exported from `apps/platform/server/party/gameAuth.ts`. Do not re-implement them per game.
 

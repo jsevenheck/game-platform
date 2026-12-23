@@ -172,6 +172,58 @@ export function readArrayIndex(value: unknown): number | undefined {
   return n !== undefined && Number.isInteger(n) && n >= 0 ? n : undefined;
 }
 
+/**
+ * Look up a player by a client-supplied id. Plain `players[id]` also resolves
+ * inherited keys: `players['__proto__']` is `Object.prototype`, so a handler
+ * that then writes `player.connected = true` would change every object in the
+ * process. Only own entries count as players.
+ */
+export function getOwnPlayer<T>(players: Record<string, T>, playerId: unknown): T | undefined {
+  return typeof playerId === 'string' && Object.prototype.hasOwnProperty.call(players, playerId)
+    ? players[playerId]
+    : undefined;
+}
+
+// ─── Absent-player recheck ───────────────────────────────────────────────────
+
+/** How long a match waits for a dropped player before it moves on without them. */
+export const ABSENT_PLAYER_GRACE_MS = 10_000;
+
+export interface AbsentPlayerRecheck {
+  /** Run `recheck` once the grace period has passed; a newer call restarts it. */
+  schedule(roomCode: string, recheck: () => void): void;
+}
+
+/**
+ * Delayed "is the match waiting for someone who is not here?" check, one timer
+ * per room. When every player drops (e.g. all phones lock) and only some come
+ * back, no further disconnect event tells the game to skip the missing player,
+ * so handlers schedule this after a reconnect. `recheck` runs in a timer: it
+ * must verify that its room is still the live one.
+ */
+export function createAbsentPlayerRecheck(
+  onError: (error: unknown) => void,
+  delayMs: number = ABSENT_PLAYER_GRACE_MS
+): AbsentPlayerRecheck {
+  const timers = new Map<string, ReturnType<typeof setTimeout>>();
+  return {
+    schedule(roomCode, recheck) {
+      clearTimeout(timers.get(roomCode));
+      const timer = setTimeout(() => {
+        timers.delete(roomCode);
+        try {
+          recheck();
+        } catch (error) {
+          // An exception in a timer would take the whole process down.
+          onError(error);
+        }
+      }, delayMs);
+      timer.unref?.();
+      timers.set(roomCode, timer);
+    },
+  };
+}
+
 // ─── Socket index helper ─────────────────────────────────────────────────────
 //
 // Every game maintains its own socket→{roomCode, playerId} index (used to

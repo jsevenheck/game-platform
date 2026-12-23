@@ -94,6 +94,7 @@ export const en = {
     stay: 'Stay',
     loading: 'Loading game…',
     loadingHint: 'Please wait a moment',
+    reload: 'Reload page',
     loadFailedTitle: 'Failed to Load',
     unknownGame: 'Unknown game: {id}',
     loadFailed: 'Failed to load game: {reason}',

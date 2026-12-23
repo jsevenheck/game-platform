@@ -96,6 +96,7 @@ export const de: MessageSchema = {
     stay: 'Bleiben',
     loading: 'Spiel wird geladen…',
     loadingHint: 'Einen Moment bitte',
+    reload: 'Seite neu laden',
     loadFailedTitle: 'Laden fehlgeschlagen',
     unknownGame: 'Unbekanntes Spiel: {id}',
     loadFailed: 'Spiel konnte nicht geladen werden: {reason}',

@@ -72,13 +72,16 @@ export const useGameStore = defineStore('flip7-game', {
         name: this.playerName,
         resumeToken: this.resumeToken,
       };
-      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      } catch {
+        // Storage can be blocked; the match stays playable without it.
+      }
     },
     loadSession(): StoredSession | null {
-      const raw = localStorage.getItem(SESSION_KEY);
-      if (!raw) return null;
       try {
-        return JSON.parse(raw) as StoredSession;
+        const raw = localStorage.getItem(SESSION_KEY);
+        return raw ? (JSON.parse(raw) as StoredSession) : null;
       } catch {
         return null;
       }
@@ -112,7 +115,11 @@ export const useGameStore = defineStore('flip7-game', {
         clearTimeout(_announcementTimer);
         _announcementTimer = null;
       }
-      localStorage.removeItem(SESSION_KEY);
+      try {
+        localStorage.removeItem(SESSION_KEY);
+      } catch {
+        /* Storage can be blocked. */
+      }
       this.$reset();
     },
   },

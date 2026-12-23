@@ -63,6 +63,7 @@ export function createRoom(
     locale,
     assassinPenaltyMode: DEFAULT_ASSASSIN_PENALTY_MODE,
     focusedCards: [],
+    turnRevealedIndexes: [],
     nextStartingTeamIndex:
       process.env.E2E_TESTS === '1' ? 0 : Math.floor(Math.random() * getActiveTeamColors(2).length),
   };

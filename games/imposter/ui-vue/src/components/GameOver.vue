@@ -132,6 +132,7 @@ const singleWinner = computed(() =>
 
 .btn-imposter {
   background: var(--color-imposter);
+  color: white;
 }
 .btn-imposter-hover:hover:not(:disabled) {
   background: var(--color-imposter-hover);

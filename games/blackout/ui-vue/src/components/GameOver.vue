@@ -29,11 +29,11 @@ const winners = computed(() => {
     <div class="text-center">
       <template v-if="winners.length === 1">
         <p class="ui-section-label">{{ t('blackout.gameOver.winner') }}</p>
-        <h2 class="text-3xl font-bold text-blackout">{{ winners[0]?.name }}</h2>
+        <h2 class="text-3xl font-bold text-blackout-text">{{ winners[0]?.name }}</h2>
       </template>
       <template v-else>
         <p class="ui-section-label">{{ t('blackout.gameOver.tie') }}</p>
-        <h2 class="text-3xl font-bold text-blackout">
+        <h2 class="text-3xl font-bold text-blackout-text">
           {{ winners.map((w) => w.name).join(' & ') }}
         </h2>
       </template>
@@ -52,7 +52,7 @@ const winners = computed(() => {
       >
         <span class="min-w-8 font-semibold text-muted-foreground">#{{ index + 1 }}</span>
         <span class="flex-1 text-foreground">{{ player.name }}</span>
-        <span class="text-xl font-bold text-blackout">{{ player.score }}</span>
+        <span class="text-xl font-bold text-blackout-text">{{ player.score }}</span>
       </div>
     </div>
 
@@ -69,10 +69,11 @@ const winners = computed(() => {
 
 <style scoped>
 .btn-blackout {
-  background: var(--color-blackout);
+  background: var(--color-blackout-hover);
+  color: white;
 }
 .btn-blackout-hover:hover:not(:disabled) {
-  background: var(--color-blackout-hover);
+  background: #6d28d9;
 }
 .border-blackout-active {
   border-color: var(--color-blackout);

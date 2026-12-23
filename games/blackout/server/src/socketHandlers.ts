@@ -18,10 +18,12 @@ import {
 import {
   assignHost,
   authorizePartyJoin,
+  getOwnPlayer,
   normalizeJoinToken,
   normalizeStablePlayerId,
   readFiniteNumber,
   readString,
+  restoreHostToFirstConnectedPlayer,
   syncRoomHostAfterJoin,
 } from '../../../../apps/platform/server/party/gameAuth';
 import {
@@ -81,6 +83,25 @@ function normalizeExcludedLetters(letters: string[]): string[] {
 function verifyPlayer(socket: BlackoutSocket, roomCode: string, playerId: string): boolean {
   const index = getSocketIndex(socket.id);
   return index !== undefined && index.roomCode === roomCode && index.playerId === playerId;
+}
+
+/**
+ * Sync host state after a join. During a match the game host is the current
+ * reader (the last round's winner), not the platform host, so a reconnecting
+ * player must not hand the role back to the platform host: the client shows the
+ * reader controls to the host while the server addresses the prompt to
+ * `readerId`, and the round would be left without a working reader.
+ */
+function syncHostAfterJoin(room: Room, hostPlayerId: string, hostConnected: boolean): void {
+  if (room.phase === 'lobby' || room.phase === 'ended') {
+    syncRoomHostAfterJoin(room, hostPlayerId, !hostConnected);
+    return;
+  }
+
+  room.ownerId = hostPlayerId;
+  if (restoreHostToFirstConnectedPlayer(room) && room.phase === 'playing' && room.currentRound) {
+    room.currentRound.readerId = room.hostId!;
+  }
 }
 
 function detachIndexedSocket(nsp: Namespace, socketId: string): void {
@@ -232,10 +253,10 @@ export function registerBlackout(io: Server, namespace = '/g/blackout'): void {
               return respond({ ok: false, error: 'Resume token required' });
             }
             bindPlayerToSocket(nsp, socket, existingRoom, reconnectPlayerId);
-            syncRoomHostAfterJoin(
+            syncHostAfterJoin(
               existingRoom,
               authorization.hostPlayerId,
-              !authorization.hostConnected
+              authorization.hostConnected
             );
             broadcastRoom(nsp, existingRoom);
             socketLogger.info(
@@ -334,7 +355,7 @@ export function registerBlackout(io: Server, namespace = '/g/blackout'): void {
           return respond({ ok: false, error: 'Room not found' });
         }
 
-        const player = room.players[data.playerId];
+        const player = getOwnPlayer(room.players, data.playerId);
         if (!player) {
           return respond({ ok: false, error: 'Player not found' });
         }
@@ -506,7 +527,7 @@ export function registerBlackout(io: Server, namespace = '/g/blackout'): void {
     socket.on('revealCategory', (data) => {
       try {
         const room = getRoom(data.roomCode);
-        if (!room || !room.currentRound) return;
+        if (!room || !room.currentRound || room.phase !== 'playing') return;
         if (!verifyPlayer(socket, data.roomCode, room.hostId ?? '')) return;
         if (room.currentRound.revealed) return;
 
@@ -520,7 +541,7 @@ export function registerBlackout(io: Server, namespace = '/g/blackout'): void {
     socket.on('rerollPrompt', (data) => {
       try {
         const room = getRoom(data.roomCode);
-        if (!room || !room.currentRound) return;
+        if (!room || !room.currentRound || room.phase !== 'playing') return;
         if (!verifyPlayer(socket, data.roomCode, room.hostId ?? '')) return;
 
         rerollCurrentPrompt(room);
@@ -541,7 +562,7 @@ export function registerBlackout(io: Server, namespace = '/g/blackout'): void {
         if (room.phase !== 'playing') return;
         if (!verifyPlayer(socket, data.roomCode, room.hostId ?? '')) return;
         if (!room.currentRound.revealed) return;
-        if (!room.players[data.winnerId]?.connected) return;
+        if (!getOwnPlayer(room.players, data.winnerId)?.connected) return;
         if (data.winnerId === room.currentRound.readerId) return;
 
         selectRoundWinner(room, data.winnerId);

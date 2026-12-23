@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { RoomView } from '@shared/types';
 import { useI18n } from 'vue-i18n';
+import { createNumberFormat } from '../lib/numberFormat';
 import { assignMarkerLanes, clampMarkerX } from '../utils/markerLayout';
 
 const props = defineProps<{
@@ -27,9 +28,7 @@ const containerWidth = ref(640);
 let resizeObserver: ResizeObserver | undefined;
 
 const { t, locale } = useI18n();
-const numberFormatter = computed(
-  () => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 6 })
-);
+const numberFormatter = computed(() => createNumberFormat(locale.value));
 
 const TRACK_HEIGHT_REM = 0.875;
 /** Keeps dots at the range ends fully inside the clipped chart. */

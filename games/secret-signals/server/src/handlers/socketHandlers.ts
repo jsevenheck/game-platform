@@ -1,6 +1,6 @@
 import type { Server, Socket } from 'socket.io';
 import type { ClientToServerEvents, ServerToClientEvents } from '../../../core/src/events';
-import type { Card, LogEntry, PlayerRole, Room } from '../../../core/src/types';
+import type { LogEntry, PlayerRole, Room } from '../../../core/src/types';
 import {
   createComponentLogger,
   readLoggingConfig,
@@ -18,6 +18,7 @@ import {
 import { createSocketRateLimiter } from '../../../../../apps/platform/server/observability/rateLimit';
 import {
   authorizePartyJoin,
+  getOwnPlayer,
   normalizeJoinToken,
   normalizeStablePlayerId,
   readArrayIndex,
@@ -29,6 +30,7 @@ import {
   ASSASSIN_PENALTY_MODES,
   BOARD_SIZE,
   DEFAULT_ASSASSIN_PENALTY_MODE,
+  MAX_SIGNAL_LENGTH,
   MAX_SIGNAL_NUMBER,
   MAX_TEAMS,
   MIN_SIGNAL_NUMBER,
@@ -249,7 +251,7 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
         const room = getRoom(data.roomCode);
         if (!room) return respond({ ok: false, error: 'Room not found' });
 
-        const player = room.players[data.playerId];
+        const player = getOwnPlayer(room.players, data.playerId);
         if (!player) return respond({ ok: false, error: 'Player not found' });
         if (player.resumeToken !== data.resumeToken) {
           socketLogger.warn(
@@ -311,7 +313,7 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
         const room = getRoom(data.roomCode);
         if (!room) return respond({ ok: false, error: 'Room not found' });
 
-        const player = room.players[data.playerId];
+        const player = getOwnPlayer(room.players, data.playerId);
         if (!player) return respond({ ok: false, error: 'Player not found' });
         if (player.socketId !== socket.id) return respond({ ok: false, error: 'Unauthorized' });
 
@@ -376,7 +378,12 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
         if (room.phase !== 'lobby') return respond({ ok: false, error: 'Game already started' });
 
         const teamCount = readFiniteNumber(data.teamCount);
-        if (teamCount === undefined || teamCount < MIN_TEAMS || teamCount > MAX_TEAMS) {
+        if (
+          teamCount === undefined ||
+          !Number.isInteger(teamCount) ||
+          teamCount < MIN_TEAMS ||
+          teamCount > MAX_TEAMS
+        ) {
           return respond({ ok: false, error: `Team count must be ${MIN_TEAMS}-${MAX_TEAMS}` });
         }
 
@@ -549,7 +556,10 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
               otherPlayer.id !== player.id
           );
 
-          if (existingDirector) {
+          if (existingDirector && !existingDirector.connected) {
+            // A seat held by someone who is gone would block the team for good.
+            existingDirector.role = null;
+          } else if (existingDirector) {
             return respond({
               ok: false,
               error: `${existingDirector.name} is already the Director for ${player.team}`,
@@ -650,8 +660,12 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
           return respond({ ok: false, error: 'Only director can signal' });
 
         const word = readString(data.word)?.trim().toUpperCase();
-        if (!word || word.includes(' ')) {
+        if (!word || /\s/.test(word)) {
           return respond({ ok: false, error: 'Signal must be a single word' });
+        }
+
+        if (word.length > MAX_SIGNAL_LENGTH) {
+          return respond({ ok: false, error: 'Signal is too long' });
         }
 
         const matchesBoard = room.board.some((card) => !card.revealed && card.word === word);
@@ -660,7 +674,12 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
         }
 
         const number = readFiniteNumber(data.number);
-        if (number === undefined || number < MIN_SIGNAL_NUMBER || number > MAX_SIGNAL_NUMBER) {
+        if (
+          number === undefined ||
+          !Number.isInteger(number) ||
+          number < MIN_SIGNAL_NUMBER ||
+          number > MAX_SIGNAL_NUMBER
+        ) {
           return respond({
             ok: false,
             error: `Number must be ${MIN_SIGNAL_NUMBER}-${MAX_SIGNAL_NUMBER}`,
@@ -901,11 +920,10 @@ function reassignHost(room: Room, departedPlayerId: string): void {
 function addLogEntry(room: Room, endReason: LogEntry['endReason']): void {
   if (!room.currentSignal) return;
 
-  const revealedCards = room.board
-    .filter((card: Card) => card.revealed && card.revealedBy === room.currentTurnTeam)
-    .map((card: Card) => ({ word: card.word, type: card.type }));
-
-  const recentCards = revealedCards.slice(-room.currentSignal.guessesUsed);
+  const recentCards = room.turnRevealedIndexes.map((index) => {
+    const card = room.board[index]!;
+    return { word: card.word, type: card.type };
+  });
 
   room.log.push({
     teamColor: room.currentSignal.teamColor,

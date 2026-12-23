@@ -63,19 +63,26 @@ export const useGameStore = defineStore('estimate-game', {
         resumeToken: this.resumeToken,
         sessionId: this.sessionId,
       };
-      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      } catch {
+        // Storage can be blocked; the match stays playable without it.
+      }
     },
     loadSession(): StoredSession | null {
-      const raw = localStorage.getItem(SESSION_KEY);
-      if (!raw) return null;
       try {
-        return JSON.parse(raw) as StoredSession;
+        const raw = localStorage.getItem(SESSION_KEY);
+        return raw ? (JSON.parse(raw) as StoredSession) : null;
       } catch {
         return null;
       }
     },
     clearSession() {
-      localStorage.removeItem(SESSION_KEY);
+      try {
+        localStorage.removeItem(SESSION_KEY);
+      } catch {
+        /* Storage can be blocked. */
+      }
       this.$reset();
     },
   },

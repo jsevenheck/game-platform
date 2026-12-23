@@ -84,14 +84,14 @@ const voteTally = computed(() => {
         <div
           v-for="(entry, index) in voteTally"
           :key="entry.playerId"
-          class="flex items-center gap-3 px-3.5 py-2.5 bg-white/4 border border-white/8 rounded-md transition-all"
+          class="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3.5 py-2.5 bg-white/4 border border-white/8 rounded-md transition-all"
           :class="{
             'border-imposter/40! bg-imposter/8!': index === 0,
             'border-danger/40! bg-danger/8!': entry.isInfiltrator && store.room?.infiltratorIds,
           }"
         >
-          <div class="flex-1 flex items-center gap-2 min-w-0">
-            <span class="text-foreground font-medium truncate">{{ entry.name }}</span>
+          <div class="basis-full sm:basis-0 sm:flex-1 flex flex-wrap items-center gap-2 min-w-0">
+            <span class="text-foreground font-medium wrap-anywhere">{{ entry.name }}</span>
             <span
               v-if="entry.isInfiltrator && store.room?.infiltratorIds"
               class="ui-badge bg-danger-muted text-danger"
@@ -127,7 +127,7 @@ const voteTally = computed(() => {
       <p class="text-muted-foreground text-sm uppercase tracking-[0.15em] mb-1">
         {{ t('imposter.reveal.secretWord') }}
       </p>
-      <h1 class="text-4xl font-black text-imposter">{{ t('imposter.reveal.hidden') }}</h1>
+      <h1 class="text-xl font-bold text-imposter">{{ t('imposter.reveal.hidden') }}</h1>
     </div>
 
     <div v-if="store.room?.infiltratorIds" class="text-center w-full max-w-100">
@@ -257,7 +257,7 @@ const voteTally = computed(() => {
       test-id="imposter-standings"
     />
 
-    <div v-if="isHost && result" class="flex gap-3 w-full max-w-100">
+    <div v-if="isHost && result" class="flex flex-col sm:flex-row gap-3 w-full max-w-100">
       <button
         id="btn-next-round"
         class="ui-btn-primary btn-imposter btn-imposter-hover flex-1"
@@ -318,6 +318,7 @@ const voteTally = computed(() => {
 }
 .btn-imposter {
   background: var(--color-imposter);
+  color: white;
 }
 .btn-imposter-hover:hover:not(:disabled) {
   background: var(--color-imposter-hover);

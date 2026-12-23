@@ -64,6 +64,8 @@ const componentFilter = ref('');
 const searchQuery = ref('');
 const autoRefresh = ref(false);
 
+const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace'] as const;
+
 let refreshInterval: ReturnType<typeof setInterval> | null = null;
 
 onMounted(async () => {
@@ -134,11 +136,20 @@ async function doLogout(): Promise<void> {
   logs.value = [];
   parties.value = [];
   selectedPartyId.value = '';
+  stopAutoRefresh();
+}
+
+function stopAutoRefresh(): void {
   autoRefresh.value = false;
-  if (refreshInterval) {
-    clearInterval(refreshInterval);
-    refreshInterval = null;
-  }
+  if (refreshInterval) clearInterval(refreshInterval);
+  refreshInterval = null;
+}
+
+/** Back to the login form; also stops polling with a session that is gone. */
+function handleSessionExpired(): void {
+  authenticated.value = false;
+  csrfToken.value = '';
+  stopAutoRefresh();
 }
 
 const filteredLogs = computed(() => {
@@ -157,11 +168,6 @@ const filteredLogs = computed(() => {
   return result;
 });
 
-const uniqueLevels = computed(() => {
-  const levels = new Set(logs.value.map((l) => l.level));
-  return Array.from(levels).sort();
-});
-
 const selectedParty = computed(() => {
   return parties.value.find((party) => party.partyId === selectedPartyId.value) ?? null;
 });
@@ -175,11 +181,7 @@ async function fetchActiveSection(): Promise<void> {
 }
 
 watch(activeSection, async () => {
-  if (activeSection.value !== 'logs' && refreshInterval) {
-    clearInterval(refreshInterval);
-    refreshInterval = null;
-    autoRefresh.value = false;
-  }
+  if (activeSection.value !== 'logs') stopAutoRefresh();
 
   if (!authenticated.value) return;
   actionMessage.value = '';
@@ -198,7 +200,6 @@ function buildQueryParams(): URLSearchParams {
 
 async function fetchLogs(): Promise<void> {
   errorMessage.value = '';
-  actionMessage.value = '';
   loadingLogs.value = true;
   try {
     const res = await fetch(`/api/admin/logs?${buildQueryParams().toString()}`, {
@@ -208,8 +209,7 @@ async function fetchLogs(): Promise<void> {
     if (!res.ok || !json.ok) {
       errorMessage.value = json.error ?? 'Failed to load logs';
       if (res.status === 401) {
-        authenticated.value = false;
-        csrfToken.value = '';
+        handleSessionExpired();
       }
       return;
     }
@@ -230,8 +230,7 @@ async function fetchParties(): Promise<void> {
     if (!res.ok || !json.ok) {
       errorMessage.value = json.error ?? 'Failed to load parties';
       if (res.status === 401) {
-        authenticated.value = false;
-        csrfToken.value = '';
+        handleSessionExpired();
       }
       return;
     }
@@ -271,8 +270,7 @@ async function kickMember(member: AdminPartyMember): Promise<void> {
     if (!res.ok || !json.ok) {
       errorMessage.value = json.error ?? 'Kick failed';
       if (res.status === 401) {
-        authenticated.value = false;
-        csrfToken.value = '';
+        handleSessionExpired();
       }
       return;
     }
@@ -284,6 +282,12 @@ async function kickMember(member: AdminPartyMember): Promise<void> {
   } finally {
     kickingPlayerId.value = '';
   }
+}
+
+/** The dialog names how many parties are deleted, so load the current list first. */
+async function openCleanupConfirm(): Promise<void> {
+  await fetchParties();
+  if (!errorMessage.value) showCleanupConfirm.value = true;
 }
 
 async function confirmCleanupAll(): Promise<void> {
@@ -304,8 +308,7 @@ async function confirmCleanupAll(): Promise<void> {
     if (!res.ok || !json.ok) {
       errorMessage.value = json.error ?? 'Cleanup failed';
       if (res.status === 401) {
-        authenticated.value = false;
-        csrfToken.value = '';
+        handleSessionExpired();
       }
       return;
     }
@@ -314,6 +317,8 @@ async function confirmCleanupAll(): Promise<void> {
     parties.value = [];
     selectedPartyId.value = '';
     await fetchActiveSection();
+  } catch {
+    errorMessage.value = 'Request failed while deleting parties';
   } finally {
     cleaningUp.value = false;
     showCleanupConfirm.value = false;
@@ -321,13 +326,12 @@ async function confirmCleanupAll(): Promise<void> {
 }
 
 function toggleAutoRefresh(): void {
-  autoRefresh.value = !autoRefresh.value;
   if (autoRefresh.value) {
-    refreshInterval = setInterval(fetchLogs, 5000);
-  } else if (refreshInterval) {
-    clearInterval(refreshInterval);
-    refreshInterval = null;
+    stopAutoRefresh();
+    return;
   }
+  autoRefresh.value = true;
+  refreshInterval = setInterval(fetchLogs, 5000);
 }
 
 onUnmounted(() => {
@@ -338,32 +342,32 @@ function levelBadgeClass(level: string): string {
   switch (level) {
     case 'fatal':
     case 'error':
-      return 'bg-danger text-white';
+      return 'bg-danger text-canvas';
     case 'warn':
       return 'bg-warning text-black';
     case 'info':
-      return 'bg-success text-white';
+      return 'bg-success text-black';
     default:
-      return 'bg-muted text-muted-foreground';
+      return 'bg-elevated text-muted';
   }
 }
 
 function statusBadgeClass(status: AdminParty['status']): string {
   switch (status) {
     case 'in-match':
-      return 'bg-accent text-white';
+      return 'bg-accent text-canvas';
     case 'returning':
     case 'launching':
       return 'bg-warning text-black';
     case 'lobby':
-      return 'bg-success text-white';
+      return 'bg-success text-black';
     default:
-      return 'bg-muted text-muted-foreground';
+      return 'bg-elevated text-muted';
   }
 }
 
 function memberStatusClass(connected: boolean): string {
-  return connected ? 'bg-success text-white' : 'bg-muted text-muted-foreground';
+  return connected ? 'bg-success text-black' : 'bg-elevated text-muted';
 }
 
 function formatStartedAt(startedAt: number): string {
@@ -405,6 +409,7 @@ useModalDialog(cleanupDialogRef, {
           type="text"
           class="ui-input"
           placeholder="admin"
+          autocomplete="username"
           @keyup.enter="doLogin"
         />
       </label>
@@ -415,6 +420,7 @@ useModalDialog(cleanupDialogRef, {
           type="password"
           class="ui-input"
           placeholder="Password"
+          autocomplete="current-password"
           @keyup.enter="doLogin"
         />
       </label>
@@ -478,7 +484,9 @@ useModalDialog(cleanupDialogRef, {
         >
           {{ loadingParties ? 'Loading…' : 'Refresh Parties' }}
         </button>
-        <button class="ui-btn-danger" @click="showCleanupConfirm = true">Delete All Parties</button>
+        <button class="ui-btn-danger" :disabled="loadingParties" @click="openCleanupConfirm">
+          Delete All Parties
+        </button>
         <button class="ui-btn-ghost ml-auto" @click="doLogout">Logout</button>
       </section>
 
@@ -487,7 +495,7 @@ useModalDialog(cleanupDialogRef, {
           Level
           <select v-model="levelFilter" class="ui-input text-sm admin-select" @change="fetchLogs">
             <option value="">All</option>
-            <option v-for="lvl in uniqueLevels" :key="lvl" :value="lvl">{{ lvl }}</option>
+            <option v-for="lvl in LOG_LEVELS" :key="lvl" :value="lvl">{{ lvl }}</option>
           </select>
         </label>
         <label class="flex flex-col gap-1 text-xs">
@@ -594,7 +602,7 @@ useModalDialog(cleanupDialogRef, {
                   <div>
                     <div class="flex flex-wrap items-center gap-2">
                       <span class="font-medium">{{ member.name }}</span>
-                      <span v-if="member.isHost" class="ui-badge bg-accent text-white">Host</span>
+                      <span v-if="member.isHost" class="ui-badge bg-accent text-canvas">Host</span>
                       <span class="ui-badge" :class="memberStatusClass(member.connected)">
                         {{ member.connected ? 'Online' : 'Offline' }}
                       </span>
@@ -758,14 +766,14 @@ useModalDialog(cleanupDialogRef, {
 .admin-auto-refresh-active.ui-btn-secondary {
   background: var(--color-accent);
   border-color: var(--color-accent);
-  color: white;
+  color: var(--color-canvas);
   box-shadow: 0 0 14px rgba(249, 115, 22, 0.22);
 }
 
 .admin-auto-refresh-active.ui-btn-secondary:hover:not(:disabled) {
   background: var(--color-accent);
   border-color: var(--color-accent);
-  color: white;
+  color: var(--color-canvas);
 }
 
 .admin-party-card {

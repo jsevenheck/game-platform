@@ -92,12 +92,12 @@ function handleScout(payload: {
           class="rounded-xl border bg-panel p-4"
           :class="player.id === room.trick?.currentTurnPlayerId ? 'border-scout' : 'border-border'"
         >
-          <div class="mb-3 flex items-center justify-between">
+          <div class="mb-3 flex items-center justify-between gap-3">
             <h2 class="font-bold text-foreground">
               {{ player.name
               }}<span v-if="player.id === store.playerId" class="ml-1">{{ t('scout.you') }}</span>
             </h2>
-            <span class="text-xs text-muted">{{
+            <span class="shrink-0 text-xs text-muted">{{
               t('scout.table.inRow', { count: player.rowCount })
             }}</span>
           </div>
@@ -123,7 +123,7 @@ function handleScout(payload: {
       </section>
 
       <section class="ui-panel min-h-28">
-        <div class="mb-4 flex items-center justify-between">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <h2 class="text-lg font-bold">{{ t('scout.table.priorSet') }}</h2>
           <p v-if="currentPlay" class="text-sm text-muted">
             {{
@@ -138,7 +138,7 @@ function handleScout(payload: {
         </div>
         <div>
           <article v-if="currentPlay" class="rounded-xl border border-border bg-card p-3">
-            <div class="mb-2 flex justify-between text-sm">
+            <div class="mb-2 flex flex-wrap justify-between gap-x-3 text-sm">
               <span class="font-semibold text-foreground">{{
                 playerName(currentPlay.playerId)
               }}</span>

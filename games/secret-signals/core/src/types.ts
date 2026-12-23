@@ -93,6 +93,8 @@ export interface Room {
   locale: 'en' | 'de';
   assassinPenaltyMode: AssassinPenaltyMode;
   focusedCards: FocusMarker[];
+  /** Board indexes revealed during the current signal, in reveal order. */
+  turnRevealedIndexes: number[];
   nextStartingTeamIndex: number;
 }
 
