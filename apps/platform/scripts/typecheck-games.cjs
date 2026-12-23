@@ -10,6 +10,7 @@ const games = [
   'estimate',
   'kritzelagent',
   'herd-mentality',
+  'bluff-quiz',
 ];
 const platformDir = path.resolve(__dirname, '..');
 let failed = false;
