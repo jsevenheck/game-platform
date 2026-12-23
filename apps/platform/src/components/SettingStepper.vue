@@ -40,34 +40,37 @@ function adjust(direction: 1 | -1) {
 </script>
 
 <template>
-  <div class="setting-stepper flex items-center gap-3" :data-testid="testId">
+  <div class="setting-stepper flex flex-wrap items-center gap-x-3 gap-y-2" :data-testid="testId">
     <span :class="{ 'sr-only': hideLabel, 'label-aligned': alignLabel }">{{ label }}</span>
-    <button
-      class="ui-stepper-btn"
-      type="button"
-      :aria-label="t('stepper.decrease', { label })"
-      :disabled="disabled || value <= min"
-      :data-testid="`${testId}-minus`"
-      @click="adjust(-1)"
-    >
-      −
-    </button>
-    <span
-      class="min-w-8 text-center text-2xl font-bold tabular-nums"
-      aria-live="polite"
-      :data-testid="`${testId}-value`"
-      >{{ display }}</span
-    >
-    <button
-      class="ui-stepper-btn"
-      type="button"
-      :aria-label="t('stepper.increase', { label })"
-      :disabled="disabled || value >= max"
-      :data-testid="`${testId}-plus`"
-      @click="adjust(1)"
-    >
-      +
-    </button>
+    <!-- Kept together, so a narrow screen moves the controls below the label as a whole. -->
+    <div class="flex items-center gap-3">
+      <button
+        class="ui-stepper-btn"
+        type="button"
+        :aria-label="t('stepper.decrease', { label })"
+        :disabled="disabled || value <= min"
+        :data-testid="`${testId}-minus`"
+        @click="adjust(-1)"
+      >
+        −
+      </button>
+      <span
+        class="min-w-8 text-center text-2xl font-bold tabular-nums"
+        aria-live="polite"
+        :data-testid="`${testId}-value`"
+        >{{ display }}</span
+      >
+      <button
+        class="ui-stepper-btn"
+        type="button"
+        :aria-label="t('stepper.increase', { label })"
+        :disabled="disabled || value >= max"
+        :data-testid="`${testId}-plus`"
+        @click="adjust(1)"
+      >
+        +
+      </button>
+    </div>
   </div>
 </template>
 

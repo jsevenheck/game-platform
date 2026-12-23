@@ -173,7 +173,7 @@ test.describe('Krakelpost', () => {
       const [anna, ben] = session.pages as [Page, Page, Page, Page];
       await setValue(anna, 'krakelpost-draw-seconds', 'minus', '30 s');
       await anna.getByTestId('krakelpost-start').click();
-      for (const page of session.pages) await passText(page, 'A cat on a roof');
+      for (const page of session.pages) await passText(page, 'Reinigungsmittelfachhändler');
 
       await ben.setViewportSize({ width: 320, height: 800 });
       await ben.evaluate(() => {

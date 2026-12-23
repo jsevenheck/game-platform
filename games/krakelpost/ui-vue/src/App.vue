@@ -328,11 +328,18 @@ onBeforeUnmount(() => {
   max-width: 100%;
   box-sizing: border-box;
 }
-.krakelpost-app h2,
-.krakelpost-app p,
-.krakelpost-app li,
-.krakelpost-app strong {
+.krakelpost-app :deep(h2),
+.krakelpost-app :deep(p),
+.krakelpost-app :deep(li),
+.krakelpost-app :deep(strong),
+.krakelpost-app :deep(button) {
+  max-width: 100%;
   overflow-wrap: anywhere;
+}
+/* Short labels stay whole; the name next to them wraps instead. */
+.krakelpost-app :deep(.ui-badge) {
+  flex: none;
+  overflow-wrap: normal;
 }
 .krakelpost-error {
   display: flex;

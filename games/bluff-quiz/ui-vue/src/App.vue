@@ -300,11 +300,16 @@ onBeforeUnmount(() => {
   max-width: 100%;
   box-sizing: border-box;
 }
-.bluff-quiz-app h2,
-.bluff-quiz-app p,
-.bluff-quiz-app li,
-.bluff-quiz-app strong {
+.bluff-quiz-app :deep(h2),
+.bluff-quiz-app :deep(p),
+.bluff-quiz-app :deep(li),
+.bluff-quiz-app :deep(strong) {
   overflow-wrap: anywhere;
+}
+/* Short labels stay whole; the name next to them wraps instead. */
+.bluff-quiz-app :deep(.ui-badge) {
+  flex: none;
+  overflow-wrap: normal;
 }
 .bluff-quiz-error {
   display: flex;

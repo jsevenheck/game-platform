@@ -212,7 +212,7 @@
   .ui-btn-lg {
     padding: 0.875rem 2rem;
     font-size: 1.125rem;
-    min-width: 12rem;
+    min-width: min(12rem, 100%);
   }
 
   /* Neutral instead of faded, so the label of an unavailable action stays readable.

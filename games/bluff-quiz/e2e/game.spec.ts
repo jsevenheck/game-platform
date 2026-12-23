@@ -134,6 +134,9 @@ test.describe('Bluff Quiz', () => {
       await clara.setViewportSize({ width: 320, height: 800 });
       await clara.evaluate(() => {
         document.documentElement.style.fontSize = '200%';
+        // The question is random; a long word makes the check independent of it.
+        document.querySelector('#bluff-quiz-voting-title')!.textContent =
+          'Was erfand der Reinigungsmittelfachhändler?';
       });
       await expect
         .poll(() =>

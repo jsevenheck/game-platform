@@ -33,11 +33,14 @@ const clock = computed(() => {
 <style scoped>
 .header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
 }
 .clock {
+  flex: none;
+  white-space: nowrap;
   padding: 0.125rem 0.75rem;
   border-radius: 999px;
   background: var(--color-krakelpost-muted);
