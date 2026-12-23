@@ -42,8 +42,8 @@ Der Kartenfluss folgt dabei diesen Regeln:
 - Wenn während der Startausteilung alle Spieler eingefroren sind, wird die Runde beendet,
   statt in einer nicht spielbaren Phase zu verbleiben.
 
-Diese Sonderfälle sind durch Servertests abgedeckt. Die Plattformvariante verwendet ein
-festes Ziel von 200 Punkten.
+Diese Sonderfälle sind durch Servertests abgedeckt. 200 Punkte sind der
+Standard; der Host kann das Ziel in der Lobby von 100 bis 500 Punkten einstellen.
 
 ### Scout
 

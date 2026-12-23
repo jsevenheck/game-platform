@@ -78,10 +78,11 @@ No callback.
 #### `updateMaxRounds`
 
 ```ts
-updateMaxRounds(data: { roomCode: string; playerId: string; maxRounds: number })
+updateMaxRounds(data: { roomCode: string; playerId: string; delta: -1 | 1 })
 ```
 
-No callback. Host only, lobby phase only.
+No callback. Host only, lobby phase only. The server adds the step to its current value
+(default 10, limited to 5–30), so quick clicks do not overwrite each other.
 
 #### `updateRoomSettings`
 

@@ -124,8 +124,7 @@ Response: `{ ok: true } | { ok: false, error: string }`. Errors:
 
 - `'Invalid guess'` — NaN, Infinity, or out-of-range
 - `'Not in room'` — socket is not bound to any player in the room
-- `'Cannot guess in phase …'` — room is not in `guessing`
-- `'Question not loaded'`
+- `'Cannot submit guess in phase …'` — room is not in `guessing`
 
 ### `revealSolution`
 

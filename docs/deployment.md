@@ -85,6 +85,24 @@ node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 Store the plaintext password somewhere safe — only its hash is ever persisted.
 Use **different** values for local dev and production.
 
+### Allowed browser origins
+
+`SOCKET_ALLOWED_ORIGINS` lists the exact HTTP(S) origins, comma-separated, that may
+open a Socket.IO connection. Include the scheme and a non-default port. Wildcards,
+paths, trailing slashes and credentials are not allowed:
+
+```text
+SOCKET_ALLOWED_ORIGINS=https://games.example.com,https://play.example.com
+```
+
+- Without it, a production server refuses every browser connection. Docker Compose
+  defaults to the HTTPS origin of its Traefik host rule; set the variable when you
+  expose more hosts.
+- Development allows `localhost` and `127.0.0.1` on ports 5173 and 3000. For another
+  port, or for a phone on the LAN, add that origin.
+- Connections without an Origin header (native clients) are accepted. The list is not
+  authentication: rate limits and party authorization still apply.
+
 ### Rate limiting
 
 The platform applies several rate limits to protect against abuse:
@@ -92,10 +110,13 @@ The platform applies several rate limits to protect against abuse:
 | Scope                                                                    | Limit                 | Config                                                                                                                          |
 | ------------------------------------------------------------------------ | --------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `createParty` / `joinParty` / `resumeParty` (per socket id)              | 5 actions / 10 s      | Hardcoded in `partyHandlers.ts`; reset via `resetPartyActionRateLimit()` in tests                                               |
+| `joinParty` / `resumeParty` (per IP)                                     | 60 actions / 60 s     | Hardcoded in `partyHandlers.ts`; disabled when `E2E_TESTS=1`                                                                    |
+| `listJoinableParties` (per socket id)                                    | 1 request / 3 s       | Hardcoded in `partyHandlers.ts`                                                                                                 |
 | Kritzelagent `submitStroke` (per socket id)                              | 10 strokes / 1 s      | Hardcoded in `games/kritzelagent/server/src/socketHandlers.ts`                                                                  |
 | Flip 7 `hit` / `stay` / `chooseActionTarget` (per socket id)             | 20 requests / 1 s     | Hardcoded in `games/flip7/server/src/socketHandlers.ts`                                                                         |
 | Secret Signals `focusCard` / `giveSignal` / `revealCard` (per socket id) | 20 requests / 1 s     | Hardcoded in `games/secret-signals/server/src/handlers/socketHandlers.ts`                                                       |
 | Imposter `submitDescription` / `submitVote` (per socket id)              | 20 requests / 1 s     | Hardcoded in `games/imposter/server/src/handlers/socketHandlers.ts`                                                             |
+| Imposter `submitWord` (per socket id)                                    | 5 requests / 10 s     | Hardcoded in `games/imposter/server/src/handlers/socketHandlers.ts`                                                             |
 | Bluff Quiz `submitBluff` / `submitVote` (per socket id)                  | 20 requests / 1 s     | Hardcoded in `games/bluff-quiz/server/src/socketHandlers.ts`                                                                    |
 | Krakelpost `submitText` / `submitDrawing` / `getChain` (per socket id)   | 5 requests / 1 s      | Hardcoded in `games/krakelpost/server/src/socketHandlers.ts`                                                                    |
 | Krakelpost `revealNext` (per socket id)                                  | 20 requests / 1 s     | Hardcoded in `games/krakelpost/server/src/socketHandlers.ts`                                                                    |

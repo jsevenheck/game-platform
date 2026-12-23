@@ -200,5 +200,19 @@ interface RoundHistoryEntry {
 }
 ```
 
+### `actionResolved(event)`
+
+Sent to all connected players when an action card takes effect, including automatic choices.
+
+```ts
+{
+  drawerId: string;
+  action: 'freeze' | 'flipThree' | 'secondChance';
+  targetId: string;
+}
+```
+
+---
+
 **Privacy:** `deck` and `discard` arrays are stripped — only `deckSize`/`discardSize` are sent.
 `resumeToken` is never included in any broadcast.
