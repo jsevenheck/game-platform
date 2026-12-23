@@ -149,6 +149,22 @@ export const clientGameRegistry: PlatformGameModule[] = [
     },
     loadClient: () => import('@herd-mentality-ui/PlatformAdapter.vue'),
   },
+  {
+    definition: {
+      id: 'bluff-quiz',
+      name: 'Bluff Quiz',
+      minPlayers: 3,
+      maxPlayers: 10,
+    },
+    platformMeta: {
+      icon: '🤥',
+      gradFrom: '#365314',
+      gradTo: '#14200a',
+      description: 'Invent believable lies and find the one true answer',
+      category: 'Trivia · Bluffing',
+    },
+    loadClient: () => import('@bluff-quiz-ui/PlatformAdapter.vue'),
+  },
 ];
 export function getClientGame(gameId: string): PlatformGameModule | undefined {
   return clientGameRegistry.find((g) => g.definition.id === gameId);

@@ -116,6 +116,19 @@ export const herdMentalityProject = {
   },
 };
 
+export const bluffQuizProject = {
+  resolve: {
+    alias: [{ find: '@shared', replacement: resolve(GAMES_ROOT, 'bluff-quiz/core/src') }],
+  },
+  test: {
+    name: 'bluff-quiz',
+    include: ['games/bluff-quiz/__tests__/**/*.test.ts'],
+    environment: 'node',
+    globals: true,
+    clearMocks: true,
+  },
+};
+
 export const allProjects = [
   platformProject,
   blackoutProject,
@@ -126,4 +139,5 @@ export const allProjects = [
   estimateProject,
   kritzelagentProject,
   herdMentalityProject,
+  bluffQuizProject,
 ];

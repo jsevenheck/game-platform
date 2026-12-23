@@ -147,6 +147,10 @@ export const en = {
       description: 'Find the answer the largest part of the herd will choose',
       category: 'Majority · Party',
     },
+    'bluff-quiz': {
+      description: 'Invent believable lies and find the one true answer',
+      category: 'Trivia · Bluffing',
+    },
   },
   errors: {
     request_timed_out: 'The server did not respond. Check your connection and try again.',

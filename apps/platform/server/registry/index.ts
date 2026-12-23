@@ -141,6 +141,22 @@ const herdMentalityModule: GameServerModule = {
   cleanupMatch: herdMentalityCleanup,
 };
 
+// ─── Bluff Quiz ────────────────────────────────────────────────────────────────
+
+import {
+  definition as bluffQuizDef,
+  register as bluffQuizRegister,
+  cleanupMatch as bluffQuizCleanup,
+} from '../../../../games/bluff-quiz/server/src/index';
+
+const bluffQuizModule: GameServerModule = {
+  definition: bluffQuizDef,
+  registerServer(io: Server, namespacePath: string) {
+    bluffQuizRegister(io, namespacePath);
+  },
+  cleanupMatch: bluffQuizCleanup,
+};
+
 export const gameRegistry = new Map<string, GameServerModule>([
   ['blackout', blackoutModule],
   ['imposter', imposterModule],
@@ -150,6 +166,7 @@ export const gameRegistry = new Map<string, GameServerModule>([
   ['estimate', estimateModule],
   ['kritzelagent', kritzelagentModule],
   ['herd-mentality', herdMentalityModule],
+  ['bluff-quiz', bluffQuizModule],
 ]);
 
 export function getGame(gameId: string): GameServerModule | undefined {

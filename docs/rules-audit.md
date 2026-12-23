@@ -2,7 +2,7 @@
 
 ## Umfang
 
-Dieser Audit beschreibt den aktuellen Regelstand der acht integrierten Spiele. Er trennt
+Dieser Audit beschreibt den aktuellen Regelstand der neun integrierten Spiele. Er trennt
 regelnahe Adaptionen von eigenständigen Plattformvarianten und kennzeichnet bekannte
 Abweichungen ausdrücklich. Das ist keine juristische Marken- oder Copyright-Bewertung.
 
@@ -18,6 +18,7 @@ Abweichungen ausdrücklich. Das ist keine juristische Marken- oder Copyright-Bew
 | Imposter       | Eigenständige Social-Deduction-Variante      | Maximal ein Infiltrator unterstützt                 |
 | Estimate       | Eigenständiges Schätzspiel                   | Gegen eigene Spiel-Dokumentation                    |
 | Kritzelagent   | Eigenständiges Zeichen-/Deduktionsspiel      | Gegen eigene Spiel-Dokumentation                    |
+| Bluff Quiz     | Eigenständiges Bluff-Quiz                    | Gegen eigene Spiel-Dokumentation                    |
 
 ## Quellen und Prüfpunkte
 

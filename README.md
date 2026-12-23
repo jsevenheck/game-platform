@@ -14,6 +14,7 @@ A real-time multiplayer party game platform built as a single **pnpm workspace m
 | **Estimate**       | Numeric trivia where the closest estimate wins each round                             | 2-12    |
 | **Kritzelagent**   | Shared drawing and hidden-role deduction: find the player who knows only the category | 5-12    |
 | **Herd Mentality** | Secret majority answers, cows, and Pink Cow                                           | 4-20    |
+| **Bluff Quiz**     | Invent believable wrong answers and find the real one among them                      | 3-10    |
 
 ## Tech Stack
 
@@ -114,7 +115,7 @@ pnpm dev                  # start dev server (Express + Vite HMR)
 pnpm build                # build client + server for production
 pnpm start                # run production build
 
-pnpm test                 # run all unit tests (Vitest, all 8 game projects)
+pnpm test                 # run all unit tests (Vitest, all 9 game projects)
 pnpm test:blackout        # run Blackout tests only
 pnpm test:imposter        # run Imposter tests only
 pnpm test:secret-signals  # run Secret Signals tests only
@@ -122,6 +123,7 @@ pnpm test:flip7           # run Flip 7 tests only
 pnpm test:scout           # run Scout tests only
 pnpm test:estimate        # run Estimate tests only
 pnpm test:herd-mentality  # run Herd Mentality tests only
+pnpm test:bluff-quiz      # run Bluff Quiz tests only
 pnpm test:e2e             # run Playwright E2E tests (starts server automatically)
 
 pnpm lint                 # ESLint across all source (zero warnings)
@@ -172,3 +174,4 @@ See [docs/adding-a-new-game.md](docs/adding-a-new-game.md) for the full integrat
 - [games/estimate/docs/](games/estimate/docs/) - Estimate API and architecture
 - [games/kritzelagent/docs/](games/kritzelagent/docs/) - Kritzelagent API and architecture
 - [games/herd-mentality/](games/herd-mentality/) - Herd Mentality rules, API, and architecture
+- [games/bluff-quiz/](games/bluff-quiz/) - Bluff Quiz rules, API, and architecture

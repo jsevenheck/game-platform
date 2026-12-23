@@ -9,7 +9,8 @@ in their browser.
 ```
 apps/platform/      <- Express + Socket.IO server, Vue 3 client (the only production app)
 games/<game>/       <- one folder per game (Blackout, Imposter, Secret Signals,
-                       Flip 7, Scout, Estimate, Kritzelagent, Herd Mentality)
+                       Flip 7, Scout, Estimate, Kritzelagent, Herd Mentality,
+                       Bluff Quiz)
 docs/               <- platform-wide documentation
 ```
 
@@ -37,6 +38,7 @@ Then open <http://localhost:5173>.
 | Estimate       | 2–12    | 5 (default)    | Numeric trivia; the closest guess wins                        |
 | Kritzelagent   | 5–12    | 5 (default)    | Shared drawing, hidden topic, and agent deduction             |
 | Herd Mentality | 4–20    | 8 (default)    | Secret majority answers, cows, and Pink Cow                   |
+| Bluff Quiz     | 3–10    | 5 (default)    | Bluffing trivia: invent wrong answers, find the real one      |
 
 See `docs/games.md` for the full per-game reference.
 
@@ -46,7 +48,7 @@ See `docs/games.md` for the full per-game reference.
 pnpm dev              # platform server + client
 pnpm build            # build client + server for production
 pnpm start            # run production server from dist/
-pnpm test             # run all unit tests (vitest, all 8 games)
+pnpm test             # run all unit tests (vitest, all 9 games)
 pnpm test:<game>      # run a single game's unit tests (test:estimate, test:scout, ...)
 pnpm test:e2e         # playwright (starts server automatically)
 pnpm lint             # eslint across all source
@@ -66,3 +68,4 @@ pnpm typecheck:games  # vue-tsc for every game UI
 - `docs/rules-audit.md` — current rule-compatibility status and deliberate variants
 - `games/kritzelagent/README.md` — Kritzelagent rules and development
 - `games/herd-mentality/README.md` — Herd Mentality rules and development
+- `games/bluff-quiz/README.md` — Bluff Quiz rules, development, and question upkeep

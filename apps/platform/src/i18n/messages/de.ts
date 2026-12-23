@@ -149,6 +149,10 @@ export const de: MessageSchema = {
       description: 'Finde die Antwort, die die meisten der Herde wählen werden',
       category: 'Mehrheit · Party',
     },
+    'bluff-quiz': {
+      description: 'Erfinde glaubwürdige Lügen und finde die eine echte Antwort',
+      category: 'Quiz · Bluffen',
+    },
   },
   errors: {
     already_in_a_party:

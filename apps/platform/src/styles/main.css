@@ -70,6 +70,10 @@
   --color-herd-mentality-hover: #b45309;
   --color-herd-mentality-muted: rgba(217, 119, 6, 0.12);
 
+  --color-bluff-quiz: #a3e635;
+  --color-bluff-quiz-hover: #84cc16;
+  --color-bluff-quiz-muted: rgba(163, 230, 53, 0.12);
+
   /* Semantic */
   --color-danger: #ef4444;
   --color-danger-muted: rgba(239, 68, 68, 0.12);
@@ -239,7 +243,8 @@
   .ui-btn-primary[class*='bg-scout'],
   .ui-btn-primary[class*='bg-estimate'],
   .ui-btn-primary[class*='bg-kritzelagent'],
-  .ui-btn-primary[class*='bg-herd-mentality'] {
+  .ui-btn-primary[class*='bg-herd-mentality'],
+  .ui-btn-primary[class*='bg-bluff-quiz'] {
     background-image: none !important;
   }
 
