@@ -293,8 +293,6 @@ function registerGameHandlers(
         const stablePlayerId =
           normalizeStablePlayerId(data.playerId) ?? normalizeStablePlayerId(socket.data.playerId);
         const joinToken = normalizeJoinToken(data.joinToken, socket.data.joinToken);
-        const providedResumeToken =
-          typeof data.resumeToken === 'string' ? data.resumeToken : undefined;
 
         const authorization = authorizePartyJoin(gameId, sessionId, stablePlayerId, joinToken);
         if (!authorization.ok) {
@@ -356,12 +354,6 @@ function registerGameHandlers(
         // Room already exists: either rejoin existing player or join as new.
         const existing = room.players.find((p) => p.id === authorizedPlayerId);
         if (existing) {
-          if (providedResumeToken && existing.resumeToken !== providedResumeToken) {
-            return respond({ ok: false, error: 'Invalid resume token' });
-          }
-          if (!providedResumeToken && existing.resumeToken) {
-            return respond({ ok: false, error: 'Resume token required' });
-          }
           bindPlayerToSocket(nsp, socket, room, existing.id);
           syncHostAfterJoin(room, authorization.hostPlayerId, !authorization.hostConnected);
           if (room.phase === 'allSubmitted' && !room.guesses.has(existing.id)) {

@@ -16,8 +16,8 @@ rejections are `{ ok: false, error: string }`. Payloads are treated as
 
 The server authorizes the platform party member through
 `apps/platform/server/party/gameAuth.ts`. The first room player uses the
-platform-authoritative player ID. Existing players must provide the exact
-resume token. The response is:
+platform-authoritative player ID. The same check covers rejoining
+players; `resumeToken` is optional and not checked. The response is:
 
 ```ts
 {

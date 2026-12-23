@@ -219,7 +219,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: clamp(1.25rem, 4vw, 3rem);
+  padding: clamp(min(1.25rem, 20px), 4vw, 3rem);
 }
 
 .home-card {
@@ -227,7 +227,7 @@ onBeforeUnmount(() => {
   background: var(--color-panel);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-xl);
-  padding: clamp(1.25rem, 3vw, 2.25rem);
+  padding: clamp(min(1.25rem, 20px), 3vw, 2.25rem);
   box-shadow:
     0 24px 64px rgba(0, 0, 0, 0.65),
     0 0 0 1px rgba(255, 255, 255, 0.03) inset;
@@ -308,7 +308,7 @@ onBeforeUnmount(() => {
 
 .home-title {
   /* The one-word German title must fit a 320px screen. */
-  font-size: clamp(1.25rem, 5.9vw, 1.625rem);
+  font-size: min(5.9vw, 1.625rem);
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--color-foreground);

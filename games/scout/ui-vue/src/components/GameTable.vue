@@ -50,9 +50,9 @@ function handleScout(payload: {
 <template>
   <main
     v-if="room"
-    class="mx-auto grid max-w-7xl gap-4 p-3 sm:pt-14 lg:grid-cols-[1fr_280px] lg:p-4 lg:pt-14"
+    class="mx-auto grid max-w-7xl grid-cols-1 gap-4 p-3 sm:pt-14 lg:grid-cols-[1fr_280px] lg:p-4 lg:pt-14"
   >
-    <section class="space-y-5">
+    <section class="min-w-0 space-y-5">
       <header class="ui-panel flex flex-wrap items-center justify-between gap-3">
         <div>
           <p class="text-sm font-semibold uppercase tracking-[0.3em] text-scout">
@@ -85,15 +85,15 @@ function handleScout(payload: {
         </div>
       </header>
 
-      <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <section class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <article
           v-for="player in room.players"
           :key="player.id"
           class="rounded-xl border bg-panel p-4"
           :class="player.id === room.trick?.currentTurnPlayerId ? 'border-scout' : 'border-border'"
         >
-          <div class="mb-3 flex items-center justify-between gap-3">
-            <h2 class="font-bold text-foreground">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-x-3">
+            <h2 class="min-w-0 max-w-full font-bold wrap-break-word text-foreground">
               {{ player.name
               }}<span v-if="player.id === store.playerId" class="ml-1">{{ t('scout.you') }}</span>
             </h2>

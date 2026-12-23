@@ -15,7 +15,7 @@ creates or reclaims its room through `autoJoinRoom`.
 - Optional pre-reveal prompt reroll (new task/category and letter if required)
 - Host-configurable language (`de`/`en`) and excluded letters
 - Session resume and reconnection support
-- CSV-driven DB defaults bootstrap on server startup
+- Content tables rebuilt from the CSV files on every server start
 
 ## Development
 
@@ -29,15 +29,11 @@ pnpm typecheck  # TypeScript check
 pnpm lint       # ESLint
 ```
 
-## Database Import (CSV)
+## Editing the content
 
-To import categories, tasks, or default excluded letters from CSV:
-
-```bash
-node games/blackout/scripts/import-db-csv.mjs --table <categories|tasks|default_excluded_letters> --file <path-to-csv>
-```
-
-Full format reference: `docs/database-import.md`
+Categories, tasks and the default excluded letters live in CSV files under
+`server/src/db/data/`. Edit them there and restart the server; the formats are described in
+the [README of that folder](server/src/db/data/README.md).
 
 ## Project Structure
 
@@ -49,7 +45,7 @@ games/blackout/
 ├── docs/             # Architecture and API docs
 ├── __tests__/        # Vitest unit tests
 ├── e2e/              # Playwright E2E tests (via platform)
-└── scripts/          # DB import utilities
+└── scripts/          # Copies schema and CSVs into the build
 ```
 
 ## Tech Stack
@@ -60,10 +56,9 @@ games/blackout/
 - Frontend: Vue 3, Pinia
 - Build: Vite, tsc
 - Testing: Vitest, Playwright
-- Tooling: ESLint 9, Prettier
+- Tooling: ESLint, Prettier
 
 ## Docs
 
 - `docs/architecture.md`
 - `docs/api.md`
-- `docs/database-import.md`

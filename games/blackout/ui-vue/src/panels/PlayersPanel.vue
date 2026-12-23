@@ -12,14 +12,14 @@ const store = useGameStore();
     <div
       v-for="player in store.room?.players"
       :key="player.id"
-      class="mb-1 flex justify-between rounded px-1.5 py-1 text-sm"
+      class="mb-1 flex justify-between gap-2 rounded px-1.5 py-1 text-sm"
       :class="[
         player.id === store.playerId && 'bg-blackout-muted',
         !player.connected && 'opacity-40',
       ]"
     >
       <span
-        class="truncate"
+        class="min-w-0 wrap-anywhere"
         :class="store.currentRound?.readerId === player.id ? 'text-warning' : 'text-foreground'"
         >{{ player.name }}</span
       >

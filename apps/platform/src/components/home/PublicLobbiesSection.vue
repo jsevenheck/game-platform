@@ -98,6 +98,7 @@ function handleJoinRoom(payload: { inviteCode: string }): void {
 
 .public-lobbies__header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
@@ -138,7 +139,7 @@ function handleJoinRoom(payload: { inviteCode: string }): void {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.625rem;
 }
 

@@ -74,7 +74,7 @@ function getDescriptionText(playerId: string): string {
 
 <template>
   <div
-    class="flex flex-col items-center gap-6 px-4 py-8 min-h-dvh bg-linear-to-br from-imposter-gradient-1 via-imposter-gradient-2 to-imposter-gradient-3"
+    class="flex flex-col items-center gap-6 px-[min(1rem,16px)] py-8 min-h-dvh bg-linear-to-br from-imposter-gradient-1 via-imposter-gradient-2 to-imposter-gradient-3"
     :class="{ 'voting-phase': isVoting }"
   >
     <div
@@ -94,7 +94,7 @@ function getDescriptionText(playerId: string): string {
           class="px-4 py-3 bg-white/4 border border-white/8 rounded-lg transition-all"
           :class="{ 'border-imposter/30! bg-imposter/5!': player.id === store.playerId }"
         >
-          <div class="flex items-center gap-2 mb-1">
+          <div class="flex flex-wrap items-center gap-2 mb-1">
             <span class="text-muted text-xs font-semibold">{{ player.name }}</span>
             <span
               v-if="player.id === store.playerId"
@@ -160,7 +160,7 @@ function getDescriptionText(playerId: string): string {
           :class="{ 'signals-active': selectedTarget === player.id }"
           @click="selectedTarget = player.id"
         >
-          <span class="font-medium">{{ player.name }}</span>
+          <span class="min-w-0 text-left font-medium wrap-anywhere">{{ player.name }}</span>
           <span v-if="selectedTarget === player.id" class="text-imposter font-bold text-lg"
             >&#10003;</span
           >

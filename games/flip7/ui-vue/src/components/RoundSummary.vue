@@ -28,7 +28,7 @@ const rows = computed(() => {
 </script>
 
 <template>
-  <div class="flex min-h-dvh flex-col items-center justify-center gap-6 p-6">
+  <div class="flex min-h-dvh flex-col items-center justify-center gap-6 p-[min(1.5rem,24px)]">
     <div class="text-center">
       <p class="text-xl font-bold text-foreground">
         <template v-if="flip7PlayerId">🃏 {{ t('flip7.round.flip7') }}</template>
@@ -47,10 +47,13 @@ const rows = computed(() => {
         <div
           v-for="row in rows"
           :key="row.id"
-          class="flex items-center justify-between rounded-sm px-3 py-2"
+          class="flex flex-wrap items-center justify-between gap-x-3 rounded-sm px-3 py-2"
           :class="row.isMe ? 'bg-flip7-muted' : 'bg-elevated'"
         >
-          <span class="text-sm font-medium" :class="row.isMe ? 'text-flip7' : 'text-foreground'">
+          <span
+            class="min-w-0 flex-[1_1_5rem] wrap-anywhere text-sm font-medium"
+            :class="row.isMe ? 'text-flip7' : 'text-foreground'"
+          >
             {{ row.name }}
             <span v-if="row.wasFlip7" class="ml-1">🃏</span>
           </span>

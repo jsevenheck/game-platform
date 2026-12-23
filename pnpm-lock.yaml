@@ -357,6 +357,8 @@ importers:
 
   games/blackout: {}
 
+  games/bluff-quiz: {}
+
   games/estimate: {}
 
   games/flip7: {}
@@ -364,6 +366,8 @@ importers:
   games/herd-mentality: {}
 
   games/imposter: {}
+
+  games/krakelpost: {}
 
   games/kritzelagent: {}
 

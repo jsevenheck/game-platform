@@ -23,7 +23,7 @@ const winners = computed(() => {
 </script>
 
 <template>
-  <div class="game-over flex flex-col items-center gap-8 px-4 py-8">
+  <div class="game-over flex flex-col items-center gap-8 px-[min(1rem,16px)] py-8">
     <h1 class="text-4xl font-black text-foreground">{{ t('blackout.gameOver.title') }}</h1>
 
     <div class="text-center">
@@ -47,11 +47,11 @@ const winners = computed(() => {
       <div
         v-for="(player, index) in sortedPlayers"
         :key="player.id"
-        class="mb-2 flex items-center gap-3 rounded-sm bg-elevated px-3 py-2.5"
+        class="mb-2 flex flex-wrap items-center gap-3 rounded-sm bg-elevated px-3 py-2.5"
         :class="player.score === topScore && 'border-2 border-blackout bg-blackout-muted'"
       >
         <span class="min-w-8 font-semibold text-muted-foreground">#{{ index + 1 }}</span>
-        <span class="flex-1 text-foreground">{{ player.name }}</span>
+        <span class="min-w-0 flex-[1_1_5rem] wrap-anywhere text-foreground">{{ player.name }}</span>
         <span class="text-xl font-bold text-blackout-text">{{ player.score }}</span>
       </div>
     </div>

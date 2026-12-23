@@ -52,7 +52,7 @@ function saveExcludedLetters() {
 </script>
 
 <template>
-  <div class="lobby flex flex-col items-center gap-8 px-4 py-8">
+  <div class="lobby flex flex-col items-center gap-8 px-[min(1rem,16px)] py-8">
     <div class="w-full max-w-xs">
       <h3 class="mb-3 text-muted">
         {{ t('blackout.lobby.players', { count: connectedCount() }) }}
@@ -60,10 +60,10 @@ function saveExcludedLetters() {
       <div
         v-for="player in store.room?.players"
         :key="player.id"
-        class="mb-2 flex items-center gap-2 rounded-sm bg-elevated px-3 py-2"
+        class="mb-2 flex flex-wrap items-center gap-2 rounded-sm bg-elevated px-3 py-2"
         :class="{ 'opacity-50': !player.connected }"
       >
-        <span class="flex-1 text-foreground">{{ player.name }}</span>
+        <span class="min-w-0 flex-[1_1_5rem] wrap-anywhere text-foreground">{{ player.name }}</span>
         <span v-if="store.room?.ownerId === player.id" class="ui-badge bg-signals text-canvas">{{
           t('blackout.lobby.owner')
         }}</span>
@@ -76,8 +76,8 @@ function saveExcludedLetters() {
       </div>
     </div>
 
-    <div v-if="store.isHost" class="flex flex-col items-center gap-4">
-      <div class="rounds-config flex items-center gap-3 text-foreground">
+    <div v-if="store.isHost" class="flex w-full flex-col items-center gap-4">
+      <div class="rounds-config flex flex-wrap items-center justify-center gap-3 text-foreground">
         <span>{{ t('blackout.lobby.rounds') }}</span>
         <button
           class="ui-stepper-btn hover:border-blackout-active"
@@ -100,7 +100,7 @@ function saveExcludedLetters() {
         </button>
       </div>
 
-      <div class="flex items-center gap-2 text-foreground">
+      <div class="flex flex-wrap items-center justify-center gap-2 text-foreground">
         <span>{{ t('blackout.lobby.language') }}</span>
         <button
           class="ui-stepper-btn text-sm hover:border-blackout-active"
@@ -122,11 +122,11 @@ function saveExcludedLetters() {
         <label for="excluded-letters" class="text-sm text-muted">{{
           t('blackout.lobby.excludedLetters')
         }}</label>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <input
             id="excluded-letters"
             v-model="excludedLettersInput"
-            class="ui-input flex-1 focus:border-blackout-active"
+            class="ui-input min-w-0 flex-[1_1_8rem] focus:border-blackout-active"
             type="text"
             placeholder="Q, X, Y"
             @keydown.enter.prevent="saveExcludedLetters"

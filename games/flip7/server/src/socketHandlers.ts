@@ -258,8 +258,6 @@ export function registerFlip7(io: Server, namespace = '/g/flip7'): void {
 
         const authorizedPlayerId = authorization.member.playerId;
         const name = authorization.member.name;
-        const providedResumeToken =
-          typeof data.resumeToken === 'string' ? data.resumeToken : undefined;
 
         const roomCode = getSessionRoom(sessionId);
         const existingRoom = roomCode ? getRoom(roomCode) : undefined;
@@ -269,20 +267,6 @@ export function registerFlip7(io: Server, namespace = '/g/flip7'): void {
 
           if (existingRoom.players[reconnectPlayerId]) {
             const player = existingRoom.players[reconnectPlayerId];
-            if (providedResumeToken && player.resumeToken !== providedResumeToken) {
-              socketLogger.warn(
-                { roomCode: existingRoom.code, playerId: player.id, sessionId },
-                'autoJoinRoom rejected: invalid flip7 resume token'
-              );
-              return respond({ ok: false, error: 'Invalid resume token' });
-            }
-            if (!providedResumeToken && player.resumeToken) {
-              socketLogger.warn(
-                { roomCode: existingRoom.code, playerId: player.id, sessionId },
-                'autoJoinRoom rejected: flip7 resume token required'
-              );
-              return respond({ ok: false, error: 'Resume token required' });
-            }
             bindPlayerToSocket(nsp, socket, existingRoom, reconnectPlayerId);
             syncRoomHostAfterJoin(
               existingRoom,

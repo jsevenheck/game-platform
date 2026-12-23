@@ -107,6 +107,6 @@ function onCodeInput(event: Event): void {
   width: 100%;
   font-size: 1rem;
   margin-top: 0.25rem;
-  padding: 0.875rem 1.5rem;
+  padding: 0.875rem min(1.5rem, 24px);
 }
 </style>

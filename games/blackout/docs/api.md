@@ -47,8 +47,7 @@ Notes:
 
 - `sessionId` is the platform match key.
 - `isHost` is an optional UI hint only; the server derives host status from the platform party.
-- On first join for a given `playerId`, `resumeToken` is optional.
-- When reclaiming an existing slot for that `playerId`, `resumeToken` must be present and valid.
+- `resumeToken` is optional and not checked here; the platform `joinToken` authenticates every join, including a rejoin.
 - `sessionId -> roomCode` mappings are in-memory and are cleaned up when a room is deleted.
 
 #### `resumePlayer`
@@ -78,10 +77,11 @@ No callback.
 #### `updateMaxRounds`
 
 ```ts
-updateMaxRounds(data: { roomCode: string; playerId: string; maxRounds: number })
+updateMaxRounds(data: { roomCode: string; playerId: string; delta: -1 | 1 })
 ```
 
-No callback. Host only, lobby phase only.
+No callback. Host only, lobby phase only. The server adds the step to its current value
+(default 10, limited to 5–30), so quick clicks do not overwrite each other.
 
 #### `updateRoomSettings`
 
@@ -193,7 +193,7 @@ Before reveal, non-host players receive:
 2. Each player emits `autoJoinRoom` and is placed into the room mapped to that session.
 3. Host can set rounds and room settings (`updateMaxRounds`, `updateRoomSettings`).
 4. Host starts game (`startGame`).
-5. Reload/reconnect uses `resumePlayer` plus the stored `resumeToken`.
+5. Reload/reconnect uses `autoJoinRoom` with the platform `joinToken`.
 6. Leave/disconnect updates player connectivity and host assignment.
 
 ## Gameplay Lifecycle
@@ -214,7 +214,7 @@ Before reveal, non-host players receive:
 - Common error types:
   - room/player not found
   - invalid input
-  - invalid resume token
+  - invalid resume token (`resumePlayer` only)
   - host-only or owner-or-host violations
   - wrong game phase for requested action
 

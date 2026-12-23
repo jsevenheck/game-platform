@@ -72,9 +72,8 @@ const io = new Server(httpServer, {
     methods: ['GET', 'POST'],
   },
   // Socket.IO defaults to 1 MB per message. No legitimate payload in this
-  // app (the largest is Kritzelagent's drawing stroke — at most 80 points,
-  // a few KB JSON-encoded) comes close to that; 64 KB leaves generous
-  // headroom while meaningfully bounding an oversized-message flood.
+  // app comes close to that. The largest is a complete Krakelpost drawing,
+  // whose stroke and point limits are chosen (and tested) to stay below 64 KB.
   maxHttpBufferSize: 64 * 1024,
 });
 

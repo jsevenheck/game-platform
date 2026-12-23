@@ -109,6 +109,7 @@ function submitStroke(points: { x: number; y: number }[]) {
 <style scoped>
 .kritzelagent-round {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 .kritzelagent-round__header {
@@ -117,6 +118,9 @@ function submitStroke(points: { x: number; y: number }[]) {
   justify-content: space-between;
   gap: 0.75rem;
   align-items: start;
+}
+.kritzelagent-round__header > * {
+  max-width: 100%;
 }
 .kritzelagent-round h2 {
   margin-top: 0.25rem;
@@ -131,6 +135,7 @@ function submitStroke(points: { x: number; y: number }[]) {
 }
 .kritzelagent-assignment {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.2rem;
   border: 1px solid var(--color-kritzelagent);
   border-radius: var(--radius-md);

@@ -226,8 +226,6 @@ export function registerBlackout(io: Server, namespace = '/g/blackout'): void {
 
         const authorizedPlayerId = authorization.member.playerId;
         const name = authorization.member.name;
-        const providedResumeToken =
-          typeof data.resumeToken === 'string' ? data.resumeToken : undefined;
 
         // Check if session already mapped to a room
         const roomCode = getSessionRoom(sessionId);
@@ -237,21 +235,6 @@ export function registerBlackout(io: Server, namespace = '/g/blackout'): void {
 
           if (existingRoom.players[reconnectPlayerId]) {
             const player = existingRoom.players[reconnectPlayerId];
-            // Require the server-issued resumeToken to prevent slot hijacking via public playerId.
-            if (providedResumeToken && player.resumeToken !== providedResumeToken) {
-              socketLogger.warn(
-                { roomCode: existingRoom.code, playerId: player.id, sessionId },
-                'autoJoinRoom rejected: invalid blackout resume token'
-              );
-              return respond({ ok: false, error: 'Invalid resume token' });
-            }
-            if (!providedResumeToken && player.resumeToken) {
-              socketLogger.warn(
-                { roomCode: existingRoom.code, playerId: player.id, sessionId },
-                'autoJoinRoom rejected: blackout resume token required'
-              );
-              return respond({ ok: false, error: 'Resume token required' });
-            }
             bindPlayerToSocket(nsp, socket, existingRoom, reconnectPlayerId);
             syncHostAfterJoin(
               existingRoom,

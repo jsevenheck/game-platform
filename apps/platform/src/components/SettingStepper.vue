@@ -40,39 +40,58 @@ function adjust(direction: 1 | -1) {
 </script>
 
 <template>
-  <div class="setting-stepper flex items-center gap-3" :data-testid="testId">
+  <div class="setting-stepper flex flex-wrap items-center gap-x-3 gap-y-2" :data-testid="testId">
     <span :class="{ 'sr-only': hideLabel, 'label-aligned': alignLabel }">{{ label }}</span>
-    <button
-      class="ui-stepper-btn"
-      type="button"
-      :aria-label="t('stepper.decrease', { label })"
-      :disabled="disabled || value <= min"
-      :data-testid="`${testId}-minus`"
-      @click="adjust(-1)"
-    >
-      −
-    </button>
-    <span
-      class="min-w-8 text-center text-2xl font-bold tabular-nums"
-      aria-live="polite"
-      :data-testid="`${testId}-value`"
-      >{{ display }}</span
-    >
-    <button
-      class="ui-stepper-btn"
-      type="button"
-      :aria-label="t('stepper.increase', { label })"
-      :disabled="disabled || value >= max"
-      :data-testid="`${testId}-plus`"
-      @click="adjust(1)"
-    >
-      +
-    </button>
+    <!-- Kept together, so a narrow screen moves the controls below the label as a whole. -->
+    <div class="controls">
+      <button
+        class="ui-stepper-btn"
+        type="button"
+        :aria-label="t('stepper.decrease', { label })"
+        :disabled="disabled || value <= min"
+        :data-testid="`${testId}-minus`"
+        @click="adjust(-1)"
+      >
+        −
+      </button>
+      <span
+        class="value min-w-8 text-center font-bold tabular-nums"
+        aria-live="polite"
+        :data-testid="`${testId}-value`"
+        >{{ display }}</span
+      >
+      <button
+        class="ui-stepper-btn"
+        type="button"
+        :aria-label="t('stepper.increase', { label })"
+        :disabled="disabled || value >= max"
+        :data-testid="`${testId}-plus`"
+        @click="adjust(1)"
+      >
+        +
+      </button>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .label-aligned {
   min-width: 7rem;
+}
+/* With a large browser font on a small phone the row shrinks instead of overflowing,
+   but the buttons stay big enough to tap. */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: min(0.75rem, 12px);
+  min-width: 0;
+  max-width: 100%;
+}
+.controls button {
+  min-width: 44px;
+}
+.value {
+  font-size: min(1.5rem, 10vw);
+  line-height: 1.33;
 }
 </style>

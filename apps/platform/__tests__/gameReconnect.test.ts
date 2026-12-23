@@ -4,12 +4,18 @@ import {
   createParty,
   getPartyByActiveMatch,
 } from '../../../apps/platform/server/party/partyStore';
+import { createComponentLogger } from '../../../apps/platform/server/logging/logger';
 import { registerBlackout } from '../../../games/blackout/server/src/socketHandlers';
 import { getRoom as getBlackoutRoom } from '../../../games/blackout/server/src/models/room';
+import { registerBluffQuiz } from '../../../games/bluff-quiz/server/src/socketHandlers';
+import { registerEstimate } from '../../../games/estimate/server/src/socketHandlers';
 import { registerFlip7 } from '../../../games/flip7/server/src/socketHandlers';
 import { getRoom as getFlip7Room } from '../../../games/flip7/server/src/models/room';
+import { registerHerdMentality } from '../../../games/herd-mentality/server/src/socketHandlers';
 import { registerGame as registerImposter } from '../../../games/imposter/server/src/handlers/socketHandlers';
 import { getRoom as getImposterRoom } from '../../../games/imposter/server/src/models/room';
+import { registerKrakelpost } from '../../../games/krakelpost/server/src/socketHandlers';
+import { registerKritzelagent } from '../../../games/kritzelagent/server/src/socketHandlers';
 import { registerScout } from '../../../games/scout/server/src/socketHandlers';
 import { getRoom as getScoutRoom } from '../../../games/scout/server/src/models/room';
 import { currentTurnPlayerId } from '../../../games/scout/server/src/managers/trickManager';
@@ -84,7 +90,8 @@ function startMatch(gameId: string, register: Register, playerIds: string[]) {
     return socket;
   }
 
-  function join(playerId: string) {
+  /** Joins with the stored tokens; `overrides` replaces parts of the payload. */
+  function tryJoin(playerId: string, overrides: Record<string, unknown> = {}) {
     const socket = openSocket();
     let response: any;
     socket.handlers.autoJoinRoom!(
@@ -93,9 +100,15 @@ function startMatch(gameId: string, register: Register, playerIds: string[]) {
         playerId,
         joinToken: tokens[playerId],
         resumeToken: resumeTokens[playerId],
+        ...overrides,
       },
       (res: unknown) => (response = res)
     );
+    return { socket, response };
+  }
+
+  function join(playerId: string) {
+    const { socket, response } = tryJoin(playerId);
     expect(response).toMatchObject({ ok: true });
     resumeTokens[playerId] = response.resumeToken;
     roomCode = response.roomCode;
@@ -116,7 +129,7 @@ function startMatch(gameId: string, register: Register, playerIds: string[]) {
   }
 
   for (const playerId of playerIds) join(playerId);
-  return { join, drop, act, openSocket, roomCode };
+  return { join, tryJoin, drop, act, openSocket, roomCode, bound, tokens };
 }
 
 beforeEach(() => {
@@ -127,6 +140,60 @@ afterEach(() => {
   clearAllParties();
   vi.clearAllTimers();
   vi.useRealTimers();
+});
+
+const testLogger = createComponentLogger('game-server');
+
+// The platform joinToken alone decides who may take a seat. A lost or stale
+// game token (e.g. the join response never arrived) must not lock anyone out.
+describe.each([
+  ['blackout', registerBlackout],
+  ['imposter', registerImposter],
+  ['secret-signals', registerSecretSignals],
+  ['flip7', registerFlip7],
+  ['scout', registerScout],
+  ['estimate', (io: Server) => registerEstimate(io, '/g/estimate', testLogger)],
+  ['kritzelagent', (io: Server) => registerKritzelagent(io, '/g/kritzelagent')],
+  ['herd-mentality', (io: Server) => registerHerdMentality(io, '/g/herd-mentality', testLogger)],
+  ['bluff-quiz', (io: Server) => registerBluffQuiz(io, '/g/bluff-quiz', testLogger)],
+  ['krakelpost', (io: Server) => registerKrakelpost(io, '/g/krakelpost', testLogger)],
+] as const)('%s autoJoinRoom for an existing seat', (gameId, register) => {
+  const start = () => startMatch(gameId, register as Register, ['a', 'b', 'c', 'd', 'e']);
+
+  it.each([
+    ['missing', undefined],
+    ['stale', 'stale-token'],
+  ])('lets a player back in with a %s game token', (_label, resumeToken) => {
+    const match = start();
+    match.drop('b');
+    const { response } = match.tryJoin('b', { resumeToken });
+    expect(response).toMatchObject({ ok: true, roomCode: match.roomCode, playerId: 'b' });
+  });
+
+  it.each([
+    ['missing', undefined],
+    ['wrong', 'wrong-token'],
+  ])('rejects a %s platform token even with the valid game token', (_label, joinToken) => {
+    const match = start();
+    expect(match.tryJoin('b', { joinToken }).response).toMatchObject({ ok: false });
+  });
+
+  it('rejects the platform token of another member', () => {
+    const match = start();
+    const { response } = match.tryJoin('b', { joinToken: match.tokens.c });
+    expect(response).toMatchObject({ ok: false });
+  });
+
+  it('keeps the seat connected when the superseded socket closes', () => {
+    const match = start();
+    const previous = match.bound.a;
+    const { socket } = match.tryJoin('a', { resumeToken: undefined });
+    match.bound.a = socket;
+    previous.handlers.disconnect('transport close');
+    const [event, payload] =
+      gameId === 'secret-signals' ? ['assignTeam', { team: 'red' }] : ['startGame', {}];
+    expect(match.act('a', event as string, payload as Record<string, unknown>)?.ok).toBe(true);
+  });
 });
 
 describe('imposter', () => {

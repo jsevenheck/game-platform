@@ -109,7 +109,7 @@ flowchart TD
   B --> C[autoJoinRoom with sessionId, playerId, name, joinToken, isHost]
   C --> D{Session mapping exists?}
   D -->|no| E[Create room and map sessionId -> roomCode]
-  D -->|yes and player exists| F[Validate resumeToken and reconnect player]
+  D -->|yes and player exists| F[Reconnect player]
   D -->|yes and player missing| G[Add player to mapped room]
   E --> H[broadcastRoom]
   F --> H
@@ -176,7 +176,8 @@ return {
   var overrides all.
 - DB schema lives in `server/src/db/schema.sql`.
 - Default content lives in CSV files under `server/src/db/data/`.
-- On startup, missing or empty tables are initialized from those CSV files.
+- Every startup rebuilds the content tables from those CSV files. Edit the CSVs, not the
+  database: rows that exist only in the database are deleted.
 - The platform server (`apps/platform/server/`) runs the game on `/g/blackout`.
-- `node games/blackout/scripts/copy-db-assets.mjs` copies schema + CSVs into dist so the next
-  start re-seeds from the current CSVs.
+- `node games/blackout/scripts/copy-db-assets.mjs` copies schema + CSVs into dist for the
+  production build.

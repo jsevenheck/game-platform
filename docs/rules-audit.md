@@ -2,7 +2,7 @@
 
 ## Umfang
 
-Dieser Audit beschreibt den aktuellen Regelstand der acht integrierten Spiele. Er trennt
+Dieser Audit beschreibt den aktuellen Regelstand der zehn integrierten Spiele. Er trennt
 regelnahe Adaptionen von eigenständigen Plattformvarianten und kennzeichnet bekannte
 Abweichungen ausdrücklich. Das ist keine juristische Marken- oder Copyright-Bewertung.
 
@@ -18,6 +18,8 @@ Abweichungen ausdrücklich. Das ist keine juristische Marken- oder Copyright-Bew
 | Imposter       | Eigenständige Social-Deduction-Variante      | Maximal ein Infiltrator unterstützt                 |
 | Estimate       | Eigenständiges Schätzspiel                   | Gegen eigene Spiel-Dokumentation                    |
 | Kritzelagent   | Eigenständiges Zeichen-/Deduktionsspiel      | Gegen eigene Spiel-Dokumentation                    |
+| Bluff Quiz     | Eigenständiges Bluff-Quiz                    | Gegen eigene Spiel-Dokumentation                    |
+| Krakelpost     | Eigenständige Stille-Post-Variante           | Gegen eigene Spiel-Dokumentation                    |
 
 ## Quellen und Prüfpunkte
 
@@ -40,8 +42,8 @@ Der Kartenfluss folgt dabei diesen Regeln:
 - Wenn während der Startausteilung alle Spieler eingefroren sind, wird die Runde beendet,
   statt in einer nicht spielbaren Phase zu verbleiben.
 
-Diese Sonderfälle sind durch Servertests abgedeckt. Die Plattformvariante verwendet ein
-festes Ziel von 200 Punkten.
+Diese Sonderfälle sind durch Servertests abgedeckt. 200 Punkte sind der
+Standard; der Host kann das Ziel in der Lobby von 100 bis 500 Punkten einstellen.
 
 ### Scout
 
@@ -89,7 +91,7 @@ null oder einen Infiltrator. Mehrere Infiltratoren sind absichtlich deaktiviert,
 aktuelle Rundenauflösung nur einen gefangenen Infiltrator pro Runde verfolgt und sonst kein
 verlässlicher ziviler Sieg garantiert werden kann.
 
-### Blackout, Estimate und Kritzelagent
+### Blackout, Estimate, Kritzelagent, Bluff Quiz und Krakelpost
 
 Für diese Spiele wurde keine eindeutige externe Vorlage als verbindlicher Regelstandard
 festgelegt. Sie werden gegen ihre eigenen README-, Core- und Server-Verträge geprüft:
@@ -100,6 +102,15 @@ festgelegt. Sie werden gegen ihre eigenen README-, Core- und Server-Verträge ge
   geteilte Siege und ein Punkt pro Gewinner.
 - **Kritzelagent:** private Rollen-/Themenzuweisung, zwei Zeichenrunden pro Person,
   Voting, Guess-Phase, Disconnect-Quorum und Score-Deltas.
+- **Bluff Quiz:** geheime Bluffs bis zur Abstimmung, gesperrter eigener Bluff,
+  zusammengelegte gleiche Bluffs, stilles Annehmen der echten Antwort und Punkte
+  (2 für die echte Antwort, 1 pro getäuschter Person, 3 fürs Selbstwissen). Das Prinzip
+  ist von Spielen wie Balderdash und Fibbage bekannt; ein Abgleich mit deren offiziellen
+  Regeln fand nicht statt.
+- **Krakelpost:** gleichzeitige Weitergabe, nur das letzte Blatt sichtbar, jede Kette
+  höchstens einmal pro Person, Zeitlimit mit Abgabe des Entwurfs, fehlende Blätter ohne
+  Kettenriss und Aufdecken durch den Host. Punkte gibt es nicht. Das Prinzip ist von
+  Telestrations und Gartic Phone bekannt; ein Regelabgleich fand nicht statt.
 
 ## Verifikation
 

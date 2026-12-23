@@ -74,9 +74,9 @@ function handleSubmitWord() {
 
 <template>
   <div
-    class="lobby flex flex-col items-center gap-6 px-4 py-8 min-h-dvh bg-linear-to-br from-imposter-gradient-1 via-imposter-gradient-2 to-imposter-gradient-3"
+    class="lobby flex flex-col items-center gap-6 px-[min(1rem,16px)] py-8 min-h-dvh bg-linear-to-br from-imposter-gradient-1 via-imposter-gradient-2 to-imposter-gradient-3"
   >
-    <div class="text-center">
+    <div class="w-full text-center">
       <h2 class="text-3xl font-black text-imposter">{{ t('imposter.lobby.title') }}</h2>
     </div>
 
@@ -87,10 +87,12 @@ function handleSubmitWord() {
       <div
         v-for="player in store.room?.players"
         :key="player.id"
-        class="flex items-center gap-2 px-3.5 py-2.5 bg-white/5 border border-white/8 rounded-md mb-2 transition-all"
+        class="flex flex-wrap items-center gap-2 px-3.5 py-2.5 bg-white/5 border border-white/8 rounded-md mb-2 transition-all"
         :class="{ 'opacity-40': !player.connected }"
       >
-        <span class="flex-1 text-foreground font-medium">{{ player.name }}</span>
+        <span class="min-w-0 flex-[1_1_5rem] wrap-anywhere text-foreground font-medium">{{
+          player.name
+        }}</span>
         <button
           v-if="isHost && player.id !== store.playerId"
           class="ui-badge min-h-9 min-w-14 justify-center bg-danger-muted text-danger cursor-pointer border-none hover:bg-danger/30"
@@ -111,19 +113,19 @@ function handleSubmitWord() {
 
     <!-- Host controls -->
     <div v-if="isHost" class="flex flex-col items-center gap-6 w-full max-w-85">
-      <div class="w-full p-5 bg-white/4 border border-white/8 rounded-lg">
+      <div class="w-full p-[min(1.25rem,20px)] bg-white/4 border border-white/8 rounded-lg">
         <h3 class="text-foreground text-base mb-4">{{ t('imposter.lobby.settings') }}</h3>
 
-        <div class="flex items-center justify-between mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <label class="text-muted text-sm font-medium">
             {{ t('imposter.lobby.infiltrators') }}
             <span class="text-muted-foreground text-xs">
               {{ infiltratorCount === 0 ? t('imposter.lobby.paranoia') : '' }}
             </span>
           </label>
-          <div class="flex items-center gap-3">
+          <div class="flex min-w-0 max-w-full items-center gap-[min(0.75rem,12px)]">
             <button
-              class="stepper-btn ui-stepper-btn hover-border-imposter"
+              class="stepper-btn ui-stepper-btn min-w-[44px] hover-border-imposter"
               :disabled="infiltratorCount <= 0"
               @click="handleConfigChange({ infiltratorCount: infiltratorCount - 1 })"
             >
@@ -133,7 +135,7 @@ function handleSubmitWord() {
               infiltratorCount
             }}</span>
             <button
-              class="stepper-btn ui-stepper-btn hover-border-imposter"
+              class="stepper-btn ui-stepper-btn min-w-[44px] hover-border-imposter"
               :disabled="
                 infiltratorCount >= Math.min(MAX_INFILTRATOR_COUNT, Math.max(connectedCount - 1, 1))
               "
@@ -144,11 +146,11 @@ function handleSubmitWord() {
           </div>
         </div>
 
-        <div class="flex items-center justify-between mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <label class="text-muted text-sm font-medium">{{ t('imposter.lobby.timer') }}</label>
-          <div class="flex items-center gap-3">
+          <div class="flex min-w-0 max-w-full items-center gap-[min(0.75rem,12px)]">
             <button
-              class="stepper-btn ui-stepper-btn hover-border-imposter"
+              class="stepper-btn ui-stepper-btn min-w-[44px] hover-border-imposter"
               :disabled="discussionDurationMs <= MIN_DISCUSSION_DURATION_MS"
               @click="
                 handleConfigChange({
@@ -162,7 +164,7 @@ function handleSubmitWord() {
               >{{ discussionDurationMs / 1000 }}s</span
             >
             <button
-              class="stepper-btn ui-stepper-btn hover-border-imposter"
+              class="stepper-btn ui-stepper-btn min-w-[44px] hover-border-imposter"
               :disabled="discussionDurationMs >= MAX_DISCUSSION_DURATION_MS"
               @click="
                 handleConfigChange({
@@ -175,13 +177,13 @@ function handleSubmitWord() {
           </div>
         </div>
 
-        <div class="flex items-center justify-between mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <label class="text-muted text-sm font-medium">{{
             t('imposter.lobby.targetScore')
           }}</label>
-          <div class="flex items-center gap-3">
+          <div class="flex min-w-0 max-w-full items-center gap-[min(0.75rem,12px)]">
             <button
-              class="stepper-btn ui-stepper-btn hover-border-imposter"
+              class="stepper-btn ui-stepper-btn min-w-[44px] hover-border-imposter"
               :disabled="targetScore <= MIN_TARGET_SCORE"
               @click="handleConfigChange({ targetScore: targetScore - 1 })"
             >
@@ -191,7 +193,7 @@ function handleSubmitWord() {
               targetScore
             }}</span>
             <button
-              class="stepper-btn ui-stepper-btn hover-border-imposter"
+              class="stepper-btn ui-stepper-btn min-w-[44px] hover-border-imposter"
               :disabled="targetScore >= MAX_TARGET_SCORE"
               @click="handleConfigChange({ targetScore: targetScore + 1 })"
             >
@@ -208,14 +210,14 @@ function handleSubmitWord() {
           <label for="imposter-custom-word" class="text-muted text-sm font-medium block mb-2">{{
             t('imposter.lobby.addWord')
           }}</label>
-          <div class="flex gap-2">
+          <div class="flex flex-wrap gap-2">
             <input
               id="imposter-custom-word"
               v-model="newWord"
               type="text"
               :placeholder="t('imposter.lobby.wordPlaceholder')"
               maxlength="40"
-              class="ui-input bg-white-5 border-white-10 focus-border-imposter flex-1 text-sm"
+              class="ui-input bg-white-5 border-white-10 focus-border-imposter min-w-0 flex-[1_1_8rem] text-sm"
               @keyup.enter="handleSubmitWord"
             />
             <button
@@ -250,14 +252,14 @@ function handleSubmitWord() {
         <label for="imposter-custom-word" class="text-muted text-sm font-medium block mb-2">{{
           t('imposter.lobby.suggestWord')
         }}</label>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <input
             id="imposter-custom-word"
             v-model="newWord"
             type="text"
             :placeholder="t('imposter.lobby.wordPlaceholder')"
             maxlength="40"
-            class="ui-input bg-white-5 border-white-10 focus-border-imposter flex-1 text-sm"
+            class="ui-input bg-white-5 border-white-10 focus-border-imposter min-w-0 flex-[1_1_8rem] text-sm"
             @keyup.enter="handleSubmitWord"
           />
           <button

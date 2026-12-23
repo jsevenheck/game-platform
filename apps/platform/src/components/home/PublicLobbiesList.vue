@@ -70,7 +70,7 @@ function handleJoin(p: JoinablePartyView): void {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.625rem;
 }
 
@@ -117,6 +117,7 @@ function handleJoin(p: JoinablePartyView): void {
 
 .public-lobby-card__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;

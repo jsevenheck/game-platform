@@ -283,8 +283,6 @@ export function registerScout(io: Server, namespace = '/g/scout'): void {
         const stablePlayerId =
           normalizeStablePlayerId(data.playerId) ?? normalizeStablePlayerId(socket.data.playerId);
         const joinToken = normalizeJoinToken(data.joinToken, socket.data.joinToken);
-        const providedResumeToken =
-          typeof data.resumeToken === 'string' ? data.resumeToken : undefined;
 
         const authorization = authorizePartyJoin(sessionId, stablePlayerId, joinToken);
         if (!authorization.ok) {
@@ -306,20 +304,6 @@ export function registerScout(io: Server, namespace = '/g/scout'): void {
 
           if (existingRoom.players[reconnectPlayerId]) {
             const player = existingRoom.players[reconnectPlayerId];
-            if (providedResumeToken && player.resumeToken !== providedResumeToken) {
-              socketLogger.warn(
-                { roomCode: existingRoom.code, playerId: player.id, sessionId },
-                'autoJoinRoom rejected: invalid scout resume token'
-              );
-              return respond({ ok: false, error: 'Invalid resume token' });
-            }
-            if (!providedResumeToken && player.resumeToken) {
-              socketLogger.warn(
-                { roomCode: existingRoom.code, playerId: player.id, sessionId },
-                'autoJoinRoom rejected: scout resume token required'
-              );
-              return respond({ ok: false, error: 'Resume token required' });
-            }
             bindPlayerToSocket(nsp, socket, existingRoom, reconnectPlayerId);
             syncRoomHostAfterJoin(
               existingRoom,

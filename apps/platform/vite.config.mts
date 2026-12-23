@@ -36,6 +36,10 @@ function sharedAliasPlugin(): Plugin {
         baseDir = resolve(GAMES_ROOT, 'kritzelagent/core/src');
       } else if (normalized.includes('/games/herd-mentality/')) {
         baseDir = resolve(GAMES_ROOT, 'herd-mentality/core/src');
+      } else if (normalized.includes('/games/bluff-quiz/')) {
+        baseDir = resolve(GAMES_ROOT, 'bluff-quiz/core/src');
+      } else if (normalized.includes('/games/krakelpost/')) {
+        baseDir = resolve(GAMES_ROOT, 'krakelpost/core/src');
       }
       if (!baseDir) return null;
       // Delegate to Vite's resolver so .ts / index.ts extensions are handled
@@ -62,6 +66,8 @@ export default defineConfig({
       { find: '@estimate-ui', replacement: resolve(GAMES_ROOT, 'estimate/ui-vue/src') },
       { find: '@kritzelagent-ui', replacement: resolve(GAMES_ROOT, 'kritzelagent/ui-vue/src') },
       { find: '@herd-mentality-ui', replacement: resolve(GAMES_ROOT, 'herd-mentality/ui-vue/src') },
+      { find: '@bluff-quiz-ui', replacement: resolve(GAMES_ROOT, 'bluff-quiz/ui-vue/src') },
+      { find: '@krakelpost-ui', replacement: resolve(GAMES_ROOT, 'krakelpost/ui-vue/src') },
     ],
     // Force a single copy of shared framework deps across platform + game code
     dedupe: ['vue', 'pinia', 'vue-router', 'vue-i18n'],

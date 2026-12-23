@@ -70,6 +70,14 @@
   --color-herd-mentality-hover: #b45309;
   --color-herd-mentality-muted: rgba(217, 119, 6, 0.12);
 
+  --color-bluff-quiz: #a3e635;
+  --color-bluff-quiz-hover: #84cc16;
+  --color-bluff-quiz-muted: rgba(163, 230, 53, 0.12);
+
+  --color-krakelpost: #f472b6;
+  --color-krakelpost-hover: #ec4899;
+  --color-krakelpost-muted: rgba(244, 114, 182, 0.12);
+
   /* Semantic */
   --color-danger: #ef4444;
   --color-danger-muted: rgba(239, 68, 68, 0.12);
@@ -102,6 +110,8 @@
   }
 
   body {
+    /* Long words and names break only where they would otherwise leave the screen. */
+    overflow-wrap: break-word;
     @apply bg-canvas text-foreground antialiased;
     font-family:
       'Syne',
@@ -139,8 +149,8 @@
 @layer components {
   /* ─── Shell header (sticky top bar) ─── */
   .ui-shell-header {
-    @apply sticky top-0 z-10 flex items-center justify-between;
-    padding: 0.75rem 1.25rem;
+    @apply sticky top-0 z-10 flex flex-wrap items-center justify-between gap-y-2;
+    padding: 0.75rem min(1.25rem, 20px);
     background: rgba(5, 5, 9, 0.88);
     border-bottom: 1px solid rgba(255, 255, 255, 0.04);
     backdrop-filter: blur(20px);
@@ -152,7 +162,7 @@
     @apply rounded-lg;
     background: var(--color-panel);
     border: 1px solid var(--color-border);
-    padding: 1.25rem;
+    padding: min(1.25rem, 20px);
     box-shadow: var(--shadow-panel);
   }
 
@@ -187,12 +197,14 @@
   }
 
   /* ─── Buttons ─── */
+  /* The pixel caps on horizontal padding (also in .ui-panel) change nothing at the
+     default font size, but leave room for the text when a phone user enlarges it. */
   /* Dark label: white on the accent orange is only 2.8:1. Games with a dark
      enough accent (violet, crimson) set `color: white` next to their own background. */
   .ui-btn-primary {
     @apply inline-flex items-center justify-center gap-2 font-semibold cursor-pointer select-none text-canvas;
     border-radius: var(--radius-md);
-    padding: 0.75rem 1.5rem;
+    padding: 0.75rem min(1.5rem, 24px);
     font-size: 1rem;
     border: none;
     transition: all 200ms ease;
@@ -202,9 +214,9 @@
 
   /* Large primary action (e.g. "Start game" in every lobby). */
   .ui-btn-lg {
-    padding: 0.875rem 2rem;
+    padding: 0.875rem min(2rem, 32px);
     font-size: 1.125rem;
-    min-width: 12rem;
+    min-width: min(12rem, 100%);
   }
 
   /* Neutral instead of faded, so the label of an unavailable action stays readable.
@@ -239,14 +251,16 @@
   .ui-btn-primary[class*='bg-scout'],
   .ui-btn-primary[class*='bg-estimate'],
   .ui-btn-primary[class*='bg-kritzelagent'],
-  .ui-btn-primary[class*='bg-herd-mentality'] {
+  .ui-btn-primary[class*='bg-herd-mentality'],
+  .ui-btn-primary[class*='bg-bluff-quiz'],
+  .ui-btn-primary[class*='bg-krakelpost'] {
     background-image: none !important;
   }
 
   .ui-btn-secondary {
     @apply inline-flex items-center justify-center gap-2 font-semibold cursor-pointer select-none;
     border-radius: var(--radius-md);
-    padding: 0.75rem 1.5rem;
+    padding: 0.75rem min(1.5rem, 24px);
     font-size: 1rem;
     transition: all 200ms ease;
     background: rgba(255, 255, 255, 0.04);
@@ -273,7 +287,7 @@
   .ui-btn-ghost {
     @apply inline-flex items-center justify-center gap-2 font-semibold cursor-pointer select-none;
     border-radius: var(--radius-md);
-    padding: 0.75rem 1.5rem;
+    padding: 0.75rem min(1.5rem, 24px);
     font-size: 1rem;
     border: none;
     transition: all 200ms ease;
@@ -298,7 +312,7 @@
   .ui-btn-danger {
     @apply inline-flex items-center justify-center gap-2 font-semibold cursor-pointer select-none text-white;
     border-radius: var(--radius-md);
-    padding: 0.75rem 1.5rem;
+    padding: 0.75rem min(1.5rem, 24px);
     font-size: 1rem;
     border: none;
     transition: all 200ms ease;
@@ -479,7 +493,7 @@
   }
 
   .ui-game-card-body {
-    padding: 0.75rem 0.875rem 0.875rem;
+    padding: 0.75rem min(0.875rem, 14px) 0.875rem;
   }
 
   /* Touch devices: 44px minimum height for every button. */
@@ -501,13 +515,20 @@
 
   .ui-player-item {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.6rem 0.875rem;
+    padding: 0.6rem min(0.875rem, 14px);
     background: var(--color-panel);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     transition: all 150ms ease;
+  }
+
+  /* A long name breaks instead of pushing its badge or score off the screen. */
+  .ui-player-item > * {
+    max-width: 100%;
+    overflow-wrap: break-word;
   }
 
   .ui-player-item:hover {

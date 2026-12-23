@@ -42,7 +42,7 @@ const sortedPlayers = computed(() =>
 </script>
 
 <template>
-  <div class="flex min-h-dvh flex-col items-center justify-center gap-8 p-6">
+  <div class="flex min-h-dvh flex-col items-center justify-center gap-8 p-[min(1.5rem,24px)]">
     <!-- Winner announcement -->
     <div class="text-center">
       <div class="text-5xl">🏆</div>
@@ -69,7 +69,7 @@ const sortedPlayers = computed(() =>
         <li
           v-for="(player, i) in sortedPlayers"
           :key="player.id"
-          class="flex items-center gap-3 rounded-sm px-3 py-2"
+          class="flex flex-wrap items-center gap-x-3 rounded-sm px-3 py-2"
           :class="{
             'bg-flip7-muted ring-1 ring-flip7': store.room?.winnerIds.includes(player.id),
             'bg-elevated': !store.room?.winnerIds.includes(player.id),
@@ -78,7 +78,9 @@ const sortedPlayers = computed(() =>
           <span class="w-5 text-center text-sm font-bold text-muted-foreground">
             {{ i + 1 === 1 ? '🥇' : i + 1 === 2 ? '🥈' : i + 1 === 3 ? '🥉' : i + 1 }}
           </span>
-          <span class="flex-1 text-sm font-medium text-foreground">{{ player.name }}</span>
+          <span class="min-w-0 flex-[1_1_5rem] wrap-anywhere text-sm font-medium text-foreground">{{
+            player.name
+          }}</span>
           <span class="text-lg font-bold text-foreground">{{ player.totalScore }}</span>
         </li>
       </ol>

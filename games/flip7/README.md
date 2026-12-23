@@ -9,7 +9,7 @@ swings — flat bonuses, a score-doubler, and action cards (freeze, flip-three, 
 that target another active player. Rounds repeat until someone reaches the target score.
 
 Flip 7 runs only through the platform party flow. The platform launches the match and the game
-uses `autoJoinRoom` plus resume tokens for join and reconnect behavior.
+uses `autoJoinRoom` with the platform join token for join and reconnect behavior.
 
 ## Quick reference
 

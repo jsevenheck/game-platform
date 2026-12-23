@@ -278,6 +278,12 @@ onBeforeUnmount(() => {
   padding-top: 3.5rem;
 }
 
+/* Full-height game screens fill what is left below the controls; a full 100dvh would
+   push their bottom buttons 3.5rem below the fold. */
+.game-shell :deep(.min-h-dvh) {
+  min-height: calc(100dvh - 3.5rem);
+}
+
 .game-leave-btn {
   display: inline-flex;
   align-items: center;

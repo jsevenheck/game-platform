@@ -161,7 +161,7 @@ describe('Herd Mentality socket handlers', () => {
     expect(view.players.find((player) => player.id === 'ben')?.isHost).toBe(false);
   });
 
-  it('requires the resume token and rebinds the player to one socket', () => {
+  it('rebinds the player to one socket without the game resume token', () => {
     const namespace = setupServer();
     const { party, tokens } = setupParty();
     const original = makeSocket('host-original');
@@ -171,11 +171,7 @@ describe('Herd Mentality socket handlers', () => {
     const reconnect = makeSocket('host-reconnect');
     namespace.connect(reconnect);
 
-    expect(autoJoin(reconnect, 'host', tokens.host)).toEqual({
-      ok: false,
-      error: 'Resume token required',
-    });
-    const result = autoJoin(reconnect, 'host', tokens.host, first.resumeToken as string);
+    const result = autoJoin(reconnect, 'host', tokens.host);
     expect(result.ok).toBe(true);
     expect(original.disconnect).toHaveBeenCalledWith(true);
     expect(getSocketIndex(original.id)).toBeUndefined();

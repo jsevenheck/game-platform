@@ -69,6 +69,7 @@ games/quiz-rush/
     "resolveJsonModule": true,
     "isolatedModules": true,
     "paths": {
+      "@platform/*": ["../../../apps/platform/src/*"],
       "@shared/*": ["../core/src/*"],
       "@/*": ["./src/*"]
     }
@@ -194,7 +195,7 @@ This is the critical integration point. The handler must:
 
 1. **Authorize with `joinToken`** — call `authorizePartyJoin(gameId, sessionId, stablePlayerId, joinToken)` from `apps/platform/server/party/gameAuth.ts` at the top of the handler. Use the returned `member.playerId` and `member.name` as the authoritative identity — never trust client-supplied `playerId` / `name` / `isHost`.
 2. **Create a room** if none exists for the given `sessionId` (matchKey).
-3. **Rejoin** if the player's `playerId` already exists in the room (reconnection) — **validate the `resumeToken`**: if the slot has a server-issued token, require the client to supply it; reject with `{ ok: false, error: 'Resume token required' }` if absent or `'Invalid resume token'` if wrong.
+3. **Rejoin** if the player's `playerId` already exists in the room (reconnection). `authorizePartyJoin` has already authenticated them, so do not demand the game's own `resumeToken` here: a client that never received the join response would be locked out for the rest of the match. Binding the new socket must unindex the previous one.
 4. **Sync host from party state** — call `syncRoomHostAfterJoin(room, authorization.hostPlayerId, !authorization.hostConnected)` after binding the player. Treat `data.isHost` only as an optional client/UI hint.
 5. **Call back** with `{ ok: true, roomCode, playerId, resumeToken }` on success or `{ ok: false, error }` on failure.
 6. The server-issued `resumeToken` must never be included in any broadcast room view sent to clients.
@@ -301,6 +302,8 @@ This keeps the `platform_socket_connections_open` gauge and the `platform_socket
 
 ---
 
+## Step 4 — Implement the UI
+
 ### `ui-vue/src/App.vue`
 
 The game's root component. It is always launched by `PlatformAdapter.vue` and connects to the game's Socket.IO namespace:
@@ -393,16 +396,18 @@ import { en } from './en';
 registerGameMessages('my-game', { en, de });
 ```
 
-Import `./i18n` from `App.vue`, use `const { t } = useI18n()` and keys under your game id. Add `"@platform/*": ["../../../apps/platform/src/*"]` to `ui-vue/tsconfig.json`. Show server errors through `localizeError(message, 'my-game')` and add matching `my-game.errors.<slug>` keys. Word/question content must be per-locale: read `authorization.locale` from `authorizePartyJoin`, store it on the room, and load `<name>.<locale>.<ext>` files (copy both in the game's `scripts/copy-assets.mjs` for production builds). Run `pnpm typecheck:games` and the i18n parity test.
+Import `./i18n` from `App.vue`, use `const { t } = useI18n()` and keys under your game id. Show server errors through `localizeError(message, 'my-game')` and add matching `my-game.errors.<slug>` keys. Word/question content must be per-locale: read `authorization.locale` from `authorizePartyJoin`, store it on the room, and load `<name>.<locale>.<ext>` files (copy both in the game's `scripts/copy-assets.mjs` for production builds). Run `pnpm typecheck:games` and the i18n parity test.
 
 ### `ui-vue/src/PlatformAdapter.vue`
 
-Wraps `App.vue` and adds the platform overlay (replay / return to lobby). Also accepts `actionError` to display errors from platform actions:
+Wraps `App.vue` and adds the platform overlay (replay / return to lobby). Copy `games/scout/ui-vue/src/PlatformAdapter.vue` and change the accent class; it already has the dialog semantics, focus handling (`useModalDialog`) and the shared translations (`replay.*`) that every game needs. Its structure:
 
 ```vue
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import GameApp from './App.vue';
+import { useModalDialog } from '@platform/composables/useModalDialog';
 
 defineProps<{
   matchKey: string;
@@ -413,19 +418,18 @@ defineProps<{
   isHost?: boolean;
   onReplayGame?: () => void;
   onReturnToLobby?: () => void;
-  actionError?: string; // Optional: error from platform replay/lobby actions
+  actionError?: string; // error from the platform's replay/lobby actions
 }>();
 
+const { t } = useI18n();
 const gamePhase = ref('');
 const gameEnded = computed(() => gamePhase.value === 'ended');
-
-function onPhaseChange(phase: string) {
-  gamePhase.value = phase;
-}
+const dialogRef = ref<HTMLElement | null>(null);
+useModalDialog(dialogRef);
 </script>
 
 <template>
-  <div class="platform-game-wrapper">
+  <div class="relative min-h-dvh">
     <GameApp
       :ws-namespace="namespace"
       :session-id="matchKey"
@@ -433,15 +437,27 @@ function onPhaseChange(phase: string) {
       :player-id="playerId"
       :join-token="joinToken"
       :is-host="isHost"
-      @phase-change="onPhaseChange"
+      @phase-change="gamePhase = $event"
     />
-    <div v-if="gameEnded && isHost" class="platform-overlay">
-      <button class="btn-replay" @click="onReplayGame?.()">Play Again</button>
-      <button class="btn-lobby" @click="onReturnToLobby?.()">Back to Party</button>
-      <p v-if="actionError" class="mt-3 text-center text-sm text-danger">{{ actionError }}</p>
-    </div>
-    <div v-else-if="gameEnded" class="platform-overlay">
-      <p class="text-sm text-muted-foreground">Waiting for host to decide...</p>
+    <div v-if="gameEnded" class="ui-overlay flex items-center justify-center">
+      <div
+        ref="dialogRef"
+        class="ui-dialog"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="t('replay.title')"
+      >
+        <template v-if="isHost">
+          <button type="button" class="ui-btn-primary" @click="onReplayGame?.()">
+            {{ t('replay.playAgain') }}
+          </button>
+          <button type="button" class="ui-btn-secondary" @click="onReturnToLobby?.()">
+            {{ t('replay.returnToLobby') }}
+          </button>
+          <p v-if="actionError" role="alert">{{ actionError }}</p>
+        </template>
+        <p v-else>{{ t('replay.waiting') }}</p>
+      </div>
     </div>
   </div>
 </template>
@@ -501,7 +517,7 @@ export const clientGameRegistry: PlatformGameModule[] = [
 
 ### 5c. Vite Alias
 
-Edit `apps/platform/vite.config.ts` — two changes:
+Edit `apps/platform/vite.config.mts` — two changes:
 
 **Add the UI alias:**
 
@@ -523,7 +539,7 @@ function sharedAliasPlugin(): Plugin {
     async resolveId(source, importer) {
       if (!source.startsWith('@shared')) return null;
       if (!importer) return null;
-      const normalized = importer.replace(/\\\\/g, '/');
+      const normalized = importer.replace(/\\/g, '/');
       const subpath = source.replace(/^@shared\/?/, '');
       let baseDir: string | undefined;
       if (normalized.includes('/games/blackout/')) {
@@ -590,7 +606,7 @@ The workspace is already configured via the glob `'games/*'` in `pnpm-workspace.
 
 ### 5g. Dockerfile
 
-Edit the root `Dockerfile` and add your game's `package.json` to the manifest-copy layer **before** `RUN pnpm install`. This is required so `pnpm install --frozen-lockfile` can resolve the workspace package (the lockfile always references every workspace member):
+Edit the root `Dockerfile` and add your game's `package.json` to the manifest-copy layer **before** `RUN pnpm install`, in **both** stages (builder and runtime). This is required so `pnpm install --frozen-lockfile` can resolve the workspace package (the lockfile always references every workspace member):
 
 ```dockerfile
 COPY games/blackout/package.json games/blackout/
@@ -603,6 +619,17 @@ COPY games/quiz-rush/package.json games/quiz-rush/  # ← add this
 
 > **Why:** Docker builds the manifest layer before copying source. If the directory is missing at `pnpm install` time, pnpm will abort with `ERR_PNPM_ABORTED_REMOVE_MODULES_DIR` or a workspace resolution error even though the lockfile was generated with the package present.
 
+### 5h. Game Typecheck List
+
+Add your game id to the `games` array in `apps/platform/scripts/typecheck-games.cjs`. The list is hardcoded: a missing entry means `pnpm typecheck:games` passes without ever checking your UI.
+
+### 5i. Content Assets
+
+Only needed if the server reads files such as `server/data/questions.<locale>.csv`; `tsc` does not copy them.
+
+- Add `games/quiz-rush/scripts/copy-assets.mjs` (copy the one from `games/bluff-quiz/`) and append it to the root `build` script.
+- Add one `test -s` line per file to the "Verify per-locale content assets" step in `.github/workflows/ci.yml`.
+
 ---
 
 ## Step 6 — Design System
@@ -611,14 +638,14 @@ Use the platform's design tokens and shared component classes. Do not define cus
 
 ### Design Tokens
 
-| Category     | Token names                                                                                  |
-| ------------ | -------------------------------------------------------------------------------------------- |
-| Surfaces     | `canvas`, `shell`, `panel`, `card`, `elevated`                                               |
-| Text         | `foreground`, `muted`, `muted-foreground`                                                    |
-| Borders      | `border`, `border-strong`, `ring`                                                            |
-| Platform     | `accent` (orange `#f97316`)                                                                  |
-| Game accents | `blackout` (violet), `imposter` (crimson), `signals` (cyan), `flip7` (amber), `scout` (teal) |
-| Semantic     | `danger`, `success`, `warning` (+ `-muted` variants)                                         |
+| Category     | Token names                                                                       |
+| ------------ | --------------------------------------------------------------------------------- |
+| Surfaces     | `canvas`, `shell`, `panel`, `card`, `elevated`                                    |
+| Text         | `foreground`, `muted`, `muted-foreground`                                         |
+| Borders      | `border`, `border-strong`, `ring`                                                 |
+| Platform     | `accent` (orange `#f97316`)                                                       |
+| Game accents | one per game, e.g. `blackout`, `signals`, `krakelpost` (full list in `CLAUDE.md`) |
+| Semantic     | `danger`, `success`, `warning` (+ `-muted` variants)                              |
 
 Use `bg-canvas`, `text-foreground`, `border-border`, etc. directly in your templates.
 
@@ -646,6 +673,15 @@ Use `bg-canvas`, `text-foreground`, `border-border`, etc. directly in your templ
 
 These classes are defined in `@layer components` and are available in all game Vue files without any import.
 
+### Small Screens and Large Fonts
+
+Every screen must work at 320 px width, also with the browser font size at 200 %.
+
+- Let rows wrap (`flex-wrap`), and give player names `min-w-0 wrap-anywhere` instead of truncating them.
+- Cap side padding in pixels, e.g. `p-[min(1.5rem,24px)]`, so it does not grow with the font size.
+- Use `minmax(0, 1fr)` or `grid-cols-1` for grids whose content can be wider than the screen.
+- Use the class `min-h-dvh` for a full-height screen. `GameView.vue` subtracts the space of the fixed Leave/language controls from it; a plain `100dvh` pushes the bottom buttons off the screen.
+
 ---
 
 ## Step 7 — Add Documentation
@@ -655,6 +691,8 @@ Create `games/quiz-rush/docs/` with:
 - **`api.md`** — Socket.IO events, payloads, and server responses.
 - **`architecture.md`** — Game phases, state machine, and design decisions.
 - Include a short operational note in one of those docs that lists the important lifecycle logs and the private fields that must never appear in logs.
+
+Then add the game to the shared docs: `CLAUDE.md`, `README.md`, `docs/rules-audit.md`, `docs/observability-metrics.md` (label values), and the rate-limit table in `docs/deployment.md`.
 
 ---
 
@@ -693,8 +731,11 @@ export const allProjects = [
 Add a root script in `package.json` for targeted runs:
 
 ```json
-"test:quiz-rush": "vitest run --project quiz-rush"
+"test:quiz-rush": "vitest run --project quiz-rush",
+"lint:quiz-rush": "eslint games/quiz-rush --cache --max-warnings 0"
 ```
+
+Add the game id to `apps/platform/__tests__/i18nParity.test.ts` and its name to `apps/platform/e2e/home-library.spec.ts`; both lists are maintained by hand.
 
 ### E2E Tests
 
@@ -705,22 +746,25 @@ import { test, expect, type Page } from '@playwright/test';
 
 async function createParty(page: Page, name: string): Promise<string> {
   await page.goto('/');
-  await page.fill('#name', name);
-  await page.click('button[type="submit"]');
-  await page.waitForSelector('.code');
-  return (await page.locator('.code').textContent())?.trim() ?? '';
+  await page.getByRole('tab', { name: 'Host a Party' }).click();
+  const form = page.locator('form');
+  await form.getByLabel('Your Name').fill(name);
+  await form.getByRole('button', { name: 'Create Party', exact: true }).click();
+  await page.waitForURL(/\/party\/[A-Z0-9]+/);
+  return page.url().split('/party/')[1]?.split('/')[0] ?? '';
 }
 
 async function joinParty(page: Page, name: string, code: string): Promise<void> {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Join Party' }).click();
-  await page.fill('#name', name);
-  await page.fill('#code', code);
-  await page.click('button[type="submit"]');
-  await page.waitForSelector('.code');
+  await page.getByRole('tab', { name: 'Join with Code' }).click();
+  const form = page.locator('form');
+  await form.getByLabel('Your Name').fill(name);
+  await form.getByLabel('Invite Code').fill(code);
+  await form.getByRole('button', { name: 'Join Party', exact: true }).click();
+  await page.waitForURL(/\/party\/[A-Z0-9]+/);
 }
 
-async function launchGame(host: Page, gameName: string): Promise<void> {
+async function launchGame(host: Page, gameName: RegExp): Promise<void> {
   await host.getByRole('button', { name: gameName }).click();
   await host.getByRole('button', { name: 'Launch Game' }).click();
   await host.waitForURL(/\/game\//);
@@ -733,7 +777,7 @@ test.describe('Quiz Rush via Platform', () => {
 });
 ```
 
-The Playwright config at `playwright.config.ts` automatically picks up `games/*/e2e/**/*.spec.ts`.
+The Playwright config at `playwright.config.ts` automatically picks up `games/*/e2e/**/*.spec.ts`. It starts its own server and client on ports 3100 and 5273 (change them with `E2E_API_PORT` and `E2E_CLIENT_PORT`), so a running `pnpm dev` does not interfere.
 
 ### E2E Timing Shortcut
 
@@ -764,14 +808,18 @@ The Playwright config passes `E2E_TESTS=1` to the server automatically.
 - [ ] `ui-vue/tsconfig.json` — paths include `@shared/*`
 - [ ] `apps/platform/server/registry/index.ts` — game registered
 - [ ] `apps/platform/src/games/index.ts` — client module registered
-- [ ] `apps/platform/vite.config.ts` — UI alias + `@shared` plugin entry added
+- [ ] `apps/platform/vite.config.mts` — UI alias + `@shared` plugin entry added
 - [ ] `apps/platform/env.d.ts` — adapter alias module declaration added
 - [ ] `apps/platform/src/styles/main.css` — global game `@source` globs still cover the new UI and accent color tokens are added
-- [ ] `Dockerfile` — `COPY games/{id}/package.json games/{id}/` added to manifest layer
+- [ ] `Dockerfile` — `COPY games/{id}/package.json games/{id}/` added to both manifest layers
+- [ ] `apps/platform/scripts/typecheck-games.cjs` — game id added
+- [ ] Content files (if any) — copied by the root `build` script and checked in `.github/workflows/ci.yml`
+- [ ] `apps/platform/__tests__/i18nParity.test.ts` and `apps/platform/e2e/home-library.spec.ts` — game added
+- [ ] Shared docs listed in Step 7 — game added
 - [ ] `vitest.projects.ts` — test project added
-- [ ] `package.json` — `test:{game-id}` script added
+- [ ] `package.json` — `test:{game-id}` and `lint:{game-id}` scripts added
 - [ ] `pnpm install` — no errors
 - [ ] `pnpm lint` — passes
-- [ ] `pnpm typecheck` — passes
+- [ ] `pnpm typecheck` and `pnpm typecheck:games` — pass
 - [ ] `pnpm test` — unit tests pass
 - [ ] `pnpm test:e2e` — E2E tests pass

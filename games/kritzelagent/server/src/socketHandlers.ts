@@ -258,8 +258,6 @@ export function registerKritzelagent(
         const stablePlayerId =
           normalizeStablePlayerId(data.playerId) ?? normalizeStablePlayerId(socket.data.playerId);
         const joinToken = normalizeJoinToken(data.joinToken, socket.data.joinToken);
-        const providedResumeToken =
-          typeof data.resumeToken === 'string' ? data.resumeToken : undefined;
         const authorization = authorizePartyJoin(GAME_ID, sessionId, stablePlayerId, joinToken);
         if (!authorization.ok) return respond({ ok: false, error: authorization.error });
 
@@ -293,12 +291,6 @@ export function registerKritzelagent(
 
         const existing = room.players.find((player) => player.id === authorizedPlayerId);
         if (existing) {
-          if (!providedResumeToken && existing.resumeToken) {
-            return respond({ ok: false, error: 'Resume token required' });
-          }
-          if (providedResumeToken !== existing.resumeToken) {
-            return respond({ ok: false, error: 'Invalid resume token' });
-          }
           bindPlayerToSocket(nsp, socket, room, existing.id);
           syncHostAfterJoin(room, authorization.hostPlayerId, !authorization.hostConnected);
           broadcastGameRoom(nsp, room);

@@ -66,11 +66,10 @@ Use these rules to avoid high-cardinality metrics that degrade Prometheus and Gr
 
 ### Allowed labels (low cardinality)
 
-- `game_id`: one of `blackout`, `imposter`, `secret-signals`, `flip7`, `scout`, `estimate`, `kritzelagent`, `herd-mentality`
-- `namespace`: `/party`, `/g/blackout`, `/g/imposter`, `/g/secret-signals`, `/g/flip7`, `/g/scout`, `/g/estimate`, `/g/kritzelagent`, `/g/herd-mentality`
+- `game_id`: one of `blackout`, `imposter`, `secret-signals`, `flip7`, `scout`, `estimate`, `kritzelagent`, `herd-mentality`, `bluff-quiz`, `krakelpost`
+- `namespace`: `/party`, `/g/blackout`, `/g/imposter`, `/g/secret-signals`, `/g/flip7`, `/g/scout`, `/g/estimate`, `/g/kritzelagent`, `/g/herd-mentality`, `/g/bluff-quiz`, `/g/krakelpost`
 - `result`: bounded enums such as `ok`, `rejected`, `failed`, `unauthorized`
-- `reason` / `end_reason`: bounded enums controlled by server code
-- `status_class`: `2xx`, `3xx`, `4xx`, `5xx`
+- `reason`: bounded enums controlled by server code
 - `event`: only a curated allowlist of platform/game lifecycle event names
 
 ### Forbidden labels (high cardinality)
@@ -288,11 +287,3 @@ sum by (game_id) (
   rate(platform_event_latency_seconds_bucket{le="0.5"}[5m])
 )
 ```
-
-## Rollout checklist
-
-- Add `/metrics` route and instrumentation wiring in `apps/platform/server`.
-- Decide production exposure strategy (`METRICS_ENABLED`, `METRICS_AUTH_TOKEN`, internal-only ingress).
-- Validate metric output shape in local and staging environments.
-- Create recording rules for expensive dashboard expressions if query load grows.
-- Tune alert thresholds after at least 7 days of baseline traffic.

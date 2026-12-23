@@ -29,3 +29,12 @@ Reconnect-Logik.
 
 **Workaround:** Den Admin-Kick in einem aktiven Match als „Kick und Match beenden“ behandeln.
 Wenn die übrigen Spieler weiterspielen sollen, starten sie aus der Lobby ein neues Match.
+
+## Neustart und Deployment beenden laufende Partys
+
+**Betroffen:** alle Partys und Matches
+
+**Aktuelles Verhalten:** Der gesamte Zustand liegt im Speicher eines einzigen Prozesses.
+Jeder Neustart beendet alle Partys; die Clients zeigen dazu einen Hinweis.
+
+**Status:** Bewusste Entscheidung, siehe [Deployment](deployment.md#runtime-state-and-deploys).

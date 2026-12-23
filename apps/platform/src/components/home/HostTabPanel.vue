@@ -95,11 +95,12 @@ function onInput(event: Event): void {
   width: 100%;
   font-size: 1rem;
   margin-top: 0.25rem;
-  padding: 0.875rem 1.5rem;
+  padding: 0.875rem min(1.5rem, 24px);
 }
 
 .home-preselect {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
@@ -118,7 +119,8 @@ function onInput(event: Event): void {
 }
 
 .home-preselect-name {
-  flex: 1;
+  flex: 1 1 5rem;
+  min-width: 0;
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--color-foreground);

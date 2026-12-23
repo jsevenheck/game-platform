@@ -60,11 +60,11 @@ const currentTurnPlayerName = computed(() => {
 </script>
 
 <template>
-  <div class="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-4 p-4 sm:pt-14">
+  <div class="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-4 p-[min(1rem,16px)] sm:pt-14">
     <!-- Header bar -->
-    <div class="flex items-center justify-between">
+    <div class="flex flex-wrap items-center justify-between gap-x-3">
       <h1 class="text-xl font-bold text-flip7">Flip 7</h1>
-      <div class="flex items-center gap-3 text-sm text-muted-foreground">
+      <div class="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
         <span>🃏 {{ t('flip7.table.deck', { count: round?.deckSize ?? 0 }) }}</span>
         <span>🗑️ {{ t('flip7.table.discard', { count: round?.discardSize ?? 0 }) }}</span>
         <span>🎯 {{ t('flip7.table.target', { score: store.room?.targetScore }) }}</span>
@@ -112,9 +112,9 @@ const currentTurnPlayerName = computed(() => {
         <div
           v-for="player in store.room?.players"
           :key="player.id"
-          class="flex items-center gap-2 text-sm"
+          class="flex max-w-full items-center gap-2 text-sm"
         >
-          <span class="text-muted-foreground">{{ player.name }}</span>
+          <span class="min-w-0 text-muted-foreground wrap-anywhere">{{ player.name }}</span>
           <span class="font-bold text-foreground">{{ player.totalScore }}</span>
         </div>
       </div>

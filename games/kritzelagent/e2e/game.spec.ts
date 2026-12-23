@@ -208,8 +208,10 @@ test.describe('Kritzelagent game', () => {
         await expect
           .poll(() => rooms.get(witness)?.players.filter((p) => p.connected).length)
           .toBe(5);
+        // All five are connected in the lobby already, so also wait until the
+        // started round has reached this page.
+        await expect.poll(() => rooms.get(witness)?.activePlayerId).toBeTruthy();
         const firstId = rooms.get(witness)!.activePlayerId;
-        expect(firstId).toBeTruthy();
         await draw(first);
         await expect.poll(() => rooms.get(witness)?.strokes.length).toBe(1);
         const stroke = rooms.get(witness)!.strokes[0];

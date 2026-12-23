@@ -85,6 +85,7 @@ const emit = defineEmits<{ start: []; setRounds: [rounds: number] }>();
 <style scoped>
 .kritzelagent-lobby {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.35rem;
 }
 .kritzelagent-lobby h2 {
@@ -94,15 +95,22 @@ const emit = defineEmits<{ start: []; setRounds: [rounds: number] }>();
 }
 .kritzelagent-player-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.35rem;
   margin-top: 0.75rem;
   padding: 0;
   list-style: none;
 }
+.kritzelagent-player-list,
+.kritzelagent-player-list span {
+  min-width: 0;
+  max-width: 100%;
+}
 .kritzelagent-player-list li {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0 1rem;
   border-bottom: 1px solid var(--color-border);
   padding: 0.45rem 0;
 }

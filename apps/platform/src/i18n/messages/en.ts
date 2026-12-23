@@ -147,6 +147,14 @@ export const en = {
       description: 'Find the answer the largest part of the herd will choose',
       category: 'Majority · Party',
     },
+    'bluff-quiz': {
+      description: 'Invent believable lies and find the one true answer',
+      category: 'Trivia · Bluffing',
+    },
+    krakelpost: {
+      description: 'Write, draw, describe and see what is left of your sentence',
+      category: 'Drawing · Telephone',
+    },
   },
   errors: {
     request_timed_out: 'The server did not respond. Check your connection and try again.',
@@ -186,7 +194,6 @@ export const en = {
     too_many_refreshes_try_again_in_a_moment: 'Too many refreshes. Try again in a moment.',
     action_failed: 'Action failed',
     invalid_action: 'Invalid action',
-    resume_token_required: 'Resume token required',
     only_host_can_start: 'Only the host can start',
     only_host_can_restart: 'Only the host can restart',
     unable_to_join_the_game_please_return_to_the_party_and_try_again:

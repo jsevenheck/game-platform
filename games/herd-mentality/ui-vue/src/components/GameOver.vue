@@ -24,10 +24,10 @@ const sorted = computed(() =>
     </h2>
     <ol class="ui-player-list mt-4" :aria-label="t('herd-mentality.gameOver.ranking')">
       <li v-for="(score, index) in sorted" :key="score.playerId" class="ui-player-item">
-        <span aria-hidden="true">{{ index + 1 }}.</span
+        <span class="rank" aria-hidden="true">{{ index + 1 }}.</span
         ><span class="ui-avatar" aria-hidden="true">{{ score.name.charAt(0).toUpperCase() }}</span
         ><span>{{ score.name }}</span
-        ><span class="ml-auto font-semibold"
+        ><span class="score ml-auto font-semibold"
           >{{
             t(score.cows === 1 ? 'herd-mentality.gameOver.cow' : 'herd-mentality.gameOver.cows', {
               count: score.cows,
@@ -38,3 +38,14 @@ const sorted = computed(() =>
     </ol>
   </section>
 </template>
+
+<style scoped>
+/* Only the name may break inside a word. */
+.rank,
+.score {
+  overflow-wrap: normal;
+}
+.rank {
+  flex: none;
+}
+</style>

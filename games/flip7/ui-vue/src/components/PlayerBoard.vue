@@ -40,20 +40,23 @@ const liveScore = computed(() => {
     }"
   >
     <!-- Player header -->
-    <div class="flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex min-w-0 max-w-full items-center gap-2">
         <span
-          class="size-2 rounded-full"
+          class="size-2 shrink-0 rounded-full"
           :class="props.player.connected ? 'bg-success' : 'bg-muted'"
         />
-        <span class="text-sm font-semibold" :class="props.isMe ? 'text-flip7' : 'text-foreground'">
+        <span
+          class="min-w-0 text-sm font-semibold wrap-anywhere"
+          :class="props.isMe ? 'text-flip7' : 'text-foreground'"
+        >
           {{ props.player.name }}
           <span v-if="props.isMe" class="ml-1 text-xs text-muted-foreground">{{
             t('flip7.board.you')
           }}</span>
         </span>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <!-- Live round score -->
         <span
           v-if="props.roundPlayer.numberCards.length > 0 && props.roundPlayer.status === 'active'"

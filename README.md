@@ -4,21 +4,25 @@ A real-time multiplayer party game platform built as a single **pnpm workspace m
 
 ## Games
 
-| Game               | Description                                                                           | Players |
-| ------------------ | ------------------------------------------------------------------------------------- | ------- |
-| **Blackout**       | Category-based trivia with a rotating host who reveals prompts and picks winners      | 3-20    |
-| **Imposter**       | Social deduction where one player is the infiltrator; describe, discuss, and vote     | 3-16    |
-| **Secret Signals** | Team-based word association where directors give clues and agents guess cards         | 4-24    |
-| **Flip 7**         | Push-your-luck card game where players race toward a total of exactly 7               | 3-18    |
-| **Scout**          | Ladder-climbing card game about timing, scouting, and hand management                 | 2-5     |
-| **Estimate**       | Numeric trivia where the closest estimate wins each round                             | 2-12    |
-| **Kritzelagent**   | Shared drawing and hidden-role deduction: find the player who knows only the category | 5-12    |
-| **Herd Mentality** | Secret majority answers, cows, and Pink Cow                                           | 4-20    |
+| Game               | Players | Match length           | Description                                                                     |
+| ------------------ | ------- | ---------------------- | ------------------------------------------------------------------------------- |
+| **Blackout**       | 3-20    | 10 rounds (5-30)       | Shout an answer that fits the category and task; the host picks the winner      |
+| **Imposter**       | 3-16    | first to 5 (3-15)      | Social deduction: one player does not know the word; describe, discuss and vote |
+| **Secret Signals** | 4-24    | one board              | Team word association: Directors give clues, Agents reveal cards                |
+| **Flip 7**         | 3-18    | first to 200 (100-500) | Push your luck: collect seven different numbers without drawing a duplicate     |
+| **Scout**          | 2-5     | one round per player   | Ladder-climbing card game about timing, scouting and a hand you cannot sort     |
+| **Estimate**       | 2-12    | 5 rounds (1-20)        | Numeric trivia where the closest estimate wins the round                        |
+| **Kritzelagent**   | 5-12    | 5 rounds (1-12)        | Shared drawing: find the player who knows only the category                     |
+| **Herd Mentality** | 4-20    | 8 rounds (1-20)        | Secret majority answers, cows and the Pink Cow                                  |
+| **Bluff Quiz**     | 3-10    | 5 rounds (1-15)        | Invent believable wrong answers and find the real one among them                |
+| **Krakelpost**     | 4-12    | one chain per player   | Pass sentences around as drawings and descriptions, then reveal every chain     |
+
+Every game folder has its own `README.md` and `docs/` (`api.md`, `architecture.md`).
 
 ## Tech Stack
 
 - **Client:** Vue 3 + Pinia + Vue Router, bundled with Vite
-- **Server:** Express + Socket.IO + Pino logging (TypeScript, run via tsx)
+- **Server:** Express + Socket.IO + Pino logging (TypeScript; `tsx` in development, compiled to `dist/` for production)
 - **Testing:** Vitest (unit), Playwright (E2E)
 - **Tooling:** pnpm workspaces, ESLint, Prettier
 
@@ -114,14 +118,17 @@ pnpm dev                  # start dev server (Express + Vite HMR)
 pnpm build                # build client + server for production
 pnpm start                # run production build
 
-pnpm test                 # run all unit tests (Vitest, all 8 game projects)
+pnpm test                 # run all unit tests (Vitest, all 10 game projects)
 pnpm test:blackout        # run Blackout tests only
 pnpm test:imposter        # run Imposter tests only
 pnpm test:secret-signals  # run Secret Signals tests only
 pnpm test:flip7           # run Flip 7 tests only
 pnpm test:scout           # run Scout tests only
 pnpm test:estimate        # run Estimate tests only
+pnpm test:kritzelagent    # run Kritzelagent tests only
 pnpm test:herd-mentality  # run Herd Mentality tests only
+pnpm test:bluff-quiz      # run Bluff Quiz tests only
+pnpm test:krakelpost      # run Krakelpost tests only
 pnpm test:e2e             # run Playwright E2E tests (starts server automatically)
 
 pnpm lint                 # ESLint across all source (zero warnings)
@@ -159,16 +166,8 @@ See [docs/adding-a-new-game.md](docs/adding-a-new-game.md) for the full integrat
 
 ## Documentation
 
-- [docs/deployment.md](docs/deployment.md) - CI → GHCR → VPS image pipeline, runtime env vars, and required GitHub secrets
+- [docs/deployment.md](docs/deployment.md) - CI → GHCR → VPS image pipeline, runtime env vars, rate limits, and required GitHub secrets
 - [docs/adding-a-new-game.md](docs/adding-a-new-game.md) - how to add a new game to the platform
 - [docs/observability-metrics.md](docs/observability-metrics.md) - metrics contract, scrape config, and alert/dashboard seeds
 - [docs/rules-audit.md](docs/rules-audit.md) - current rule compatibility and deliberate variants
-- [docs/known-issues.md](docs/known-issues.md) - current limitations and workarounds
-- [games/blackout/docs/](games/blackout/docs/) - Blackout API and architecture
-- [games/imposter/docs/](games/imposter/docs/) - Imposter API and architecture
-- [games/secret-signals/docs/](games/secret-signals/docs/) - Secret Signals API and architecture
-- [games/flip7/docs/](games/flip7/docs/) - Flip 7 API and architecture
-- [games/scout/docs/](games/scout/docs/) - Scout API and architecture
-- [games/estimate/docs/](games/estimate/docs/) - Estimate API and architecture
-- [games/kritzelagent/docs/](games/kritzelagent/docs/) - Kritzelagent API and architecture
-- [games/herd-mentality/](games/herd-mentality/) - Herd Mentality rules, API, and architecture
+- [docs/known-issues.md](docs/known-issues.md) - current limitations, open work, and workarounds

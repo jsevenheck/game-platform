@@ -9,6 +9,8 @@ const expectedGames = [
   'Estimate',
   'Kritzelagent',
   'Herd Mentality',
+  'Bluff Quiz',
+  'Krakelpost',
 ];
 
 test.describe('home library', () => {

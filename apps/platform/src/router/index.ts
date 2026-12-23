@@ -6,6 +6,10 @@ import AdminView from '../views/AdminView.vue';
 
 const router = createRouter({
   history: createWebHistory(),
+  // A game opened from a scrolled party page would start with its title under the fixed
+  // Leave/language controls. Query-only changes (home tabs) keep their position.
+  scrollBehavior: (to, from, savedPosition) =>
+    savedPosition ?? (to.path === from.path ? false : { top: 0 }),
   routes: [
     {
       path: '/',

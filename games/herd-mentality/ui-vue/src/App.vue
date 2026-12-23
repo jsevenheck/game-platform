@@ -290,11 +290,16 @@ onBeforeUnmount(() => {
   max-width: 100%;
   box-sizing: border-box;
 }
-.herd-mentality-app h2,
-.herd-mentality-app p,
-.herd-mentality-app li,
-.herd-mentality-app strong {
+.herd-mentality-app :deep(h2),
+.herd-mentality-app :deep(p),
+.herd-mentality-app :deep(li),
+.herd-mentality-app :deep(strong) {
   overflow-wrap: anywhere;
+}
+/* Short labels stay whole; the name next to them wraps instead. */
+.herd-mentality-app :deep(.ui-badge) {
+  flex: none;
+  overflow-wrap: normal;
 }
 .herd-error {
   display: flex;

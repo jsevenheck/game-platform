@@ -100,14 +100,16 @@ const emit = defineEmits<{
 .browse-cta-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.5rem;
   flex: 0 0 auto;
+  max-width: 100%;
 }
 
 .browse-cta-btn {
   padding: 0.55rem 1rem;
   font-size: 0.85rem;
-  white-space: nowrap;
+  max-width: 100%;
 }
 
 .browse-cta-dismiss {
@@ -120,7 +122,7 @@ const emit = defineEmits<{
 
 .browse-columns {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
 }
 

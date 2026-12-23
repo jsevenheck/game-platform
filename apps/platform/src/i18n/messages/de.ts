@@ -149,6 +149,14 @@ export const de: MessageSchema = {
       description: 'Finde die Antwort, die die meisten der Herde wählen werden',
       category: 'Mehrheit · Party',
     },
+    'bluff-quiz': {
+      description: 'Erfinde glaubwürdige Lügen und finde die eine echte Antwort',
+      category: 'Quiz · Bluffen',
+    },
+    krakelpost: {
+      description: 'Schreiben, zeichnen, beschreiben und staunen, was vom Satz übrig bleibt',
+      category: 'Zeichnen · Stille Post',
+    },
   },
   errors: {
     already_in_a_party:
@@ -191,7 +199,6 @@ export const de: MessageSchema = {
       'Zu viele Aktualisierungen. Versuche es gleich noch einmal.',
     action_failed: 'Aktion fehlgeschlagen',
     invalid_action: 'Ungültige Aktion',
-    resume_token_required: 'Wiederherstellungs-Token erforderlich',
     only_host_can_start: 'Nur der Host kann starten',
     only_host_can_restart: 'Nur der Host kann neu starten',
     unable_to_join_the_game_please_return_to_the_party_and_try_again:

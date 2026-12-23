@@ -64,7 +64,7 @@ function handleSubmit() {
 
 <template>
   <div
-    class="description-phase flex flex-col items-center gap-6 px-4 py-8 min-h-dvh bg-linear-to-br from-imposter-gradient-1 via-imposter-gradient-2 to-imposter-gradient-3"
+    class="description-phase flex flex-col items-center gap-6 px-[min(1rem,16px)] py-8 min-h-dvh bg-linear-to-br from-imposter-gradient-1 via-imposter-gradient-2 to-imposter-gradient-3"
   >
     <div
       class="round-badge bg-imposter-muted text-imposter px-4 py-1.5 rounded-full text-sm font-bold tracking-wide uppercase border border-imposter/30"
@@ -134,7 +134,7 @@ function handleSubmit() {
             : t('imposter.description.labelImposter')
         }}
       </label>
-      <div class="flex gap-2">
+      <div class="flex flex-wrap gap-2">
         <input
           id="imposter-description"
           v-model="description"
@@ -145,7 +145,7 @@ function handleSubmit() {
               : t('imposter.description.placeholderImposter')
           "
           maxlength="30"
-          class="ui-input bg-white-5 border-white-10 focus-border-imposter flex-1"
+          class="ui-input bg-white-5 border-white-10 focus-border-imposter min-w-0 flex-[1_1_8rem]"
           @keyup.enter="handleSubmit"
         />
         <button

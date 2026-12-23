@@ -29,8 +29,7 @@ Current game rules:
 - Rejected actions show a localized error; rejected clues retain their draft. All lobby, gameplay and replay actions are guarded until their acknowledgement or action-specific authoritative state confirms completion. Only unresolved actions reach the eight-second timeout; no action is automatically retried. Pending controls use `aria-disabled` and guarded activation rather than native disabling, keeping keyboard focus on the selected card.
 - In multi-team games, eliminated teams are skipped in turn rotation.
 - The host can force-skip the active turn, including the Director thinking step.
-- A disconnected player can reclaim their slot through the platform-driven reconnect flow using the
-  stored resume token.
+- A disconnected player can reclaim their slot through the platform-driven reconnect flow.
 
 ## Development
 
