@@ -18,6 +18,7 @@ COPY games/scout/package.json games/scout/
 COPY games/estimate/package.json games/estimate/
 COPY games/kritzelagent/package.json games/kritzelagent/
 COPY games/herd-mentality/package.json games/herd-mentality/
+COPY games/bluff-quiz/package.json games/bluff-quiz/
 
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm config set store-dir /pnpm/store && \
@@ -40,6 +41,7 @@ COPY games/scout/package.json games/scout/
 COPY games/estimate/package.json games/estimate/
 COPY games/kritzelagent/package.json games/kritzelagent/
 COPY games/herd-mentality/package.json games/herd-mentality/
+COPY games/bluff-quiz/package.json games/bluff-quiz/
 
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm config set store-dir /pnpm/store && \

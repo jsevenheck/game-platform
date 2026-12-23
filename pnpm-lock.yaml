@@ -357,6 +357,8 @@ importers:
 
   games/blackout: {}
 
+  games/bluff-quiz: {}
+
   games/estimate: {}
 
   games/flip7: {}
