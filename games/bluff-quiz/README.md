@@ -38,8 +38,8 @@ Die Fragen liegen in `server/data/questions.<en|de>.csv` mit den Spalten
 
 - Beide Dateien müssen dieselben Fragen in **derselben Zeile** enthalten, denn die
   Zeilennummer ist die ID.
-- Die Antwort ist höchstens 60 Zeichen lang, hat keinen Artikel und verrät sich weder
-  durch Grammatik noch durch Länge.
+- Die Antwort ist höchstens 60 Zeichen lang und verrät sich weder durch Grammatik noch
+  durch Länge. Einen Artikel am Anfang entfernt das Spiel bei Antwort und Bluffs selbst.
 - Nur belegbare Fakten verwenden, umstrittene Anekdoten vermeiden.
 
 Ungültige Zeilen werden übersprungen; ohne gültige Fragen startet der Server nicht. Nach

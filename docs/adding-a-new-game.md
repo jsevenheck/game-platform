@@ -501,7 +501,7 @@ export const clientGameRegistry: PlatformGameModule[] = [
 
 ### 5c. Vite Alias
 
-Edit `apps/platform/vite.config.ts` — two changes:
+Edit `apps/platform/vite.config.mts` — two changes:
 
 **Add the UI alias:**
 
@@ -590,7 +590,7 @@ The workspace is already configured via the glob `'games/*'` in `pnpm-workspace.
 
 ### 5g. Dockerfile
 
-Edit the root `Dockerfile` and add your game's `package.json` to the manifest-copy layer **before** `RUN pnpm install`. This is required so `pnpm install --frozen-lockfile` can resolve the workspace package (the lockfile always references every workspace member):
+Edit the root `Dockerfile` and add your game's `package.json` to the manifest-copy layer **before** `RUN pnpm install`, in **both** stages (builder and runtime). This is required so `pnpm install --frozen-lockfile` can resolve the workspace package (the lockfile always references every workspace member):
 
 ```dockerfile
 COPY games/blackout/package.json games/blackout/
@@ -602,6 +602,17 @@ COPY games/quiz-rush/package.json games/quiz-rush/  # ← add this
 ```
 
 > **Why:** Docker builds the manifest layer before copying source. If the directory is missing at `pnpm install` time, pnpm will abort with `ERR_PNPM_ABORTED_REMOVE_MODULES_DIR` or a workspace resolution error even though the lockfile was generated with the package present.
+
+### 5h. Game Typecheck List
+
+Add your game id to the `games` array in `apps/platform/scripts/typecheck-games.cjs`. The list is hardcoded: a missing entry means `pnpm typecheck:games` passes without ever checking your UI.
+
+### 5i. Content Assets
+
+Only needed if the server reads files such as `server/data/questions.<locale>.csv`; `tsc` does not copy them.
+
+- Add `games/quiz-rush/scripts/copy-assets.mjs` (copy the one from `games/bluff-quiz/`) and append it to the root `build` script.
+- Add one `test -s` line per file to the "Verify per-locale content assets" step in `.github/workflows/ci.yml`.
 
 ---
 
@@ -656,6 +667,8 @@ Create `games/quiz-rush/docs/` with:
 - **`architecture.md`** — Game phases, state machine, and design decisions.
 - Include a short operational note in one of those docs that lists the important lifecycle logs and the private fields that must never appear in logs.
 
+Then add the game to the shared docs: `CLAUDE.md`, `README.md`, `docs/README.md`, `docs/games.md`, `docs/rules-audit.md`, `docs/observability-metrics.md` (label values), and the rate-limit table in `docs/deployment.md`.
+
 ---
 
 ## Step 8 — Add Tests
@@ -693,8 +706,11 @@ export const allProjects = [
 Add a root script in `package.json` for targeted runs:
 
 ```json
-"test:quiz-rush": "vitest run --project quiz-rush"
+"test:quiz-rush": "vitest run --project quiz-rush",
+"lint:quiz-rush": "eslint games/quiz-rush --cache --max-warnings 0"
 ```
+
+Add the game id to `apps/platform/__tests__/i18nParity.test.ts` and its name to `apps/platform/e2e/home-library.spec.ts`; both lists are maintained by hand.
 
 ### E2E Tests
 
@@ -764,14 +780,18 @@ The Playwright config passes `E2E_TESTS=1` to the server automatically.
 - [ ] `ui-vue/tsconfig.json` — paths include `@shared/*`
 - [ ] `apps/platform/server/registry/index.ts` — game registered
 - [ ] `apps/platform/src/games/index.ts` — client module registered
-- [ ] `apps/platform/vite.config.ts` — UI alias + `@shared` plugin entry added
+- [ ] `apps/platform/vite.config.mts` — UI alias + `@shared` plugin entry added
 - [ ] `apps/platform/env.d.ts` — adapter alias module declaration added
 - [ ] `apps/platform/src/styles/main.css` — global game `@source` globs still cover the new UI and accent color tokens are added
-- [ ] `Dockerfile` — `COPY games/{id}/package.json games/{id}/` added to manifest layer
+- [ ] `Dockerfile` — `COPY games/{id}/package.json games/{id}/` added to both manifest layers
+- [ ] `apps/platform/scripts/typecheck-games.cjs` — game id added
+- [ ] Content files (if any) — copied by the root `build` script and checked in `.github/workflows/ci.yml`
+- [ ] `apps/platform/__tests__/i18nParity.test.ts` and `apps/platform/e2e/home-library.spec.ts` — game added
+- [ ] Shared docs listed in Step 7 — game added
 - [ ] `vitest.projects.ts` — test project added
-- [ ] `package.json` — `test:{game-id}` script added
+- [ ] `package.json` — `test:{game-id}` and `lint:{game-id}` scripts added
 - [ ] `pnpm install` — no errors
 - [ ] `pnpm lint` — passes
-- [ ] `pnpm typecheck` — passes
+- [ ] `pnpm typecheck` and `pnpm typecheck:games` — pass
 - [ ] `pnpm test` — unit tests pass
 - [ ] `pnpm test:e2e` — E2E tests pass

@@ -90,7 +90,7 @@ null oder einen Infiltrator. Mehrere Infiltratoren sind absichtlich deaktiviert,
 aktuelle Rundenauflösung nur einen gefangenen Infiltrator pro Runde verfolgt und sonst kein
 verlässlicher ziviler Sieg garantiert werden kann.
 
-### Blackout, Estimate und Kritzelagent
+### Blackout, Estimate, Kritzelagent und Bluff Quiz
 
 Für diese Spiele wurde keine eindeutige externe Vorlage als verbindlicher Regelstandard
 festgelegt. Sie werden gegen ihre eigenen README-, Core- und Server-Verträge geprüft:
@@ -101,6 +101,11 @@ festgelegt. Sie werden gegen ihre eigenen README-, Core- und Server-Verträge ge
   geteilte Siege und ein Punkt pro Gewinner.
 - **Kritzelagent:** private Rollen-/Themenzuweisung, zwei Zeichenrunden pro Person,
   Voting, Guess-Phase, Disconnect-Quorum und Score-Deltas.
+- **Bluff Quiz:** geheime Bluffs bis zur Abstimmung, gesperrter eigener Bluff,
+  zusammengelegte gleiche Bluffs, stilles Annehmen der echten Antwort und Punkte
+  (2 für die echte Antwort, 1 pro getäuschter Person, 3 fürs Selbstwissen). Das Prinzip
+  ist von Spielen wie Balderdash und Fibbage bekannt; ein Abgleich mit deren offiziellen
+  Regeln fand nicht statt.
 
 ## Verifikation
 
