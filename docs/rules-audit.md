@@ -14,12 +14,12 @@ Abweichungen ausdrücklich. Das ist keine juristische Marken- oder Copyright-Bew
 | Scout          | Regelnahe Adaption von Oink Games            | Regelnahe Umsetzung einschließlich 2-Spieler-Modus  |
 | Herd Mentality | Regelnahe Adaption von Big Potato            | Gleichstand und Tiebreaker implementiert            |
 | Secret Signals | Eigenständige Codenames-inspirierte Variante | Bewusste Plattformvariante                          |
-| Blackout       | Eigenständiges Plattformspiel                | Gegen eigene Spiel-Dokumentation                    |
+| Blackout       | Eigenständiges Plattformspiel                | Keine externe Regelvorlage                          |
 | Imposter       | Eigenständige Social-Deduction-Variante      | Maximal ein Infiltrator unterstützt                 |
-| Estimate       | Eigenständiges Schätzspiel                   | Gegen eigene Spiel-Dokumentation                    |
-| Kritzelagent   | Eigenständiges Zeichen-/Deduktionsspiel      | Gegen eigene Spiel-Dokumentation                    |
-| Bluff Quiz     | Eigenständiges Bluff-Quiz                    | Gegen eigene Spiel-Dokumentation                    |
-| Krakelpost     | Eigenständige Stille-Post-Variante           | Gegen eigene Spiel-Dokumentation                    |
+| Estimate       | Eigenständiges Schätzspiel                   | Keine externe Regelvorlage                          |
+| Kritzelagent   | Eigenständiges Zeichen-/Deduktionsspiel      | Keine externe Regelvorlage                          |
+| Bluff Quiz     | Eigenständiges Bluff-Quiz                    | Keine externe Regelvorlage                          |
+| Krakelpost     | Eigenständige Stille-Post-Variante           | Keine externe Regelvorlage                          |
 
 ## Quellen und Prüfpunkte
 
@@ -74,9 +74,9 @@ Spieler das aktuelle Kuhziel in derselben Runde, wird das Ziel gemäß dem Tiebr
 Kuh erhöht.
 
 Die Plattformvariante verwendet einen konfigurierten Fragenvorrat und eine begrenzte
-Matchlänge. Ist die letzte Frage gespielt, gewinnt, wer die meisten Kühe und nicht die Pink Cow
-hat; Gleichstände werden geteilt. Antworten werden deterministisch normalisiert (NFKC, Trim, Leerraum und
-Kleinschreibung); semantische Synonyme werden nicht automatisch erkannt.
+Matchlänge. Ist die letzte Frage gespielt, gewinnt, wer die meisten Kühe und nicht die Pink
+Cow hat; Gleichstände werden geteilt. Antworten werden deterministisch normalisiert (NFKC,
+Trim, Leerraum und Kleinschreibung); semantische Synonyme werden nicht automatisch erkannt.
 
 ### Secret Signals
 

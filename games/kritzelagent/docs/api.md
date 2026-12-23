@@ -80,11 +80,13 @@ state.
 
 The server derives the voter from the socket binding. One vote per eligible
 connected round participant is accepted; self-votes, non-participant voters,
-and targets outside the connected round roster are rejected. The latter returns
-`Player is not participating in this round`.
+and targets outside the round are rejected. The latter returns
+`Player is not participating in this round`. Disconnected participants stay
+valid targets.
 Vote targets remain private until the vote quorum is complete. If fewer than two
-connected round participants remain, no further legal vote is possible; voting
-resolves automatically from existing ballots without inventing a self/spectator vote.
+round participants are available (connected, or gone for less than ten seconds),
+no further legal vote is possible; voting resolves automatically from existing
+ballots without inventing a self/spectator vote.
 
 ### `submitAgentGuess`
 

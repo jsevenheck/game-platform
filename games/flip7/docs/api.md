@@ -166,6 +166,7 @@ interface PlayerView {
 
 interface RoundView {
   roundNumber: number;
+  phase: 'initialDeal' | 'playing';
   currentTurnPlayerId: string | null;
   deckSize: number; // draw pile card count (order NOT revealed)
   discardSize: number; // discard pile count
@@ -183,6 +184,7 @@ interface RoundPlayerView {
   hasX2: boolean;
   hasSecondChance: boolean;
   flipThreeRemaining: number;
+  lastDrawnCard: Card | null; // lets the client reveal the card before a bust or save
 }
 
 interface PendingActionView {

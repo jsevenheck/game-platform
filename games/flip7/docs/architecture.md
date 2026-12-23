@@ -2,27 +2,15 @@
 
 ## State machine
 
+```text
+lobby ──startGame──► playing ──winner──► ended ──playAgain──► lobby
+                      │   ▲
+             no winner│   │after 4 s
+                      ▼   │
+                     roundEnd
 ```
-         autoJoinRoom (host)
-              │
-         ┌────▼────┐
-         │  lobby  │◄──────────────────────────────────── playAgain (host)
-         └────┬────┘
-              │ startGame (host, ≥3 players)
-              │
-         ┌────▼─────┐        roundEndReason set,
-         │ playing  │────── no winner yet ──► roundEnd ──────┐
-         └────┬─────┘                                         │
-              │                                          (after 4 s)
-              │ roundEndReason set,                           │
-              │ one clear winner                         ┌────▼────┐
-              └──────────────────────────────────────────► playing │
-                                                          └─────────┘
-              │ (alternate path: clear winner)
-         ┌────▼────┐
-         │  ended  │
-         └─────────┘
-```
+
+`startGame` and `playAgain` are host-only; `startGame` needs at least three connected players.
 
 ## Round lifecycle
 

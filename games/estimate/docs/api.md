@@ -188,12 +188,13 @@ All guesses and their derived range become public in `allSubmitted`. The solutio
 `null` until `reveal`.
 
 ```ts
-interface Range {
+interface DisplayRange {
   lo: number;
   hi: number;
 }
 
 interface Question {
+  id: string;
   text: string; // answer is never included in RoomView
 }
 
@@ -232,7 +233,7 @@ interface RoomView {
   winners: WinnerEntry[];
   question: Question | null;
   solution: number | null;
-  displayRange: Range | null;
+  displayRange: DisplayRange | null;
 }
 ```
 

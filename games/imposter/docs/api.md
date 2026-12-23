@@ -236,8 +236,9 @@ submitVote(
 Rules:
 
 - self-votes are rejected
-- one vote per connected player
-- once all connected players have voted, votes are resolved automatically
+- one vote per player; every round participant can be voted for, including disconnected ones
+- votes are resolved automatically once everyone has voted; a voter who has been disconnected for
+  ten seconds is no longer waited for
 - rate-limited to 20 requests/second per socket (shared with `submitDescription`)
 
 ### Reveal Phase
@@ -322,7 +323,7 @@ Sanitization rules:
 - `secretWord` is hidden while the game is still waiting for the infiltrator guess
 - `infiltratorIds` are hidden until `reveal` or `ended`
 - `descriptions` are visible from the description phase onward
-- `votes` stay hidden until all connected votes are in, or until reveal/ended
+- `votes` stay hidden until `reveal` or `ended`
 
 ### `kicked`
 

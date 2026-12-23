@@ -20,6 +20,7 @@ Games are **internal source modules** — they have no standalone server, client
 
 ```
 games/quiz-rush/
+├── README.md
 ├── package.json
 ├── core/
 │   └── src/
@@ -33,6 +34,7 @@ games/quiz-rush/
 │   ├── tsconfig.json
 │   ├── env.d.ts
 │   └── src/
+│       ├── i18n/             ← en.ts, de.ts, index.ts
 │       ├── App.vue           ← platform-only game root component
 │       └── PlatformAdapter.vue ← platform wrapper (loaded directly by platform)
 ├── __tests__/                ← Vitest unit tests
@@ -486,11 +488,7 @@ const quizRushModule: GameServerModule = {
 
 // Add to the registry map:
 export const gameRegistry = new Map<string, GameServerModule>([
-  ['blackout', blackoutModule],
-  ['imposter', imposterModule],
-  ['secret-signals', secretSignalsModule],
-  ['flip7', flip7Module],
-  ['scout', scoutModule],
+  // ... existing entries ...
   ['quiz-rush', quizRushModule], // ← add this
 ]);
 ```
@@ -534,35 +532,8 @@ resolve: {
 **Wire `@shared/*` resolution into `sharedAliasPlugin()`:**
 
 ```ts
-function sharedAliasPlugin(): Plugin {
-  return {
-    name: 'shared-alias',
-    async resolveId(source, importer) {
-      if (!source.startsWith('@shared')) return null;
-      if (!importer) return null;
-      const normalized = importer.replace(/\\/g, '/');
-      const subpath = source.replace(/^@shared\/?/, '');
-      let baseDir: string | undefined;
-      if (normalized.includes('/games/blackout/')) {
-        baseDir = resolve(GAMES_ROOT, 'blackout/core/src');
-      } else if (normalized.includes('/games/imposter/')) {
-        baseDir = resolve(GAMES_ROOT, 'imposter/core/src');
-      } else if (normalized.includes('/games/secret-signals/')) {
-        baseDir = resolve(GAMES_ROOT, 'secret-signals/core/src');
-      } else if (normalized.includes('/games/flip7/')) {
-        baseDir = resolve(GAMES_ROOT, 'flip7/core/src');
-      } else if (normalized.includes('/games/scout/')) {
-        baseDir = resolve(GAMES_ROOT, 'scout/core/src');
-      } else if (normalized.includes('/games/quiz-rush/')) {
-        baseDir = resolve(GAMES_ROOT, 'quiz-rush/core/src'); // ← add this branch
-      }
-      if (!baseDir) return null;
-      const resolved = await this.resolve('./' + subpath, resolve(baseDir, '_placeholder.ts'), {
-        skipSelf: true,
-      });
-      return resolved;
-    },
-  };
+} else if (normalized.includes('/games/quiz-rush/')) {
+  baseDir = resolve(GAMES_ROOT, 'quiz-rush/core/src');
 }
 ```
 
@@ -610,12 +581,8 @@ The workspace is already configured via the glob `'games/*'` in `pnpm-workspace.
 Edit the root `Dockerfile` and add your game's `package.json` to the manifest-copy layer **before** `RUN pnpm install`, in **both** stages (builder and runtime). This is required so `pnpm install --frozen-lockfile` can resolve the workspace package (the lockfile always references every workspace member):
 
 ```dockerfile
-COPY games/blackout/package.json games/blackout/
-COPY games/imposter/package.json games/imposter/
-COPY games/secret-signals/package.json games/secret-signals/
-COPY games/flip7/package.json games/flip7/
-COPY games/scout/package.json games/scout/
-COPY games/quiz-rush/package.json games/quiz-rush/  # ← add this
+# ... existing games ...
+COPY games/quiz-rush/package.json games/quiz-rush/
 ```
 
 > **Why:** Docker builds the manifest layer before copying source. If the directory is missing at `pnpm install` time, pnpm will abort with `ERR_PNPM_ABORTED_REMOVE_MODULES_DIR` or a workspace resolution error even though the lockfile was generated with the package present.
@@ -719,12 +686,7 @@ export const quizRushProject = {
 
 // Add to allProjects:
 export const allProjects = [
-  platformProject,
-  blackoutProject,
-  imposterProject,
-  secretSignalsProject,
-  flip7Project,
-  scoutProject,
+  // ... existing projects ...
   quizRushProject, // ← add this
 ];
 ```

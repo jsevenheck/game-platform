@@ -49,7 +49,7 @@ Design goals:
 - `managers/broadcastManager.ts`
   converts internal `Room` state into per-player `RoomView`
 - `managers/phaseManager.ts`
-  thin wrappers used by older tests and transition helpers
+  thin transition wrappers, used only by their unit test; the handlers call `gameManager` directly
 
 ### Utilities
 
@@ -85,7 +85,9 @@ Behavior:
 
 - owner starts as host
 - if host disconnects, host transfers to another connected player
-- if the owner reconnects, host control returns to the owner automatically
+- `autoJoinRoom` (including a rejoin) takes the host from the platform party
+- `resumePlayer` by the owner, or another player dropping while the owner is connected, returns host
+  control to the owner
 
 ## Reconnect / Leave Behavior
 
@@ -118,8 +120,7 @@ Leave behavior:
 ## Vue Client
 
 `App.vue` is platform-only. Before room state exists it renders a connection state; after that it
-switches between lobby, description, discussion, voting, reveal, and ended views. There is no
-standalone landing screen anymore.
+switches between lobby, description, discussion, voting, reveal, and ended views.
 
 ## Phase State Machine
 
@@ -169,7 +170,7 @@ When a round starts:
 - one vote per player; a voter who stays disconnected for 10 seconds is no longer waited for
 - every round participant can be voted for, including disconnected ones
 - self-votes rejected
-- votes remain hidden until everyone has voted or reveal starts
+- votes remain hidden until reveal starts; before that only who has voted is visible
 
 ### Reveal Phase
 
@@ -219,7 +220,7 @@ Rules:
 - `infiltratorIds` stay hidden until `reveal` or `ended`
 - `secretWord` stays hidden while `waitingForGuess` is true
 - descriptions are shared live once the round is in progress
-- votes remain hidden until fully submitted or reveal/ended
+- votes remain hidden until `reveal` or `ended`
 
 ## Lobby Controls
 

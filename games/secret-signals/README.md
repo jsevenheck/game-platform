@@ -53,5 +53,3 @@ pnpm lint       # ESLint
 
 - `docs/architecture.md`: runtime and code structure
 - `docs/api.md`: Socket.IO event contracts
-- `docs/PRODUCT.md`: product constraints and approved interaction
-- `docs/DESIGN.md`: game-scoped visual system and mobile behavior

@@ -1,6 +1,6 @@
 # Scout
 
-A real-time multiplayer trick-taking card game built with Vue 3 + Socket.IO + TypeScript.
+A real-time multiplayer ladder-climbing card game built with Vue 3 + Socket.IO + TypeScript.
 
 Each player holds a hand of double-sided cards, face-up in a fixed row. On your turn you
 either **show** a contiguous run from your hand (a set of equal cards, or a straight run of
@@ -19,7 +19,8 @@ one, and the scouting player stays on turn until they show.
 
 - **Min / max players:** 2 – 5
 - **Rounds:** one per player (a 4-player game plays 4 rounds), each player leading a round once
-- **Scoring:** cards in your taken pile + unused Scout tokens, minus cards left in hand at round end
+- **Scoring:** cards in your taken pile + Scout tokens, minus cards left in hand at round end. With 3–5
+  players you gain a token whenever someone scouts from your set; with two players your unspent tokens count
 - **Socket namespace:** `/g/scout`
 
 ## Development
