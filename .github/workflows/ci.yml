@@ -51,6 +51,7 @@ jobs:
             test -s "$base/estimate/server/data/questions.$l.csv"
             test -s "$base/herd-mentality/server/data/prompts.$l.csv"
             test -s "$base/bluff-quiz/server/data/questions.$l.csv"
+            test -s "$base/krakelpost/server/data/ideas.$l.txt"
             test -s "$base/kritzelagent/server/data/topics.$l.csv"
             test -s "$base/imposter/server/data/words.$l.txt"
           done

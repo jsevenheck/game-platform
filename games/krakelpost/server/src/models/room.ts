@@ -1,0 +1,132 @@
+import {
+  DEFAULT_CHAIN_LENGTH,
+  DEFAULT_DRAW_SECONDS,
+  MAX_PLAYERS,
+} from '../../../core/src/constants';
+import type { ServerPlayer, ServerRoom } from '../../../core/src/types';
+import { createPlayer, socketIndex } from './player';
+
+const roomsByCode = new Map<string, ServerRoom>();
+const codeBySession = new Map<string, string>();
+const cleanupTimers = new Map<string, ReturnType<typeof setTimeout>>();
+const stepTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
+export class RoomFullError extends Error {
+  constructor() {
+    super('Room is full');
+    this.name = 'RoomFullError';
+  }
+}
+
+function generateRoomCode(): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code: string;
+  do {
+    code = Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join(
+      ''
+    );
+  } while (roomsByCode.has(code));
+  return code;
+}
+
+export interface CreateRoomOptions {
+  matchKey: string;
+  hostPlayerId: string;
+  /** Content language for the suggested sentences (defaults to English). */
+  locale?: 'en' | 'de';
+}
+
+export function createRoom(hostName: string, options: CreateRoomOptions): ServerRoom {
+  if (codeBySession.has(options.matchKey)) throw new Error('Session already has a room');
+  const host = createPlayer(hostName, true, options.hostPlayerId);
+  const room: ServerRoom = {
+    roomCode: generateRoomCode(),
+    matchKey: options.matchKey,
+    hostPlayerId: host.id,
+    phase: 'lobby',
+    settings: { chainLength: DEFAULT_CHAIN_LENGTH, drawSeconds: DEFAULT_DRAW_SECONDS },
+    locale: options.locale ?? 'en',
+    players: [host],
+    order: [],
+    chains: [],
+    ideas: new Map(),
+    step: 0,
+    totalSteps: 0,
+    submissions: new Map(),
+    deadline: null,
+    pausedMs: 0,
+    revealChain: 0,
+    revealedSheets: 0,
+  };
+  roomsByCode.set(room.roomCode, room);
+  codeBySession.set(room.matchKey, room.roomCode);
+  return room;
+}
+
+export function getRoomByCode(roomCode: string): ServerRoom | undefined {
+  return roomsByCode.get(roomCode);
+}
+
+export function getRoomBySession(sessionId: string): ServerRoom | undefined {
+  const code = codeBySession.get(sessionId);
+  return code ? roomsByCode.get(code) : undefined;
+}
+
+export function attachPlayerToRoom(room: ServerRoom, name: string, playerId: string): ServerPlayer {
+  if (room.players.length >= MAX_PLAYERS) throw new RoomFullError();
+  const player = createPlayer(name, false, playerId);
+  room.players.push(player);
+  return player;
+}
+
+export function findPlayer(room: ServerRoom, playerId: string): ServerPlayer | undefined {
+  return room.players.find((player) => player.id === playerId);
+}
+
+export function deleteRoomByCode(roomCode: string): void {
+  const room = roomsByCode.get(roomCode);
+  if (!room) return;
+  codeBySession.delete(room.matchKey);
+  clearRoomCleanup(roomCode);
+  scheduleStepCheck(roomCode, null, () => {});
+  socketIndex.deleteForRoom(roomCode);
+  roomsByCode.delete(roomCode);
+}
+
+export function clearRoomCleanup(roomCode: string): void {
+  const timer = cleanupTimers.get(roomCode);
+  if (timer) clearTimeout(timer);
+  cleanupTimers.delete(roomCode);
+}
+
+export function scheduleRoomCleanup(roomCode: string, delayMs: number): void {
+  clearRoomCleanup(roomCode);
+  const timer = setTimeout(() => {
+    cleanupTimers.delete(roomCode);
+    deleteRoomByCode(roomCode);
+  }, delayMs);
+  timer.unref?.();
+  cleanupTimers.set(roomCode, timer);
+}
+
+/** Runs `check` after `delayMs`. One timer per room; a newer call (or null) replaces it. */
+export function scheduleStepCheck(
+  roomCode: string,
+  delayMs: number | null,
+  check: () => void
+): void {
+  clearTimeout(stepTimers.get(roomCode));
+  stepTimers.delete(roomCode);
+  if (delayMs === null) return;
+  const timer = setTimeout(() => {
+    stepTimers.delete(roomCode);
+    check();
+  }, delayMs);
+  timer.unref?.();
+  stepTimers.set(roomCode, timer);
+}
+
+/** Test-only: reset all in-memory rooms and socket bindings. */
+export function __resetRoomStoreForTests(): void {
+  for (const roomCode of [...roomsByCode.keys()]) deleteRoomByCode(roomCode);
+}

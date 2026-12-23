@@ -367,6 +367,8 @@ importers:
 
   games/imposter: {}
 
+  games/krakelpost: {}
+
   games/kritzelagent: {}
 
   games/scout: {}

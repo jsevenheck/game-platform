@@ -157,6 +157,22 @@ const bluffQuizModule: GameServerModule = {
   cleanupMatch: bluffQuizCleanup,
 };
 
+// ─── Krakelpost ────────────────────────────────────────────────────────────────
+
+import {
+  definition as krakelpostDef,
+  register as krakelpostRegister,
+  cleanupMatch as krakelpostCleanup,
+} from '../../../../games/krakelpost/server/src/index';
+
+const krakelpostModule: GameServerModule = {
+  definition: krakelpostDef,
+  registerServer(io: Server, namespacePath: string) {
+    krakelpostRegister(io, namespacePath);
+  },
+  cleanupMatch: krakelpostCleanup,
+};
+
 export const gameRegistry = new Map<string, GameServerModule>([
   ['blackout', blackoutModule],
   ['imposter', imposterModule],
@@ -167,6 +183,7 @@ export const gameRegistry = new Map<string, GameServerModule>([
   ['kritzelagent', kritzelagentModule],
   ['herd-mentality', herdMentalityModule],
   ['bluff-quiz', bluffQuizModule],
+  ['krakelpost', krakelpostModule],
 ]);
 
 export function getGame(gameId: string): GameServerModule | undefined {

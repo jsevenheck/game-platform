@@ -129,6 +129,19 @@ export const bluffQuizProject = {
   },
 };
 
+export const krakelpostProject = {
+  resolve: {
+    alias: [{ find: '@shared', replacement: resolve(GAMES_ROOT, 'krakelpost/core/src') }],
+  },
+  test: {
+    name: 'krakelpost',
+    include: ['games/krakelpost/__tests__/**/*.test.ts'],
+    environment: 'node',
+    globals: true,
+    clearMocks: true,
+  },
+};
+
 export const allProjects = [
   platformProject,
   blackoutProject,
@@ -140,4 +153,5 @@ export const allProjects = [
   kritzelagentProject,
   herdMentalityProject,
   bluffQuizProject,
+  krakelpostProject,
 ];

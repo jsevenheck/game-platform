@@ -165,6 +165,22 @@ export const clientGameRegistry: PlatformGameModule[] = [
     },
     loadClient: () => import('@bluff-quiz-ui/PlatformAdapter.vue'),
   },
+  {
+    definition: {
+      id: 'krakelpost',
+      name: 'Krakelpost',
+      minPlayers: 4,
+      maxPlayers: 12,
+    },
+    platformMeta: {
+      icon: '✉️',
+      gradFrom: '#831843',
+      gradTo: '#1f0a16',
+      description: 'Write, draw, describe and see what is left of your sentence',
+      category: 'Drawing · Telephone',
+    },
+    loadClient: () => import('@krakelpost-ui/PlatformAdapter.vue'),
+  },
 ];
 export function getClientGame(gameId: string): PlatformGameModule | undefined {
   return clientGameRegistry.find((g) => g.definition.id === gameId);

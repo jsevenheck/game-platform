@@ -153,6 +153,10 @@ export const de: MessageSchema = {
       description: 'Erfinde glaubwürdige Lügen und finde die eine echte Antwort',
       category: 'Quiz · Bluffen',
     },
+    krakelpost: {
+      description: 'Schreiben, zeichnen, beschreiben und staunen, was vom Satz übrig bleibt',
+      category: 'Zeichnen · Stille Post',
+    },
   },
   errors: {
     already_in_a_party:

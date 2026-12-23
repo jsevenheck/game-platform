@@ -2,7 +2,7 @@
 
 ## Umfang
 
-Dieser Audit beschreibt den aktuellen Regelstand der neun integrierten Spiele. Er trennt
+Dieser Audit beschreibt den aktuellen Regelstand der zehn integrierten Spiele. Er trennt
 regelnahe Adaptionen von eigenständigen Plattformvarianten und kennzeichnet bekannte
 Abweichungen ausdrücklich. Das ist keine juristische Marken- oder Copyright-Bewertung.
 
@@ -19,6 +19,7 @@ Abweichungen ausdrücklich. Das ist keine juristische Marken- oder Copyright-Bew
 | Estimate       | Eigenständiges Schätzspiel                   | Gegen eigene Spiel-Dokumentation                    |
 | Kritzelagent   | Eigenständiges Zeichen-/Deduktionsspiel      | Gegen eigene Spiel-Dokumentation                    |
 | Bluff Quiz     | Eigenständiges Bluff-Quiz                    | Gegen eigene Spiel-Dokumentation                    |
+| Krakelpost     | Eigenständige Stille-Post-Variante           | Gegen eigene Spiel-Dokumentation                    |
 
 ## Quellen und Prüfpunkte
 
@@ -90,7 +91,7 @@ null oder einen Infiltrator. Mehrere Infiltratoren sind absichtlich deaktiviert,
 aktuelle Rundenauflösung nur einen gefangenen Infiltrator pro Runde verfolgt und sonst kein
 verlässlicher ziviler Sieg garantiert werden kann.
 
-### Blackout, Estimate, Kritzelagent und Bluff Quiz
+### Blackout, Estimate, Kritzelagent, Bluff Quiz und Krakelpost
 
 Für diese Spiele wurde keine eindeutige externe Vorlage als verbindlicher Regelstandard
 festgelegt. Sie werden gegen ihre eigenen README-, Core- und Server-Verträge geprüft:
@@ -106,6 +107,10 @@ festgelegt. Sie werden gegen ihre eigenen README-, Core- und Server-Verträge ge
   (2 für die echte Antwort, 1 pro getäuschter Person, 3 fürs Selbstwissen). Das Prinzip
   ist von Spielen wie Balderdash und Fibbage bekannt; ein Abgleich mit deren offiziellen
   Regeln fand nicht statt.
+- **Krakelpost:** gleichzeitige Weitergabe, nur das letzte Blatt sichtbar, jede Kette
+  höchstens einmal pro Person, Zeitlimit mit Abgabe des Entwurfs, fehlende Blätter ohne
+  Kettenriss und Aufdecken durch den Host. Punkte gibt es nicht. Das Prinzip ist von
+  Telestrations und Gartic Phone bekannt; ein Regelabgleich fand nicht statt.
 
 ## Verifikation
 

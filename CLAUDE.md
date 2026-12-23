@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Single pnpm workspace monorepo: one platform app + nine integrated games.
+Single pnpm workspace monorepo: one platform app + ten integrated games.
 
 ```text
 apps/platform/       <- Express + Socket.IO server, Vue 3 client (the only production app)
@@ -13,6 +13,7 @@ games/estimate/      <- internal platform module
 games/kritzelagent/  <- internal platform module
 games/herd-mentality/ <- internal platform module
 games/bluff-quiz/    <- internal platform module
+games/krakelpost/    <- internal platform module
 ```
 
 Games are **internal modules** and run only through the platform party flow. They have no own standalone runtime or toolchain. The platform owns the full lifecycle: create → join → launch game → replay / return to lobby.
@@ -24,7 +25,7 @@ pnpm install        # install all dependencies
 pnpm dev            # start platform (server + client)
 pnpm build          # build client + server for production
 pnpm start          # run production server from dist/
-pnpm test           # run all unit tests (vitest, all 9 games)
+pnpm test           # run all unit tests (vitest, all 10 games)
 pnpm test:blackout  # run Blackout unit tests
 pnpm test:imposter  # run Imposter unit tests
 pnpm test:secret-signals  # run Secret Signals unit tests
@@ -34,6 +35,7 @@ pnpm test:estimate  # run Estimate unit tests
 pnpm test:kritzelagent  # run Kritzelagent unit tests
 pnpm test:herd-mentality  # run Herd Mentality unit tests
 pnpm test:bluff-quiz  # run Bluff Quiz unit tests
+pnpm test:krakelpost  # run Krakelpost unit tests
 pnpm lint           # eslint across all source (slow; prefer the scoped variants)
 pnpm lint:platform  # eslint apps/ only
 pnpm lint:<game>    # eslint one game, e.g. pnpm lint:flip7 (also lint:games)
@@ -64,14 +66,14 @@ Game UI source is scanned via `@source` directives so Tailwind generates classes
 
 ### Design tokens (`@theme`)
 
-| Category        | Tokens                                                                                                                                                                                 |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Surfaces        | `canvas` (#050509), `shell`, `panel` (#111118), `card` (#15151f), `elevated`                                                                                                           |
-| Text            | `foreground`, `muted`, `muted-foreground`                                                                                                                                              |
-| Borders         | `border`, `border-strong`, `ring`                                                                                                                                                      |
-| Platform accent | `accent` (orange #f97316)                                                                                                                                                              |
-| Game accents    | `blackout` (violet), `imposter` (crimson), `signals` (cyan), `flip7` (amber), `scout` (teal), `estimate` (sky), `kritzelagent` (orange), `herd-mentality` (amber), `bluff-quiz` (lime) |
-| Semantic        | `danger`, `success`, `warning` plus `-muted` variants                                                                                                                                  |
+| Category        | Tokens                                                                                                                                                                                                      |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Surfaces        | `canvas` (#050509), `shell`, `panel` (#111118), `card` (#15151f), `elevated`                                                                                                                                |
+| Text            | `foreground`, `muted`, `muted-foreground`                                                                                                                                                                   |
+| Borders         | `border`, `border-strong`, `ring`                                                                                                                                                                           |
+| Platform accent | `accent` (orange #f97316)                                                                                                                                                                                   |
+| Game accents    | `blackout` (violet), `imposter` (crimson), `signals` (cyan), `flip7` (amber), `scout` (teal), `estimate` (sky), `kritzelagent` (orange), `herd-mentality` (amber), `bluff-quiz` (lime), `krakelpost` (pink) |
+| Semantic        | `danger`, `success`, `warning` plus `-muted` variants                                                                                                                                                       |
 
 ### Shared component classes (`@layer components`)
 
@@ -125,6 +127,7 @@ games/{game}/
 | `@kritzelagent-ui`   | `games/kritzelagent/ui-vue/src/`                      |
 | `@herd-mentality-ui` | `games/herd-mentality/ui-vue/src/`                    |
 | `@bluff-quiz-ui`     | `games/bluff-quiz/ui-vue/src/`                        |
+| `@krakelpost-ui`     | `games/krakelpost/ui-vue/src/`                        |
 
 `vue`, `pinia`, and `vue-router` are force-deduplicated so game UIs share a single framework instance with the platform.
 
@@ -140,7 +143,7 @@ The UI is bilingual (`en` / `de`), switched on the platform home screen (`apps/p
 - Platform strings live in `apps/platform/src/i18n/messages/{en,de}.ts`; `de` is typed against `en`, so missing keys fail typecheck.
 - Each game ships `games/{game}/ui-vue/src/i18n/{en,de,index}.ts` and registers them with `registerGameMessages('<game-id>', { en, de })` (imported once from the game's `App.vue`). Use `t('<game-id>.…')`; shared strings such as the replay overlay are `replay.*` on the platform.
 - Server errors are stable English sentences. Show them with `localizeError(message, gameId)` (`apps/platform/src/i18n/serverError.ts`): it looks up `<gameId>.errors.<slug>` then `errors.<slug>`; numbers become `n` in the slug and are passed as `{0}`, `{1}`; unknown messages are shown raw.
-- Match content follows the host's chosen content language (defaults to their UI language). `authorizePartyJoin` returns `locale`; rooms store it and load per-locale content files (`questions.<locale>.csv`, `prompts.<locale>.csv`, `topics.<locale>.csv`, `words.<locale>.txt`, Secret Signals `words.<locale>.ts`). Never hardcode a single-language content file.
+- Match content follows the host's chosen content language (defaults to their UI language). `authorizePartyJoin` returns `locale`; rooms store it and load per-locale content files (`questions.<locale>.csv`, `prompts.<locale>.csv`, `topics.<locale>.csv`, `words.<locale>.txt`, `ideas.<locale>.txt`, Secret Signals `words.<locale>.ts`). Never hardcode a single-language content file.
 - `apps/platform/__tests__/i18nParity.test.ts` checks key/placeholder parity for the platform and every game. `serverError.test.ts` covers `localizeError` ("Cannot … in phase X" messages share one `…_in_phase_x` key).
 - The admin view (`AdminView.vue`) and the brand title `Game Platform` are intentionally English-only (operator tool).
 
@@ -208,7 +211,7 @@ export interface PlatformGameModule {
 }
 ```
 
-Each entry maps a game ID to its `PlatformAdapter.vue` via lazy `import('@{game}-ui/PlatformAdapter.vue')`. Current IDs: `blackout`, `imposter`, `secret-signals`, `flip7`, `scout`, `estimate`, `kritzelagent`, `herd-mentality`, and `bluff-quiz`. When adding a new game, register it here with both `definition` and `platformMeta`.
+Each entry maps a game ID to its `PlatformAdapter.vue` via lazy `import('@{game}-ui/PlatformAdapter.vue')`. Current IDs: `blackout`, `imposter`, `secret-signals`, `flip7`, `scout`, `estimate`, `kritzelagent`, `herd-mentality`, `bluff-quiz`, and `krakelpost`. When adding a new game, register it here with both `definition` and `platformMeta`.
 
 ## Logging Rules
 
@@ -228,7 +231,7 @@ Each entry maps a game ID to its `PlatformAdapter.vue` via lazy `import('@{game}
 ## Security Rules
 
 - **Party action rate limiting**: `createParty`, `joinParty`, and `resumeParty` are rate-limited per socket id (5 actions / 10 s); `joinParty` and `resumeParty`, which accept an invite code, are additionally limited per client IP (60 / 60 s, disabled when `E2E_TESTS=1`) so opening new sockets can't bypass the limit. Invite codes come from `crypto.randomInt`. Uses `checkFixedWindowRateLimit` from `apps/platform/server/observability/rateLimit.ts`. Reset in tests via `resetPartyActionRateLimit()`.
-- **In-match gameplay rate limiting**: high-frequency or otherwise attacker-shaped gameplay events are rate-limited per socket via `createSocketRateLimiter` (also from `observability/rateLimit.ts`) — e.g. Kritzelagent's `submitStroke` (10/s), and the shared gameplay limiter used by Flip 7 (`hit`/`stay`/`chooseActionTarget`), Secret Signals (`focusCard`/`giveSignal`/`revealCard`), Imposter (`submitDescription`/`submitVote`), and Bluff Quiz (`submitBluff`/`submitVote`) at 20/s; Imposter's `submitWord` has its own 5 / 10 s limit. See `docs/adding-a-new-game.md`'s "Rate Limiting" section for the pattern and when a new event needs one.
+- **In-match gameplay rate limiting**: high-frequency or otherwise attacker-shaped gameplay events are rate-limited per socket via `createSocketRateLimiter` (also from `observability/rateLimit.ts`) — e.g. Kritzelagent's `submitStroke` (10/s), and the shared gameplay limiter used by Flip 7 (`hit`/`stay`/`chooseActionTarget`), Secret Signals (`focusCard`/`giveSignal`/`revealCard`), Imposter (`submitDescription`/`submitVote`), and Bluff Quiz (`submitBluff`/`submitVote`) at 20/s; Krakelpost's `submitText`/`submitDrawing`/`getChain` share 5/s because a drawing can take tens of KB (`revealNext`: 20/s); Imposter's `submitWord` has its own 5 / 10 s limit. See `docs/adding-a-new-game.md`'s "Rate Limiting" section for the pattern and when a new event needs one.
 - **Connection rate limiting**: the Socket.IO engine limits new connections per IP (20 / 10 s). Client IP is resolved via `resolveClientIp`/`getTrustedProxyHops` in `apps/platform/server/observability/clientIp.ts`, which trusts exactly `TRUST_PROXY_HOPS` (default `1`) reverse-proxy hops of `X-Forwarded-For` — reading the Nth-from-right entry, never the client-controlled leftmost one. `app.set('trust proxy', ...)` uses the same hop count so Express's own `req.ip` (used by the admin rate limiters) resolves consistently. Exceeding sockets are destroyed.
 - **Security headers**: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-XSS-Protection: 0`, and `Content-Security-Policy` (same-origin scripts/connections, Google Fonts for styles/fonts, `object-src 'none'`, `frame-ancestors 'none'`) are set on all HTTP responses via middleware in `index.ts`.
 - **Admin CSRF**: double-submit cookie pattern (`admin_csrf` cookie + `X-CSRF-Token` header).

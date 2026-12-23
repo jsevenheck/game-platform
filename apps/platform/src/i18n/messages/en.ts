@@ -151,6 +151,10 @@ export const en = {
       description: 'Invent believable lies and find the one true answer',
       category: 'Trivia · Bluffing',
     },
+    krakelpost: {
+      description: 'Write, draw, describe and see what is left of your sentence',
+      category: 'Drawing · Telephone',
+    },
   },
   errors: {
     request_timed_out: 'The server did not respond. Check your connection and try again.',

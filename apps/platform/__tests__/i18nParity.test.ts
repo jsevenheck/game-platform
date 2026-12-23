@@ -18,6 +18,7 @@ const GAMES = [
   'kritzelagent',
   'herd-mentality',
   'bluff-quiz',
+  'krakelpost',
 ];
 
 const gameModules = import.meta.glob<{ en?: Tree; de?: Tree }>(
