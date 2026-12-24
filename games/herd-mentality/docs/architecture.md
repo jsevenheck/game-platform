@@ -7,8 +7,10 @@ lobby → answering → allSubmitted → reveal → answering
                                   └──────→ ended
 ```
 
-`ended` wird erreicht, sobald ein Spieler acht Kühe ohne Pink Cow besitzt oder
-wenn die letzte konfigurierte Runde aufgelöst wurde. Das Plattform-Overlay
+`ended` wird erreicht, sobald ein Spieler allein das Kuhziel (Standard 8,
+einstellbar von 3 bis 15) ohne Pink Cow erreicht, oder wenn die letzte
+konfigurierte Runde aufgelöst wurde. Dann gewinnen die meisten Kühe ohne Pink
+Cow; Gleichstände werden geteilt. Das Plattform-Overlay
 reagiert auf `phaseChange: ended` und bietet Replay bzw. Rückkehr zur Party an.
 
 ## Verantwortlichkeiten
@@ -37,7 +39,8 @@ in `RoomView` aufgenommen.
 
 Die Host-Rolle wird aus dem Party-Zustand synchronisiert. Bei einem Disconnect
 wird die Antwort-Quorum-Prüfung mit den aktuell verbundenen Spielern neu
-bewertet; der Spieler bleibt für einen möglichen Resume-Vorgang im Raum.
+bewertet; der Spieler bleibt für einen möglichen Resume-Vorgang im Raum. Kehrt
+er vor dem Aufdecken ohne Antwort zurück, geht der Raum wieder auf `answering`.
 
 ## Originalität und Daten
 

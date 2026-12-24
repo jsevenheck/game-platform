@@ -24,6 +24,7 @@ const store = useGameStore();
 const scoutDialogOpen = shallowRef(false);
 
 const room = computed(() => store.room);
+const isTwoPlayer = computed(() => room.value?.players.length === 2);
 const currentTurnName = computed(() => {
   const playerId = room.value?.trick?.currentTurnPlayerId;
   return room.value?.players.find((player) => player.id === playerId)?.name ?? '—';
@@ -79,7 +80,7 @@ function handleScout(payload: {
           <span class="ui-badge">{{
             t('scout.table.scoutTokens', { count: store.self?.scoutTokens ?? 0 })
           }}</span>
-          <span class="ui-badge">{{
+          <span v-if="!isTwoPlayer" class="ui-badge">{{
             t('scout.table.scoutAndShow', { count: store.self?.scoutAndShowTokens ?? 0 })
           }}</span>
         </div>
@@ -156,7 +157,9 @@ function handleScout(payload: {
               <Card v-for="card in currentPlay.cards" :key="card.id" :card="card" compact />
             </div>
           </article>
-          <p v-else class="text-muted">{{ t('scout.table.leaderOpens') }}</p>
+          <p v-else class="text-muted">
+            {{ t(room.trick?.priorSetOwnerId ? 'scout.table.setGone' : 'scout.table.leaderOpens') }}
+          </p>
         </div>
       </section>
 
@@ -171,7 +174,7 @@ function handleScout(payload: {
       <section class="ui-panel">
         <h2 class="mb-3 text-lg font-bold">{{ t('scout.table.roundScoring') }}</h2>
         <p class="text-sm text-muted">
-          {{ t('scout.table.scoringRules') }}
+          {{ t(isTwoPlayer ? 'scout.table.scoringRulesTwoPlayer' : 'scout.table.scoringRules') }}
         </p>
       </section>
       <TrickHistory :room="room" />

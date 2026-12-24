@@ -250,11 +250,7 @@ interface RoomView {
 
 ## Rule coverage
 
-The implementation follows the official rules for the deck setup and core 3–5-player flow.
-The 2-player mode is currently a platform variant: it starts with three Scout & Show tokens
-rather than three Scout tokens and can end when the opponent scouts the current set. Do not
-interpret the following shared mechanics as a complete implementation of the official
-2-player rule sheet.
+The implementation follows the official 3–5-player rules and the official 2-player rules.
 
 - Player counts use the official deck setup: 3p removes all cards containing 10, 2p/4p remove 9/10, 5p uses the full 45-card deck.
 - Players may flip their whole dealt row once before the round starts; row order cannot otherwise be rearranged.
@@ -262,7 +258,8 @@ interpret the following shared mechanics as a complete implementation of the off
 - Plays compare by official order: more cards, then matching set over run, then higher low card within the same kind.
 - Showing against a prior set immediately takes that prior set as points; only the current prior set remains on the table.
 - Scouting takes one end card from the current prior set, inserts it anywhere and in either orientation, and gives the prior-set owner a scout token in 3-5p.
-- Scout & Show is supported via `thenPlay` and consumes the player's round token (three tokens in the 2p variant).
+- Scout & Show is supported via `thenPlay` and consumes the player's round token (3-5p only).
+- 2 players: three scout tokens per round, one paid per scout, the owner gets nothing, and the scouting player stays on turn until they show. The round also ends (`allScouted`) when the player to move can neither show nor pay. Unspent tokens score 1 each. Round 2 uses the 22 cards set aside in round 1.
 - Round score is taken cards + scout tokens - cards left in hand; an `allScouted` ending player takes no hand penalty.
 - A game lasts `playerCount` rounds in production; ties share victory.
 

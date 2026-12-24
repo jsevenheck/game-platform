@@ -6,6 +6,8 @@ export interface Player {
   resumeToken: string;
   score: number;
   connected: boolean;
+  /** When the player last dropped (see `isPlayerAbsent`). */
+  disconnectedAt?: number | null;
   isHost: boolean;
   socketId: string | null;
 }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { sharedRank } from '@platform/utils/ranking';
 import type { PlayerView } from '@shared/types';
 import { useGameStore } from '../stores/game';
 
@@ -29,6 +30,12 @@ const winners = computed(() =>
 const singleWinner = computed(() =>
   winners.value.length === 1 ? (winners.value[0] ?? null) : null
 );
+
+const rank = (score: number) =>
+  sharedRank(
+    score,
+    sortedPlayers.value.map((player) => player.score)
+  );
 </script>
 
 <template>
@@ -65,14 +72,14 @@ const singleWinner = computed(() =>
     <div class="final-scores w-full max-w-85">
       <h3 class="text-muted text-center text-sm mb-3">{{ t('imposter.gameOver.finalScores') }}</h3>
       <div
-        v-for="(player, index) in sortedPlayers"
+        v-for="player in sortedPlayers"
         :key="player.id"
         class="flex flex-wrap items-center gap-3 px-3.5 py-2.5 bg-white/4 border border-white/8 rounded-md mb-2"
         :class="{
           'border-imposter/40! bg-imposter/8!': player.score === topScore,
         }"
       >
-        <span class="text-muted-foreground font-bold min-w-8">#{{ index + 1 }}</span>
+        <span class="text-muted-foreground font-bold min-w-8">#{{ rank(player.score) }}</span>
         <span class="min-w-0 flex-[1_1_5rem] wrap-anywhere text-foreground font-medium">{{
           player.name
         }}</span>

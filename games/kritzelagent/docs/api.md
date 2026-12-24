@@ -80,11 +80,13 @@ state.
 
 The server derives the voter from the socket binding. One vote per eligible
 connected round participant is accepted; self-votes, non-participant voters,
-and targets outside the connected round roster are rejected. The latter returns
-`Player is not participating in this round`.
+and targets outside the round are rejected. The latter returns
+`Player is not participating in this round`. Disconnected participants stay
+valid targets.
 Vote targets remain private until the vote quorum is complete. If fewer than two
-connected round participants remain, no further legal vote is possible; voting
-resolves automatically from existing ballots without inventing a self/spectator vote.
+round participants are available (connected, or gone for less than ten seconds),
+no further legal vote is possible; voting resolves automatically from existing
+ballots without inventing a self/spectator vote.
 
 ### `submitAgentGuess`
 
@@ -146,14 +148,15 @@ secrets and returned as a generic error.
 
 ## Disconnect completion
 
-When a player leaves during drawing or voting, the server re-evaluates the
-connected round-participant quorum immediately. Disconnected drawing slots
-are forfeited within the fixed two-pass schedule; resume does not replay them.
+When a player drops during drawing or voting, the server waits ten seconds for
+them before it re-evaluates the round-participant quorum. Drawing slots of players
+still gone by then are forfeited within the fixed two-pass schedule; resume does not replay them.
 Drawing therefore completes on schedule exhaustion even with counts below two.
 Round-start absentees spectate until next round, do not affect either quorum,
 and cannot draw, vote, be voted for, receive a private assignment or earn artist
 points for that round. A voting quorum therefore cannot remain
-stuck behind a departed voter. If the caught agent leaves during `agentGuess`,
+stuck behind a departed voter. Disconnected participants remain
+valid vote targets. If the caught agent stays away for ten seconds during `agentGuess`,
 the server records an incorrect guess and reveals the round.
 
 ## Security and operations

@@ -1,6 +1,8 @@
 import { nanoid } from 'nanoid';
 import { analyzePlay, comparePlayAnalyses } from '../../../core/src/analyzePlay';
 import { buildDeck, flipCard, type ScoutCard } from '../../../core/src/deck';
+import { TWO_PLAYER_SCOUT_TOKENS } from '../../../core/src/constants';
+import { isPlayerAbsent } from '../../../../../apps/platform/server/party/gameAuth';
 import type { PlayedSet, Player, Room, RoundEndReason, TrickState } from '../../../core/src/types';
 
 function shuffle<T>(items: T[]): T[] {
@@ -80,12 +82,12 @@ export function keepPlayerRow(player: Player): void {
 }
 
 export function setupComplete(room: Room): boolean {
-  const connectedPlayerIds = room.playerOrder.filter(
-    (playerId) => room.players[playerId]?.connected
+  const awaitedPlayerIds = room.playerOrder.filter(
+    (playerId) => !isPlayerAbsent(room.players[playerId])
   );
   return (
-    connectedPlayerIds.length > 0 &&
-    connectedPlayerIds.every((playerId) => room.players[playerId]?.setupConfirmed)
+    awaitedPlayerIds.length > 0 &&
+    awaitedPlayerIds.every((playerId) => room.players[playerId]?.setupConfirmed)
   );
 }
 
@@ -128,8 +130,9 @@ function resetPlayerForRound(player: Player, playerCount: number): void {
   player.setupFlipped = false;
   player.setupConfirmed = false;
   player.roundScore = 0;
-  player.scoutTokens = 0;
-  player.scoutAndShowTokens = playerCount === 2 ? 3 : 1;
+  // Two players pay for every scout with one of three tokens and have no Scout & Show.
+  player.scoutTokens = playerCount === 2 ? TWO_PLAYER_SCOUT_TOKENS : 0;
+  player.scoutAndShowTokens = playerCount === 2 ? 0 : 1;
 }
 
 export function startGame(room: Room): void {
@@ -180,7 +183,7 @@ export function beginFirstTrickIfReady(room: Room): void {
 }
 
 function isAvailableForTurn(room: Room, playerId: string): boolean {
-  return Boolean(room.players[playerId]?.connected);
+  return !isPlayerAbsent(room.players[playerId]);
 }
 
 function isEligibleForCurrentPriorSet(trick: TrickState, playerId: string): boolean {
@@ -340,6 +343,30 @@ export function handlePlayerDisconnected(room: Room): boolean {
   return skipDisconnectedCurrentTurn(room) || changed;
 }
 
+function canBeat(row: ScoutCard[], currentPlay: PlayedSet | null): boolean {
+  if (!currentPlay) return row.length > 0;
+  for (let start = 0; start < row.length; start++) {
+    for (let end = start + 1; end <= row.length; end++) {
+      try {
+        if (comparePlays({ cards: row.slice(start, end) }, currentPlay) > 0) return true;
+      } catch {
+        break; // Not a set or run; adding more cards cannot repair it.
+      }
+    }
+  }
+  return false;
+}
+
+/** 2-player rule: the round ends when the player to move can neither show nor pay for a scout. */
+function finishTwoPlayerRoundIfStuck(room: Room): void {
+  const trick = room.trick;
+  const player = room.players[currentTurnPlayerId(trick) ?? ''];
+  if (room.playerOrder.length !== 2 || room.phase !== 'playing' || !trick || !player) return;
+  if (!trick.priorSetOwnerId || trick.priorSetOwnerId === player.id) return;
+  if (player.scoutTokens > 0 || canBeat(player.row, trick.currentPlay)) return;
+  finishRound(room, trick.priorSetOwnerId, 'allScouted');
+}
+
 function commitPlay(room: Room, playerId: string, startIndex: number, count: number): void {
   const trick = room.trick;
   if (!trick) throw new Error('Trick has not started');
@@ -367,6 +394,7 @@ function commitPlay(room: Room, playerId: string, startIndex: number, count: num
       cardCount: trick.currentPlay.cards.length,
       points: trick.currentPlay.cards.length,
     });
+    trick.trickNumber += 1;
   }
 
   player.row.splice(startIndex, count);
@@ -382,6 +410,7 @@ function commitPlay(room: Room, playerId: string, startIndex: number, count: num
 
   advanceTurn(room, trick);
   skipDisconnectedCurrentTurn(room);
+  finishTwoPlayerRoundIfStuck(room);
 }
 
 export function playCards(room: Room, playerId: string, startIndex: number, count: number): void {
@@ -446,6 +475,9 @@ export function passAndScout(
     throw new Error('Invalid insert position');
   }
 
+  const isTwoPlayer = room.playerOrder.length === 2;
+  if (isTwoPlayer && player.scoutTokens <= 0) throw new Error('No Scout token remaining');
+
   const ownerId = trick.priorSetOwnerId;
   const currentAfterScout = currentPlayAfterRemovingCard(trick.currentPlay, cardId);
   const scoutedOriginal = trick.currentPlay.cards.find((card) => card.id === cardId);
@@ -475,9 +507,13 @@ export function passAndScout(
   removeCardFromCurrentPlay(trick, cardId);
   player.row.splice(insertIndex, 0, scouted);
 
-  if (room.playerOrder.length > 2) {
-    room.players[ownerId].scoutTokens += 1;
+  if (isTwoPlayer) {
+    // The token leaves the round and the same player stays on turn until they show.
+    player.scoutTokens -= 1;
+    finishTwoPlayerRoundIfStuck(room);
+    return;
   }
+  room.players[ownerId].scoutTokens += 1;
 
   if (thenPlay) {
     player.scoutAndShowTokens -= 1;

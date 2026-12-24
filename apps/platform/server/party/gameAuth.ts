@@ -189,6 +189,37 @@ export function getOwnPlayer<T>(players: Record<string, T>, playerId: unknown): 
 /** How long a match waits for a dropped player before it moves on without them. */
 export const ABSENT_PLAYER_GRACE_MS = 10_000;
 
+interface AbsencePlayer {
+  connected: boolean;
+  /** When the player last dropped; without it a disconnected player counts as gone. */
+  disconnectedAt?: number | null;
+}
+
+/** Start the grace period: a reload or a locked phone must not cost a turn or a vote. */
+export function markPlayerDisconnected(player: AbsencePlayer): void {
+  player.connected = false;
+  player.disconnectedAt = Date.now();
+}
+
+/**
+ * Mark a player as back. The first one back after everybody dropped restarts the
+ * grace period of the others, who may just be a few seconds slower.
+ */
+export function markPlayerConnected(players: AbsencePlayer[], player: AbsencePlayer): void {
+  if (!players.some((other) => other.connected)) {
+    for (const other of players) other.disconnectedAt = Date.now();
+  }
+  player.connected = true;
+}
+
+/** Whether a match should move on without this player (gone for the whole grace period). */
+export function isPlayerAbsent(player: AbsencePlayer | undefined): boolean {
+  if (!player) return true;
+  if (player.connected) return false;
+  // Timers can fire a moment early compared to the wall clock.
+  return Date.now() - (player.disconnectedAt ?? 0) >= ABSENT_PLAYER_GRACE_MS - 50;
+}
+
 export interface AbsentPlayerRecheck {
   /** Run `recheck` once the grace period has passed; a newer call restarts it. */
   schedule(roomCode: string, recheck: () => void): void;
@@ -198,7 +229,7 @@ export interface AbsentPlayerRecheck {
  * Delayed "is the match waiting for someone who is not here?" check, one timer
  * per room. When every player drops (e.g. all phones lock) and only some come
  * back, no further disconnect event tells the game to skip the missing player,
- * so handlers schedule this after a reconnect. `recheck` runs in a timer: it
+ * so handlers schedule this after a disconnect and after a reconnect. `recheck` runs in a timer: it
  * must verify that its room is still the live one.
  */
 export function createAbsentPlayerRecheck(

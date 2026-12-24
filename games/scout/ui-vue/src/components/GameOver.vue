@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { sharedRank } from '@platform/utils/ranking';
 import { useGameStore } from '../stores/game';
 
 const emit = defineEmits<{ playAgain: [] }>();
@@ -10,6 +11,12 @@ const store = useGameStore();
 const rankedPlayers = computed(() =>
   [...(store.room?.players ?? [])].sort((a, b) => b.score - a.score)
 );
+
+const rank = (score: number) =>
+  sharedRank(
+    score,
+    rankedPlayers.value.map((player) => player.score)
+  );
 </script>
 
 <template>
@@ -33,14 +40,14 @@ const rankedPlayers = computed(() =>
     <section class="ui-panel">
       <ol class="space-y-3">
         <li
-          v-for="(player, index) in rankedPlayers"
+          v-for="player in rankedPlayers"
           :key="player.id"
           class="flex flex-wrap items-center justify-between gap-x-3 rounded-xl border border-border bg-card p-4"
           :class="store.room?.winnerIds.includes(player.id) ? 'border-scout bg-scout-muted' : ''"
         >
           <div class="min-w-0 max-w-full wrap-break-word">
             <p class="font-bold text-foreground">
-              #{{ index + 1 }} {{ player.name
+              #{{ rank(player.score) }} {{ player.name
               }}<span v-if="player.id === store.playerId" class="ml-1">{{ t('scout.you') }}</span>
             </p>
             <p class="text-sm text-muted">

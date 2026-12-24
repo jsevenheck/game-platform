@@ -11,15 +11,15 @@ Abweichungen ausdrücklich. Das ist keine juristische Marken- oder Copyright-Bew
 | Spiel          | Einordnung                                   | Aktueller Status                                    |
 | -------------- | -------------------------------------------- | --------------------------------------------------- |
 | Flip 7         | Regelnahe Adaption von The Op                | Regelnahe Umsetzung; Deck-/Kartenfluss dokumentiert |
-| Scout          | Regelnahe Adaption von Oink Games            | 2-Spieler-Modus weicht vom offiziellen Modus ab     |
+| Scout          | Regelnahe Adaption von Oink Games            | Regelnahe Umsetzung einschließlich 2-Spieler-Modus  |
 | Herd Mentality | Regelnahe Adaption von Big Potato            | Gleichstand und Tiebreaker implementiert            |
 | Secret Signals | Eigenständige Codenames-inspirierte Variante | Bewusste Plattformvariante                          |
-| Blackout       | Eigenständiges Plattformspiel                | Gegen eigene Spiel-Dokumentation                    |
+| Blackout       | Eigenständiges Plattformspiel                | Keine externe Regelvorlage                          |
 | Imposter       | Eigenständige Social-Deduction-Variante      | Maximal ein Infiltrator unterstützt                 |
-| Estimate       | Eigenständiges Schätzspiel                   | Gegen eigene Spiel-Dokumentation                    |
-| Kritzelagent   | Eigenständiges Zeichen-/Deduktionsspiel      | Gegen eigene Spiel-Dokumentation                    |
-| Bluff Quiz     | Eigenständiges Bluff-Quiz                    | Gegen eigene Spiel-Dokumentation                    |
-| Krakelpost     | Eigenständige Stille-Post-Variante           | Gegen eigene Spiel-Dokumentation                    |
+| Estimate       | Eigenständiges Schätzspiel                   | Keine externe Regelvorlage                          |
+| Kritzelagent   | Eigenständiges Zeichen-/Deduktionsspiel      | Keine externe Regelvorlage                          |
+| Bluff Quiz     | Eigenständiges Bluff-Quiz                    | Keine externe Regelvorlage                          |
+| Krakelpost     | Eigenständige Stille-Post-Variante           | Keine externe Regelvorlage                          |
 
 ## Quellen und Prüfpunkte
 
@@ -38,6 +38,8 @@ Der Kartenfluss folgt dabei diesen Regeln:
 - Ist der Nachziehstapel leer, werden nur eligible Karten aus dem Ablagestapel gemischt.
   Karten vor Spielern — auch vor bereits gebusteten Spielern — bleiben außerhalb des
   Nachziehstapels.
+- Nach einem Flip Three für eine andere Person geht es links von der Person weiter, die die
+  Karte gezogen hat ([Dized-FAQ](https://rules.dized.com/game/dPDRM857TU-BFRF7LzGE0g/faq)).
 - Zurückgestellte Action-Karten werden bei Bust oder Flip 7 in den Ablagestapel gelegt.
 - Wenn während der Startausteilung alle Spieler eingefroren sind, wird die Runde beendet,
   statt in einer nicht spielbaren Phase zu verbleiben.
@@ -53,12 +55,12 @@ Spielerzahl, doppelseitige Karten, Spielerzahl-spezifische Deckauswahl, Handgrö
 Reihenfolge der Karten, Set-vor-Run bei gleicher Kartenzahl, Scout/Scout & Show,
 Rundenrotation und Scoring mit Handkartenstrafe sind im Code dokumentiert und getestet.
 
-**Bekannte Abweichung: 2-Spieler-Modus.** Die aktuelle Implementierung startet bei zwei
-Spielern mit drei Scout-&-Show-Chips und keinem Scout-Chip. Außerdem kann das Scouts eines
-Gegners die Runde unmittelbar beenden. Der offizielle 2-Spieler-Modus verwendet dagegen
-drei Scout-Chips, keinen Scout-&-Show-Vorrat, einen Reservestapel und eine eigene Zugfolge.
-Der Modus sollte daher bis zu einer Regelkorrektur als abweichende Variante betrachtet
-werden und nicht als vollständige offizielle Umsetzung beworben werden.
+**2-Spieler-Modus** nach der [Regelübersicht für zwei Personen](https://www.boardgamesbot.com/assets/games-library/scout/manual_eng.pdf)
+und dem [Regelheft auf RulesPal](https://www.rulespal.com/scout/rulebook): drei Scout-Marker
+pro Runde, kein Scout & Show. Jedes Scouten kostet einen Marker, der andere bekommt nichts,
+und wer scoutet, bleibt bis zum Ausspielen am Zug. Kann jemand weder ausspielen noch
+scouten, endet die Runde. Übrige Marker zählen je einen Punkt. Die zweite Runde nutzt die 22
+beiseitegelegten Karten.
 
 ### Herd Mentality
 
@@ -72,8 +74,9 @@ Spieler das aktuelle Kuhziel in derselben Runde, wird das Ziel gemäß dem Tiebr
 Kuh erhöht.
 
 Die Plattformvariante verwendet einen konfigurierten Fragenvorrat und eine begrenzte
-Matchlänge. Antworten werden deterministisch normalisiert (NFKC, Trim, Leerraum und
-Kleinschreibung); semantische Synonyme werden nicht automatisch erkannt.
+Matchlänge. Ist die letzte Frage gespielt, gewinnt, wer die meisten Kühe und nicht die Pink
+Cow hat; Gleichstände werden geteilt. Antworten werden deterministisch normalisiert (NFKC,
+Trim, Leerraum und Kleinschreibung); semantische Synonyme werden nicht automatisch erkannt.
 
 ### Secret Signals
 

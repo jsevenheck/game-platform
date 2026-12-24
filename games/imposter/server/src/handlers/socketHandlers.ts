@@ -19,6 +19,9 @@ import { createSocketRateLimiter } from '../../../../../apps/platform/server/obs
 import {
   authorizePartyJoin,
   createAbsentPlayerRecheck,
+  isPlayerAbsent,
+  markPlayerConnected,
+  markPlayerDisconnected,
   getOwnPlayer,
   normalizeJoinToken,
   normalizeStablePlayerId,
@@ -122,25 +125,30 @@ function reassignHostAfterDeparture(room: Room, departedPlayerId: string): void 
   setHost(room, nextHost?.id ?? null);
 }
 
-function handleVoluntaryDisconnect(room: Room, playerId: string): void {
+/** The caught infiltrator is gone: don't block the round until GUESS_TIMEOUT_MS. */
+function skipAbsentGuess(room: Room): void {
+  if (!room.waitingForGuess) return;
+  if (!room.revealedInfiltrators.every((id) => isPlayerAbsent(room.players[id]))) return;
+  clearGuessTimer(room.code);
+  doSkipGuess(room);
+}
+
+/** `left` = deliberately gone, so nobody waits; a dropped socket gets the grace period. */
+function handlePlayerGone(room: Room, playerId: string, left: boolean): void {
   const player = room.players[playerId];
   if (!player) {
     return;
   }
 
-  player.connected = false;
+  markPlayerDisconnected(player);
+  if (left) player.disconnectedAt = null;
   player.socketId = null;
 
   if (room.phase === 'description') {
     syncDescriptionTurn(room);
   }
 
-  // If the caught infiltrator disconnects before submitting their guess,
-  // auto-skip the guess so the round doesn't block until GUESS_TIMEOUT_MS.
-  if (room.waitingForGuess && room.revealedInfiltrators.includes(playerId)) {
-    clearGuessTimer(room.code);
-    doSkipGuess(room);
-  }
+  skipAbsentGuess(room);
 
   reassignHostAfterDeparture(room, player.id);
   restoreOwnerAsHost(room);
@@ -233,11 +241,10 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
 
   /**
    * Continue without players who dropped and did not come back within the grace
-   * period: otherwise a missing voter, or an absent describer after everyone
-   * dropped, would block the round for good.
+   * period: otherwise a missing voter, describer or caught infiltrator would
+   * block the round.
    */
   function scheduleAbsentPlayerRecheck(room: Room): void {
-    if (room.phase !== 'voting' && room.phase !== 'description') return;
     absentPlayerRecheck.schedule(room.code, () => {
       if (getRoom(room.code) !== room) return;
       // Everyone left again: wait for a player instead of playing on alone.
@@ -245,6 +252,8 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
       if (room.phase === 'description') {
         syncDescriptionTurn(room);
         ensureDiscussionTimer(room);
+      } else if (room.waitingForGuess) {
+        skipAbsentGuess(room);
       } else if (!resolveVotesIfComplete(room)) {
         return;
       }
@@ -319,7 +328,7 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
           }
 
           existingPlayer.socketId = socket.id;
-          existingPlayer.connected = true;
+          markPlayerConnected(Object.values(mappedRoom.players), existingPlayer);
           setSocketIndex(socket.id, mappedRoom.code, existingPlayer.id);
           clearRoomCleanup(mappedRoom.code);
           syncRoomHostAfterJoin(
@@ -417,7 +426,7 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
         if (player.socketId) deleteSocketIndex(player.socketId);
 
         player.socketId = socket.id;
-        player.connected = true;
+        markPlayerConnected(Object.values(room.players), player);
         if (player.id === room.ownerId) {
           setHost(room, player.id);
         } else if (player.isHost && room.hostId === null) {
@@ -467,7 +476,7 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
         deleteSocketIndex(socket.id);
 
         if (room.phase !== 'lobby' && room.phase !== 'ended') {
-          handleVoluntaryDisconnect(room, data.playerId);
+          handlePlayerGone(room, data.playerId, true);
 
           const anyConnected = Object.values(room.players).some((candidate) => candidate.connected);
           if (!anyConnected) {
@@ -1013,7 +1022,7 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
         if (room) {
           const player = room.players[index.playerId];
           if (player) {
-            handleVoluntaryDisconnect(room, player.id);
+            handlePlayerGone(room, player.id, false);
 
             const anyConnected = Object.values(room.players).some(
               (candidate) => candidate.connected

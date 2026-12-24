@@ -118,7 +118,9 @@ mark. A turn/phase change clears the local selection.
 The game uses a scoped system UI font, a teal table surface and paper cards.
 Rosters, completed history and host skip controls are native expandable details;
 they do not displace the board on phones. There is no fixed action overlay that
-can cover the final row. See [DESIGN.md](DESIGN.md) for dimensions and tokens.
+can cover the final row. The board always keeps five
+columns; long words wrap instead of being truncated. Text on team colours is always dark ink
+(`lib/teamTheme.ts`). The game is inspired by Codenames but must not copy its artwork or branding.
 
 ## State model
 

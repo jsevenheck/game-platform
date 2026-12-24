@@ -132,6 +132,8 @@ pnpm test:krakelpost      # run Krakelpost tests only
 pnpm test:e2e             # run Playwright E2E tests (starts server automatically)
 
 pnpm lint                 # ESLint across all source (zero warnings)
+pnpm lint:platform        # ESLint for apps/ only
+pnpm lint:<game>          # ESLint for one game, e.g. pnpm lint:flip7
 pnpm lint:fix             # auto-fix lint issues
 pnpm format               # Prettier across all source
 pnpm format:check         # check formatting without writing

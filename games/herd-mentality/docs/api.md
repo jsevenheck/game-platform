@@ -59,6 +59,7 @@ interface RoomView {
     pinkCowPlayerId: string | null;
     winnerIds: string[];
   } | null;
+  winners: { playerId: string; name: string }[]; // leer bis zum Aufdecken
   scores: { playerId: string; name: string; cows: number; hasPinkCow: boolean }[];
 }
 ```

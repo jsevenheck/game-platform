@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { sharedRank } from '@platform/utils/ranking';
 import { useGameStore } from '../stores/game';
 
 const emit = defineEmits<{ 'play-again': [] }>();
@@ -39,6 +40,15 @@ const winners = computed(
 const sortedPlayers = computed(() =>
   [...(store.room?.players ?? [])].sort((a, b) => b.totalScore - a.totalScore)
 );
+
+const MEDALS = ['🥇', '🥈', '🥉'];
+function rankLabel(score: number): string {
+  const rank = sharedRank(
+    score,
+    sortedPlayers.value.map((player) => player.totalScore)
+  );
+  return MEDALS[rank - 1] ?? String(rank);
+}
 </script>
 
 <template>
@@ -67,7 +77,7 @@ const sortedPlayers = computed(() =>
       <p class="ui-section-label mb-3">{{ t('flip7.gameOver.finalScores') }}</p>
       <ol class="space-y-2">
         <li
-          v-for="(player, i) in sortedPlayers"
+          v-for="player in sortedPlayers"
           :key="player.id"
           class="flex flex-wrap items-center gap-x-3 rounded-sm px-3 py-2"
           :class="{
@@ -76,7 +86,7 @@ const sortedPlayers = computed(() =>
           }"
         >
           <span class="w-5 text-center text-sm font-bold text-muted-foreground">
-            {{ i + 1 === 1 ? '🥇' : i + 1 === 2 ? '🥈' : i + 1 === 3 ? '🥉' : i + 1 }}
+            {{ rankLabel(player.totalScore) }}
           </span>
           <span class="min-w-0 flex-[1_1_5rem] wrap-anywhere text-sm font-medium text-foreground">{{
             player.name

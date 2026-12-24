@@ -13,6 +13,7 @@ import {
   startGame,
   startTrick,
 } from '../server/src/managers/trickManager';
+import { toRoomView } from '../server/src/managers/broadcastManager';
 import { createPlayer } from '../server/src/models/player';
 
 // Test-local helper: trickManager no longer exports beatsCurrentPlay (it was
@@ -42,7 +43,8 @@ function room(playerCount = 2): Room {
   b.row = [card('b1', 5), card('b2', 6), card('b3', 7)];
   c.row = [card('c1', 8), card('c2', 8), card('c3', 10)];
   for (const player of [a, b, c]) {
-    player.scoutAndShowTokens = playerCount === 2 ? 3 : 1;
+    player.scoutAndShowTokens = playerCount === 2 ? 0 : 1;
+    player.scoutTokens = playerCount === 2 ? 3 : 0;
   }
   const players = playerCount === 3 ? { a, b, c } : { a, b };
   const playerOrder = playerCount === 3 ? ['a', 'b', 'c'] : ['a', 'b'];
@@ -110,19 +112,74 @@ describe('Scout trick manager', () => {
     expect(beatsCurrentPlay(twoCardRun, null)).toBe(true);
   });
 
-  it('shows cards, lets the other player scout an edge, and ends the round', () => {
-    const r = room();
-    startTrick(r, 'a');
-    playCards(r, 'a', 0, 2);
-    expect(r.players.a.row.map((c) => c.id)).toEqual(['a3']);
-    expect(currentTurnPlayerId(r.trick)).toBe('b');
+  describe('with two players', () => {
+    it('deals three scout tokens, no Scout & Show, and the unused half in round 2', () => {
+      const r = room();
+      r.phase = 'lobby';
+      startGame(r);
 
-    passAndScout(r, 'b', 'a1', r.players.b.row.length);
-    expect(r.players.b.row.map((c) => c.id)).toContain('a1');
-    expect(r.phase).toBe('ended');
-    expect(r.gameEndReason).toBe('allScouted');
-    expect(r.players.a.roundScore).toBe(0);
-    expect(r.players.b.roundScore).toBe(-4);
+      expect(r.totalRounds).toBe(2);
+      expect(r.twoPlayerReserve).toHaveLength(22);
+      for (const player of Object.values(r.players)) {
+        expect(player.row).toHaveLength(11);
+        expect(player).toMatchObject({ scoutTokens: 3, scoutAndShowTokens: 0 });
+      }
+    });
+
+    it('charges the scouting player a token and keeps them on turn', () => {
+      const r = room();
+      startTrick(r, 'a');
+      playCards(r, 'a', 0, 2);
+      passAndScout(r, 'b', 'a1', 3);
+
+      expect(r.players.b.scoutTokens).toBe(2);
+      expect(r.players.a.scoutTokens).toBe(3);
+      expect(currentTurnPlayerId(r.trick)).toBe('b');
+
+      // Even with the set used up, the same player goes on and has to show.
+      passAndScout(r, 'b', 'a2', 4);
+      expect(r.trick?.currentPlay).toBeNull();
+      expect(currentTurnPlayerId(r.trick)).toBe('b');
+      playCards(r, 'b', 0, 1);
+      expect(currentTurnPlayerId(r.trick)).toBe('a');
+      expect(r.players.b.takenPile).toHaveLength(0);
+    });
+
+    it('rejects Scout & Show and scouting without a token', () => {
+      const r = room();
+      r.players.b.row = [card('b1', 9), card('b2', 9)];
+      startTrick(r, 'a');
+      playCards(r, 'a', 0, 2);
+      expect(() => passAndScout(r, 'b', 'a1', 0, false, { startIndex: 1, count: 2 })).toThrow(
+        'No Scout & Show token remaining'
+      );
+      r.players.b.scoutTokens = 0;
+      expect(() => passAndScout(r, 'b', 'a1', 0)).toThrow('No Scout token remaining');
+    });
+
+    it('ends the round when the last token does not help, without a penalty for the owner', () => {
+      const r = room();
+      r.players.a.row = [card('a1', 9), card('a2', 9), card('a3', 9), card('a4', 1)];
+      r.players.b.row = [card('b1', 5), card('b2', 2), card('b3', 7)];
+      r.players.b.scoutTokens = 1;
+      startTrick(r, 'a');
+      playCards(r, 'a', 0, 3);
+      expect(r.phase).toBe('playing');
+      passAndScout(r, 'b', 'a1', 1);
+
+      expect(r.gameEndReason).toBe('allScouted');
+      expect(r.players.a.roundScore).toBe(3); // three unspent tokens, card in hand is free
+      expect(r.players.b.roundScore).toBe(-4);
+    });
+
+    it('ends the round right after a show that cannot be answered', () => {
+      const r = room();
+      r.players.b.row = [card('b1', 1), card('b2', 5)];
+      r.players.b.scoutTokens = 0;
+      startTrick(r, 'a');
+      playCards(r, 'a', 0, 2);
+      expect(r.phase).toBe('ended');
+    });
   });
 
   it('showing a stronger set immediately takes the previous prior set', () => {
@@ -217,6 +274,27 @@ describe('Scout trick manager', () => {
     expect(handlePlayerDisconnected(r)).toBe(true);
     expect(r.phase).toBe('ended');
     expect(r.gameEndReason).toBe('allScouted');
-    expect(r.players.a.roundScore).toBe(0);
+    expect(r.players.a.roundScore).toBe(3); // unspent scout tokens
+  });
+
+  it('does not send everyone back to the setup screen when a player returns late', () => {
+    const r = room(3);
+    r.players.a.setupConfirmed = true;
+    r.players.b.setupConfirmed = true;
+    r.players.c.connected = false;
+    startTrick(r, 'a');
+    r.players.c.connected = true;
+
+    expect(toRoomView(r, 'a').setupComplete).toBe(true);
+    expect(toRoomView(r, 'c').setupComplete).toBe(false);
+  });
+
+  it('numbers the sets on the table', () => {
+    const r = room();
+    startTrick(r, 'a');
+    playCards(r, 'a', 2, 1);
+    r.players.b.row = [card('b1', 4), card('b2', 4), card('b3', 7)];
+    playCards(r, 'b', 0, 2);
+    expect(r.trick?.trickNumber).toBe(2);
   });
 });

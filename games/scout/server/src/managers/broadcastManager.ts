@@ -49,7 +49,11 @@ export function toRoomView(room: Room, viewerId: string): RoomView {
     players: toPlayerViews(room, viewerId),
     playerOrder: [...room.playerOrder],
     showPile: [...room.showPile],
-    setupComplete: setupComplete(room),
+    // Once the round runs, a player who comes back late must not send the others
+    // back to the setup screen; only they still get to make their own choice.
+    setupComplete:
+      (room.trick !== null || setupComplete(room)) &&
+      room.players[viewerId]?.setupConfirmed !== false,
     trick: toTrickView(room),
     trickHistory: [...room.trickHistory],
     roundHistory: [...room.roundHistory],

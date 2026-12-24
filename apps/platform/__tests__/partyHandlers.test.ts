@@ -696,6 +696,30 @@ describe('partyHandlers', () => {
     expect(party.returnAcks.has(joinerId)).toBe(true);
   });
 
+  it.each(['disconnect', 'leaveParty'])(
+    'finishes the return once the last missing player is gone: %s',
+    (event) => {
+      const ctx = setup();
+      const { socket: hostSocket, res: hostRes } = createPartyViaSocket(ctx, 'sock-host');
+      const joiner = connectSocket(ctx, 'sock-join');
+      const joinCb = vi.fn();
+      joiner.handlers.joinParty(
+        { inviteCode: hostRes.partyView.inviteCode, playerName: 'P2' },
+        joinCb
+      );
+      const joinerId = joinCb.mock.calls[0][0].playerId;
+      const party = getPartyByInviteCode(hostRes.partyView.inviteCode)!;
+      party.status = 'returning';
+      party.returnAcks = new Set();
+
+      hostSocket.handlers.ackReturnedToLobby({ playerId: hostRes.playerId });
+      expect(party.status).toBe('returning');
+      if (event === 'disconnect') joiner.handlers.disconnect('transport close');
+      else joiner.handlers.leaveParty({ playerId: joinerId });
+      expect(party.status).toBe('lobby');
+    }
+  );
+
   it('does not let an earlier return timeout finish a later return early', () => {
     vi.useFakeTimers();
     const ctx = setup();

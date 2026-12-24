@@ -30,6 +30,7 @@ import {
   MIN_PLAYERS,
   MIN_ROUNDS,
   MAX_ROUNDS,
+  ROOM_IDLE_TIMEOUT_MS,
   ROUND_END_DISPLAY_MS,
   DEFAULT_EXCLUDED_LETTERS,
 } from '../../core/src/constants';
@@ -655,7 +656,7 @@ export function registerBlackout(io: Server, namespace = '/g/blackout'): void {
             // Schedule cleanup if no players are connected
             const allDisconnected = Object.values(room.players).every((p) => !p.connected);
             if (allDisconnected) {
-              scheduleRoomCleanup(room.code, 5 * 60 * 1000); // 5 minutes idle timeout
+              scheduleRoomCleanup(room.code, ROOM_IDLE_TIMEOUT_MS);
               gameLogger.info({ roomCode: room.code }, 'scheduled blackout room cleanup');
             }
           }

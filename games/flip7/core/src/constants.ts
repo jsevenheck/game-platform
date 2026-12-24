@@ -10,7 +10,7 @@ export const FLIP7_BONUS = 15;
 export const FLIP7_CARD_COUNT = 7;
 
 // Room cleanup timers (mirrors blackout constants)
-export const ROOM_IDLE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
+export const ROOM_IDLE_TIMEOUT_MS = 30 * 60 * 1000; // same as the party
 export const ROOM_ENDED_CLEANUP_MS = 60 * 60 * 1000; // 1 hour
 export const ROUND_END_DISPLAY_MS = 4_000; // 4 seconds between rounds
 

@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { sharedRank } from '@platform/utils/ranking';
 import type { ScoreEntry } from '@shared/types';
-const props = defineProps<{ scores: ScoreEntry[] }>();
+const props = defineProps<{ scores: ScoreEntry[]; winnerIds: string[] }>();
 const { t } = useI18n();
+// The Pink Cow holder cannot win, however many cows they have, so winners always come first.
+const standing = (score: ScoreEntry) =>
+  score.cows + (props.winnerIds.includes(score.playerId) ? Number.MAX_SAFE_INTEGER / 2 : 0);
+const rank = (score: ScoreEntry) => sharedRank(standing(score), props.scores.map(standing));
 const sorted = computed(() =>
-  [...props.scores].sort((a, b) => b.cows - a.cows || a.name.localeCompare(b.name))
+  [...props.scores].sort((a, b) => standing(b) - standing(a) || a.name.localeCompare(b.name))
 );
 </script>
 <template>
@@ -23,8 +28,8 @@ const sorted = computed(() =>
       {{ t('herd-mentality.gameOver.title') }}
     </h2>
     <ol class="ui-player-list mt-4" :aria-label="t('herd-mentality.gameOver.ranking')">
-      <li v-for="(score, index) in sorted" :key="score.playerId" class="ui-player-item">
-        <span class="rank" aria-hidden="true">{{ index + 1 }}.</span
+      <li v-for="score in sorted" :key="score.playerId" class="ui-player-item">
+        <span class="rank" aria-hidden="true">{{ rank(score) }}.</span
         ><span class="ui-avatar" aria-hidden="true">{{ score.name.charAt(0).toUpperCase() }}</span
         ><span>{{ score.name }}</span
         ><span class="score ml-auto font-semibold"

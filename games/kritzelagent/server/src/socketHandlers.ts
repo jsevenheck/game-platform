@@ -2,6 +2,9 @@ import type { Namespace, Server, Socket } from 'socket.io';
 import { getPartyByActiveMatch } from '../../../../apps/platform/server/party/partyStore';
 import {
   authorizePartyJoin,
+  createAbsentPlayerRecheck,
+  markPlayerConnected,
+  markPlayerDisconnected,
   normalizeJoinToken,
   normalizeStablePlayerId,
   readFiniteNumber,
@@ -139,6 +142,24 @@ function broadcastGameRoom(nsp: KritzelagentNamespace, room: ServerRoom): void {
   broadcastRoom(nsp, room);
 }
 
+const absentPlayerRecheck = createAbsentPlayerRecheck((err) =>
+  createComponentLogger('game-server', { gameId: GAME_ID }).error(
+    { err },
+    'absent player recheck failed'
+  )
+);
+
+/** Move on without players who dropped and did not come back in time. */
+function scheduleAbsentPlayerRecheck(nsp: KritzelagentNamespace, room: ServerRoom): void {
+  absentPlayerRecheck.schedule(room.roomCode, () => {
+    if (getRoomByCode(room.roomCode) !== room) return;
+    // Everyone left: wait for a player instead of playing on alone.
+    if (!room.players.some((player) => player.connected)) return;
+    recheckAfterDisconnect(room);
+    broadcastGameRoom(nsp, room);
+  });
+}
+
 function applyDisconnectLifecycle(
   nsp: KritzelagentNamespace,
   socket: KritzelagentSocket,
@@ -147,11 +168,11 @@ function applyDisconnectLifecycle(
 ): void {
   const player = findPlayer(room, playerId);
   if (!player || player.socketId !== socket.id) return;
-  player.connected = false;
+  markPlayerDisconnected(player);
   player.socketId = '';
   clearSocketIndex(socket.id);
   socket.leave(room.roomCode);
-  recheckAfterDisconnect(room);
+  scheduleAbsentPlayerRecheck(nsp, room);
 
   if (player.isHost || !hasConnectedGameHost(room)) {
     if (!syncHostFromActiveParty(room)) restoreFallbackHost(room);
@@ -187,7 +208,7 @@ function bindPlayerToSocket(
   }
 
   player.socketId = socket.id;
-  player.connected = true;
+  markPlayerConnected(room.players, player);
   setSocketIndex(socket.id, room.roomCode, player.id);
   clearRoomCleanup(room.roomCode);
   socket.join(room.roomCode);
@@ -293,6 +314,7 @@ export function registerKritzelagent(
         if (existing) {
           bindPlayerToSocket(nsp, socket, room, existing.id);
           syncHostAfterJoin(room, authorization.hostPlayerId, !authorization.hostConnected);
+          scheduleAbsentPlayerRecheck(nsp, room);
           broadcastGameRoom(nsp, room);
           return respond({
             ok: true,

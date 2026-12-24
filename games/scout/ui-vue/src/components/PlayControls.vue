@@ -61,6 +61,8 @@ const beatsPlay = computed(() => {
     return false;
   }
 });
+const isTwoPlayer = computed(() => store.room?.players.length === 2);
+const hasScoutToken = computed(() => !isTwoPlayer.value || (store.self?.scoutTokens ?? 0) > 0);
 const canPlay = computed(
   () => store.isMyTurn && isContiguous.value && Boolean(selectedSummary.value) && beatsPlay.value
 );
@@ -79,7 +81,8 @@ function playSelected() {
 }
 
 watch(
-  () => store.currentTurnPlayerId,
+  // The row also changes without a change of turn: with two players, scouting keeps the turn.
+  () => [store.currentTurnPlayerId, ...store.myRow.map((card) => card.id)].join(),
   () => {
     selectedIndexes.value = [];
   }
@@ -136,7 +139,7 @@ watch(
       <button
         class="ui-btn-secondary"
         type="button"
-        :disabled="!store.isMyTurn || !currentPlay"
+        :disabled="!store.isMyTurn || !currentPlay || !hasScoutToken"
         @click="emit('scout')"
       >
         {{ t('scout.controls.scout') }}

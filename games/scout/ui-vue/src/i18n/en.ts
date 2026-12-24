@@ -31,7 +31,7 @@ export const en = {
       'Choice locked. Waiting for {count} player… | Choice locked. Waiting for {count} players…',
   },
   table: {
-    roundTurn: 'Round {round} / {total} · Turn {turn}',
+    roundTurn: 'Round {round} / {total} · Set {turn}',
     yourTurn: 'Your turn',
     turnOf: "{name}'s turn",
     taken: 'Taken: {count}',
@@ -42,8 +42,11 @@ export const en = {
     priorSet: 'Prior set',
     beat: 'Beat {kind} · {count} · low {low} · high {high}',
     priorSetSummary: '{kind} / {count} / low {low}',
+    setGone: 'The set is gone. Show any cards you like.',
     leaderOpens: 'Leader chooses the opening show.',
     roundScoring: 'Round scoring',
+    scoringRulesTwoPlayer:
+      'Two players: +1 per taken card, +1 per unspent scout token, -1 per card left in hand. Each scout costs one token and you stay on turn until you show. If a player can neither show nor scout, the round ends and the prior-set owner takes no hand penalty.',
     scoringRules:
       '+1 per taken card, +1 per scout token, -1 per card left in hand. If everyone else only scouts, the prior-set owner takes no hand penalty.',
   },
@@ -84,7 +87,7 @@ export const en = {
     rounds: 'Round history',
     round: 'Round {round}',
     endedBy: 'ended by',
-    reasons: { handEmpty: 'hand empty', allScouted: 'everyone scouted' },
+    reasons: { handEmpty: 'hand empty', allScouted: 'nobody beat the set' },
     noRounds: 'No completed rounds yet.',
   },
   gameOver: {
@@ -102,6 +105,7 @@ export const en = {
     invalid_card_selection: 'Invalid card selection.',
     invalid_insert_position: 'Invalid insert position.',
     leader_must_play_cards: 'The leader must play cards.',
+    no_scout_token_remaining: 'No Scout token remaining.',
     no_scout_show_token_remaining: 'No Scout & Show token remaining.',
     no_prior_set_to_scout_from: 'There is no prior set to scout from.',
     no_scout_card_available: 'No card available to scout.',

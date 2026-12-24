@@ -85,6 +85,8 @@ export interface ServerPlayer {
   socketId: string;
   isHost: boolean;
   connected: boolean;
+  /** When the player last dropped (see `isPlayerAbsent`). */
+  disconnectedAt?: number | null;
   resumeToken: string;
   strokesSubmitted: number;
   hasVoted: boolean;

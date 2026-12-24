@@ -54,12 +54,15 @@ function startMatch(gameId: string, register: Register, playerIds: string[]) {
 
   let onConnection: ((socket: any) => void) | undefined;
   const sockets = new Map<string, any>();
+  const emissions: Array<{ target: string; event: string; payload: any }> = [];
   const nsp = {
     use: vi.fn(),
     on: (event: string, handler: (socket: any) => void) => {
       if (event === 'connection') onConnection = handler;
     },
-    to: () => ({ emit: vi.fn() }),
+    to: (target: string) => ({
+      emit: (event: string, payload: unknown) => emissions.push({ target, event, payload }),
+    }),
     in: () => ({ socketsLeave: vi.fn() }),
     sockets,
   };
@@ -129,7 +132,7 @@ function startMatch(gameId: string, register: Register, playerIds: string[]) {
   }
 
   for (const playerId of playerIds) join(playerId);
-  return { join, tryJoin, drop, act, openSocket, roomCode, bound, tokens };
+  return { join, tryJoin, drop, act, openSocket, roomCode, bound, tokens, emissions };
 }
 
 beforeEach(() => {
@@ -240,10 +243,55 @@ describe('imposter', () => {
 
     match.drop(second);
     expect(room.currentDescriberId).toBe(first);
+    vi.advanceTimersByTime(15_000);
     match.act(first, 'submitDescription', { description: 'clue' });
 
     expect(room.currentDescriberId).toBe(third);
     expect(room.descriptions[second]).toBe('');
+  });
+
+  it('gives a describer who reloads the page their turn back', () => {
+    const match = startMatch('imposter', registerImposter, ['a', 'b', 'c', 'd']);
+    const room = getImposterRoom(match.roomCode)!;
+    match.act('a', 'startGame');
+    const describer = room.currentDescriberId!;
+
+    match.drop(describer);
+    vi.advanceTimersByTime(3_000);
+    match.join(describer);
+    vi.advanceTimersByTime(15_000);
+
+    expect(room.currentDescriberId).toBe(describer);
+    expect(room.descriptions[describer]).toBeUndefined();
+  });
+
+  it('moves on when a describer stays away', () => {
+    const match = startMatch('imposter', registerImposter, ['a', 'b', 'c', 'd']);
+    const room = getImposterRoom(match.roomCode)!;
+    match.act('a', 'startGame');
+    const [first, second] = room.descriptionOrder as [string, string];
+
+    match.drop(first);
+    expect(room.currentDescriberId).toBe(first);
+    vi.advanceTimersByTime(15_000);
+
+    expect(room.currentDescriberId).toBe(second);
+    expect(room.descriptions[first]).toBe('');
+  });
+
+  it('keeps votes secret while the vote is open, even if a voter disconnects', () => {
+    const { match, room } = startVoting();
+    match.act('a', 'submitVote', { targetId: 'b' });
+    match.drop('d');
+    match.act('b', 'submitVote', { targetId: 'a' });
+    match.act('c', 'submitVote', { targetId: 'a' });
+    expect(room.phase).toBe('voting');
+
+    const lastState = match.emissions
+      .filter(({ target, event }) => target === match.bound.a.id && event === 'roomState')
+      .at(-1)!.payload;
+    expect(lastState.submittedVoteIds).toHaveLength(3);
+    expect(Object.values(lastState.votes ?? {})).toEqual([]);
   });
 
   it('does not use up clue turns while nobody is connected', () => {

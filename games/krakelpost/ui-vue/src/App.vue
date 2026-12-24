@@ -71,6 +71,7 @@ function joinRoom() {
   joinAck.value = false;
   roomSnapshot.value = false;
   joinState.value = 'joining';
+  store.clearError();
   const saved = store.loadSession();
   if (joinTimeout) clearTimeout(joinTimeout);
   joinTimeout = setTimeout(() => {
@@ -207,7 +208,7 @@ onMounted(() => {
     // The ack of an action sent just before the drop never arrives.
     pending.value = null;
   });
-  socket.on('connect_error', (error) => fail(error.message || t('krakelpost.connectionFailed')));
+  socket.on('connect_error', () => fail(t('krakelpost.connectionFailed')));
   socket.connect();
 });
 onBeforeUnmount(() => {

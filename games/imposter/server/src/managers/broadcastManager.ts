@@ -23,9 +23,6 @@ function toRoomViewForPlayer(room: Room, playerId: string): RoomView {
   const allDescriptionsIn = room.descriptionOrder.every(
     (descriptionPlayerId) => room.descriptions[descriptionPlayerId] !== undefined
   );
-  const allVotesIn =
-    Object.values(room.players).filter((player) => player.connected).length ===
-    Object.keys(room.votes).length;
 
   return {
     code: room.code,
@@ -59,7 +56,7 @@ function toRoomViewForPlayer(room: Room, playerId: string): RoomView {
     currentDescriberId: room.phase === 'description' ? room.currentDescriberId : null,
     discussionEndsAt: room.discussionEndsAt,
     submittedVoteIds: Object.keys(room.votes),
-    votes: allVotesIn || isRevealOrEnded ? { ...room.votes } : null,
+    votes: isRevealOrEnded ? { ...room.votes } : null,
     revealedInfiltrators: isRevealOrEnded ? room.revealedInfiltrators : [],
     infiltratorIds: isRevealOrEnded ? [...room.infiltratorIds] : null,
     secretWord: isSecretWordVisible ? room.secretWord : null,
