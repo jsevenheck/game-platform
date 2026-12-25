@@ -252,6 +252,8 @@ export const en = {
     cannot_submit_guess_in_phase_x: 'This is not possible in the current phase (submit a guess).',
     cannot_reveal_in_phase_x: 'This is not possible in the current phase (reveal).',
     cannot_advance_in_phase_x: 'This is not possible in the current phase (advance).',
+    cannot_skip_waiting_in_phase_x:
+      'This is not possible in the current phase (continue without waiting).',
     cannot_restart_in_phase_x: 'This is not possible in the current phase (restart).',
     cannot_answer_in_phase_x: 'This is not possible in the current phase (answer).',
     cannot_submit_stroke_in_phase_x: 'This is not possible in the current phase (draw).',

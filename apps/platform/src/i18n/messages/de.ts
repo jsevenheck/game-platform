@@ -259,6 +259,7 @@ export const de: MessageSchema = {
     cannot_submit_guess_in_phase_x: 'Eine Schätzung kann in dieser Phase nicht abgegeben werden.',
     cannot_reveal_in_phase_x: 'Das Auflösen ist in dieser Phase nicht möglich.',
     cannot_advance_in_phase_x: 'Weiter geht es in dieser Phase nicht.',
+    cannot_skip_waiting_in_phase_x: 'Weiter geht es in dieser Phase nicht.',
     cannot_restart_in_phase_x: 'Ein Neustart ist in dieser Phase nicht möglich.',
     cannot_answer_in_phase_x: 'Antworten ist in dieser Phase nicht möglich.',
     cannot_submit_stroke_in_phase_x: 'Zeichnen ist in dieser Phase nicht möglich.',

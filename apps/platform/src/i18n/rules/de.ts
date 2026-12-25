@@ -35,7 +35,7 @@ Dann stimmen alle ab: Wer hat ahnungslos gezeichnet?
 Ein ertappter Agent darf das Thema noch raten.
 Der Agent bekommt 2 Punkte, wenn er unentdeckt bleibt oder richtig rät, sonst alle anderen je 1 Punkt.`,
   'herd-mentality': `Alle beantworten geheim dieselbe Frage. Ziel ist, so zu denken wie die anderen.
-Wer die häufigste Antwort gegeben hat, bekommt Kühe: eine für jede Person mit dieser Antwort. Bei Gleichstand gibt es keine.
+Wer die häufigste Antwort gegeben hat, bekommt je eine Kuh. Bei Gleichstand gibt es keine.
 Steht genau eine Person allein gegen die Mehrheit, bekommt sie die Pink Cow und kann damit nicht gewinnen.
 Wer zuerst das Kuhziel ohne Pink Cow erreicht, gewinnt.`,
   'bluff-quiz': `Alle erfinden zu einer kuriosen Frage eine glaubwürdige falsche Antwort.

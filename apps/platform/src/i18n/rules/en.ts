@@ -37,7 +37,7 @@ Then everyone votes: who drew without a clue?
 An agent who gets caught may still guess the topic.
 The agent gets 2 points for staying hidden or guessing right, otherwise everyone else gets 1 point.`,
   'herd-mentality': `Everyone secretly answers the same question. The aim is to think like the others.
-Whoever gave the most common answer gets cows, one for each player who gave it. In a tie, nobody gets any.
+Whoever gave the most common answer gets one cow each. In a tie, nobody gets one.
 If exactly one player is alone against the majority, that player gets the Pink Cow and cannot win while holding it.
 The first to reach the cow target without the Pink Cow wins.`,
   'bluff-quiz': `Everyone invents a believable wrong answer to a curious question.
