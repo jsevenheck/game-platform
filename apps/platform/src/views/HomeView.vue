@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRoute, useRouter } from 'vue-router';
 import { usePartyStore } from '../stores/party';
 import { usePartySocket } from '../composables/usePartySocket';
 import { useHomeTabs, HOME_TABS } from '../composables/useHomeTabs';
 import { useHomePartyActions } from '../composables/useHomePartyActions';
+import { normalizeInviteCode } from '../composables/inviteLink';
 import { getClientGame } from '../games';
 import HomeTabBar from '../components/home/HomeTabBar.vue';
 import BrowseTabPanel from '../components/home/BrowseTabPanel.vue';
@@ -17,6 +19,12 @@ const store = usePartyStore();
 const socket = usePartySocket();
 const { activeTab, setTab } = useHomeTabs();
 const actions = useHomePartyActions();
+const route = useRoute();
+const router = useRouter();
+
+// Arrived through an invite link: only the name is missing.
+const invitedCode = normalizeInviteCode(route.query.code);
+if (invitedCode) actions.inviteCode.value = invitedCode;
 
 const CTA_KEY = 'home.ctaDismissed';
 const ctaDismissed = ref(readCtaDismissed());
@@ -63,6 +71,16 @@ async function handleJoinRoom(payload: { inviteCode: string }): Promise<void> {
 }
 
 onMounted(() => {
+  if (route.query.code !== undefined) {
+    // Consume the code, so a reload does not overwrite one typed in later.
+    const query = { ...route.query };
+    delete query.code;
+    void router.replace({ query });
+    if (invitedCode && !actions.playerName.value.trim()) {
+      document.querySelector<HTMLInputElement>('#name')?.focus();
+    }
+  }
+
   socket.on('partyUpdate', store.applyPartyUpdate);
   socket.on('connect', actions.tryResume);
 

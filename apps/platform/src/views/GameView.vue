@@ -3,6 +3,7 @@ import { ref, computed, onMounted, onBeforeUnmount, shallowRef, watch } from 'vu
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { isTerminalResumeError, usePartyStore } from '../stores/party';
+import { joinRoute } from '../composables/inviteLink';
 import { usePartySocket } from '../composables/usePartySocket';
 import { usePartyRequests } from '../composables/usePartyRequests';
 import { getClientGame } from '../games/index';
@@ -124,7 +125,7 @@ async function loadGameComponent(retries = 2): Promise<void> {
 async function resumePartyBinding(): Promise<boolean> {
   const session = store.loadSession();
   if (!session || session.inviteCode !== props.inviteCode) {
-    await router.push('/');
+    await router.replace(joinRoute(props.inviteCode));
     return false;
   }
   const res = await request('resumeParty', {

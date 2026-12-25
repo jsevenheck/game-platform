@@ -8,6 +8,8 @@ import { usePartyRequests } from '../composables/usePartyRequests';
 import { clientGameRegistry, getClientGame, type PlatformGameMeta } from '../games/index';
 import { getCurrentLocale, SUPPORTED_LOCALES, type SupportedLocale } from '../i18n';
 import { localizeError } from '../i18n/serverError';
+import { joinRoute } from '../composables/inviteLink';
+import InviteButton from '../components/InviteButton.vue';
 import LanguageSwitcher from '../components/LanguageSwitcher.vue';
 
 const props = defineProps<{ inviteCode: string }>();
@@ -40,6 +42,22 @@ const gameInProgress = computed(
 const activeGameName = computed(() => {
   const gameId = store.party?.activeMatch?.gameId;
   return gameId ? (getClientGame(gameId)?.definition.name ?? gameId) : undefined;
+});
+
+// Tells the host why a launch would be rejected; the server stays authoritative.
+const launchHint = computed(() => {
+  const selected = store.party?.selectedGameId;
+  const game = selected ? getClientGame(selected) : undefined;
+  if (!game) return t('party.launchHintSelect');
+  const connected = store.connectedMembers.length;
+  const { minPlayers, maxPlayers, name } = game.definition;
+  if (connected < minPlayers) {
+    return t('party.launchHintPlayers', { game: name, connected, min: minPlayers });
+  }
+  if (connected > maxPlayers) {
+    return t('party.launchHintTooMany', { game: name, connected, max: maxPlayers });
+  }
+  return name;
 });
 
 /* Fallback metadata for games that have not yet defined platform visuals. */
@@ -155,7 +173,8 @@ function handlePartyKicked(): void {
 async function doResume() {
   const session = store.loadSession();
   if (!session || session.inviteCode !== props.inviteCode) {
-    router.push('/');
+    // Opened from an invite link. Replace, so Back does not bounce here again.
+    await router.replace(joinRoute(props.inviteCode));
     return;
   }
   const res = await request('resumeParty', {
@@ -270,6 +289,12 @@ onBeforeUnmount(() => {
             <span v-else class="party-online-dot" />
           </li>
         </ul>
+        <!-- Joining is only possible between matches. -->
+        <InviteButton
+          v-if="!gameInProgress"
+          class="mt-3"
+          :invite-code="store.party?.inviteCode ?? inviteCode"
+        />
       </section>
 
       <!-- Game selection (host) -->
@@ -360,15 +385,17 @@ onBeforeUnmount(() => {
       </label>
 
       <!-- Launch button (host) -->
-      <button
-        v-if="store.isHost && !gameInProgress"
-        class="ui-btn-primary party-launch-btn"
-        :disabled="!store.party?.selectedGameId || store.party.status !== 'lobby' || launching"
-        @click="handleLaunch"
-      >
-        <span v-if="launching" class="party-launching-dot" />
-        {{ launching ? t('party.launching') : t('party.launch') }}
-      </button>
+      <div v-if="store.isHost && !gameInProgress" class="party-launch-bar">
+        <p class="party-launch-hint" aria-live="polite">{{ launchHint }}</p>
+        <button
+          class="ui-btn-primary party-launch-btn"
+          :disabled="!store.party?.selectedGameId || store.party.status !== 'lobby' || launching"
+          @click="handleLaunch"
+        >
+          <span v-if="launching" class="party-launching-dot" />
+          {{ launching ? t('party.launching') : t('party.launch') }}
+        </button>
+      </div>
     </main>
   </div>
 </template>
@@ -612,6 +639,24 @@ onBeforeUnmount(() => {
 
 .party-content-locale-select {
   max-width: 14rem;
+}
+
+/* Stays reachable: with ten games the host would otherwise scroll past all of them. */
+.party-launch-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 20; /* above the z-10 icons of the game cards */
+  margin: 0 -1rem;
+  padding: 0.625rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+  background: var(--color-canvas);
+  border-top: 1px solid var(--color-border);
+}
+
+.party-launch-hint {
+  margin-bottom: 0.5rem;
+  font-size: 0.8rem;
+  text-align: center;
+  color: var(--color-muted);
 }
 
 .party-launch-btn {
