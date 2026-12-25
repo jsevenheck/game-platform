@@ -72,6 +72,7 @@ Handler responsibilities:
 - `Lobby.vue`: room view and host controls
 - `TeamSetup.vue`: host-managed match settings plus self-service team and role assignment
 - `GamePlay.vue`: board-first active game, selected-card reveal action, and expandable rosters/history/host controls
+- `TeamRosterPanel.vue`: players and roles of one team
 - `GameBoard.vue` and `CardCell.vue`: board rendering, shared card focus marker, and guesses
 - `SignalInput.vue`: Director clue entry
 - `TurnIndicator.vue`: current-team instruction and remaining-card scoreboard

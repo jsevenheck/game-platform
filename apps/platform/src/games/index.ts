@@ -181,6 +181,54 @@ export const clientGameRegistry: PlatformGameModule[] = [
     },
     loadClient: () => import('@krakelpost-ui/PlatformAdapter.vue'),
   },
+  {
+    definition: {
+      id: 'fingerzeig',
+      name: 'Fingerzeig',
+      minPlayers: 3,
+      maxPlayers: 20,
+    },
+    platformMeta: {
+      icon: '👉',
+      gradFrom: '#701a75',
+      gradTo: '#1f0a22',
+      description: 'Point at whoever fits best — and guess where the group will point',
+      category: 'Party · Majority',
+    },
+    loadClient: () => import('@fingerzeig-ui/PlatformAdapter.vue'),
+  },
+  {
+    definition: {
+      id: 'peilung',
+      name: 'Peilung',
+      minPlayers: 2,
+      maxPlayers: 12,
+    },
+    platformMeta: {
+      icon: '🧭',
+      gradFrom: '#1e3a8a',
+      gradTo: '#0a1024',
+      description: 'One hint, one scale: find the hidden spot between two opposites',
+      category: 'Co-op · Hints',
+    },
+    loadClient: () => import('@peilung-ui/PlatformAdapter.vue'),
+  },
+  {
+    definition: {
+      id: 'wortsperre',
+      name: 'Wortsperre',
+      minPlayers: 4,
+      maxPlayers: 16,
+    },
+    platformMeta: {
+      icon: '🚫',
+      gradFrom: '#064e3b',
+      gradTo: '#04140f',
+      description: 'Explain the word to your team without using the forbidden ones',
+      category: 'Teams · Words',
+    },
+    loadClient: () => import('@wortsperre-ui/PlatformAdapter.vue'),
+  },
 ];
 export function getClientGame(gameId: string): PlatformGameModule | undefined {
   return clientGameRegistry.find((g) => g.definition.id === gameId);

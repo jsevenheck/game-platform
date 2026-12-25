@@ -71,6 +71,10 @@ async function drawLine(page: Page, y = 0.5): Promise<void> {
   await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * (y - 0.2), { steps: 5 });
   await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * y, { steps: 5 });
   await page.mouse.up();
+  // The finished stroke is simplified and repainted in the next frame.
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+  );
 }
 
 async function passText(page: Page, text: string): Promise<void> {

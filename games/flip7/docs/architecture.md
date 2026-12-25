@@ -23,11 +23,10 @@ lobby ──startGame──► playing ──winner──► ended ──playAga
      - `action` → `openPendingAction`; auto-resolves when only one eligible target
    - **stay** → `playerStay` sets status `stayed`, advance turn
 3. Pending action: drawer calls `chooseActionTarget`. Server validates and resolves:
-   - All implemented action cards may target any `active` player, including the drawer.
-   - If the drawer is the only active player left, the action auto-resolves on that player.
+   - Freeze and Flip Three may target any `active` player, including the drawer. If the drawer is the only active player left, the action auto-resolves on that player.
    - `freeze` → target status = `stayed`
    - `flipThree` → target gets 3 forced draws (they emit `hit` for each); current turn switches to target, then play continues after the player who drew the card
-   - `secondChance` → target gains the bust-protection token (or advances if already held)
+   - `secondChance` → the drawer keeps it unless they already hold one. Then it goes to another active player without one: the drawer chooses, a single candidate gets it automatically, and with no candidate it is discarded
 4. Round ends when:
    - All players are `stayed` or `busted` (`roundEndReason = 'allDone'`)
    - A player collects 7 unique number cards (`roundEndReason = 'flip7'`) → instant end + Flip 7 bonus

@@ -16,8 +16,20 @@ A real-time multiplayer party game platform built as a single **pnpm workspace m
 | **Herd Mentality** | 4-20    | 8 rounds (1-20)        | Secret majority answers, cows and the Pink Cow                                  |
 | **Bluff Quiz**     | 3-10    | 5 rounds (1-15)        | Invent believable wrong answers and find the real one among them                |
 | **Krakelpost**     | 4-12    | one chain per player   | Pass sentences around as drawings and descriptions, then reveal every chain     |
+| **Fingerzeig**     | 3-20    | 8 rounds (3-20)        | "Who is most likely to …?" Point at someone in secret; the majority scores      |
+| **Peilung**        | 2-12    | 1 hint each (1-3)      | Give a hint for a secret spot on a scale; play together or against each other   |
+| **Wortsperre**     | 4-16    | 2 rounds (1-3)         | Explain words to your team against the clock without the forbidden words        |
 
 Every game folder has its own `README.md` and `docs/` (`api.md`, `architecture.md`).
+
+## Party Features
+
+- **Invite link** to share or copy; it opens the join form with the code filled in
+- **Public lobbies:** the host can list a party on the home screen
+- **English and German**, chosen per player; the host picks the content language of a match
+- **Rules** for every game, in the party lobby and during a match
+- **Reconnect** after a page reload or a short connection loss
+- The host can **remove players** in the lobby; guests can **ask for another round** after a match
 
 ## Tech Stack
 
@@ -38,9 +50,11 @@ apps/platform/               <- the only deployable app
     party/                   <- party lifecycle (create, join, launch, return)
     registry/                <- game server module registry
   src/
-    router/                  <- Vue Router (/, /party/:code, /party/:code/game/:gameId)
+    components/              <- shared components (rules, invite, language, replay wish)
+    i18n/                    <- UI texts and game rules (en, de)
+    router/                  <- Vue Router (/, /party/:code, /party/:code/game/:gameId, /admin)
     stores/                  <- Pinia party store
-    views/                   <- HomeView, PartyView, GameView
+    views/                   <- HomeView, PartyView, GameView, AdminView
     games/                   <- client-side game registry (dynamic imports)
 
 games/{game}/                <- internal source modules (not standalone)
@@ -68,7 +82,7 @@ pnpm install          # install all dependencies
 pnpm dev              # start platform (server on :3000 + client on :5173)
 ```
 
-Open `http://localhost:5173` in your browser. Create a party, share the invite code, and launch a game.
+Open `http://localhost:5173` in your browser. Create a party, share the invite link or code, and launch a game.
 
 ## Logging
 
@@ -118,7 +132,7 @@ pnpm dev                  # start dev server (Express + Vite HMR)
 pnpm build                # build client + server for production
 pnpm start                # run production build
 
-pnpm test                 # run all unit tests (Vitest, all 10 game projects)
+pnpm test                 # run all unit tests (Vitest, all 13 game projects)
 pnpm test:blackout        # run Blackout tests only
 pnpm test:imposter        # run Imposter tests only
 pnpm test:secret-signals  # run Secret Signals tests only
@@ -129,11 +143,15 @@ pnpm test:kritzelagent    # run Kritzelagent tests only
 pnpm test:herd-mentality  # run Herd Mentality tests only
 pnpm test:bluff-quiz      # run Bluff Quiz tests only
 pnpm test:krakelpost      # run Krakelpost tests only
+pnpm test:fingerzeig      # run Fingerzeig tests only
+pnpm test:peilung         # run Peilung tests only
+pnpm test:wortsperre      # run Wortsperre tests only
 pnpm test:e2e             # run Playwright E2E tests (starts server automatically)
 
 pnpm lint                 # ESLint across all source (zero warnings)
 pnpm lint:platform        # ESLint for apps/ only
 pnpm lint:<game>          # ESLint for one game, e.g. pnpm lint:flip7
+pnpm lint:games           # ESLint for all games
 pnpm lint:fix             # auto-fix lint issues
 pnpm format               # Prettier across all source
 pnpm format:check         # check formatting without writing

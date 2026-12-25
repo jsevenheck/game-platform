@@ -1,3 +1,4 @@
+import { rulesDe } from '../rules/de';
 import type { MessageSchema } from './en';
 
 export const de: MessageSchema = {
@@ -84,9 +85,23 @@ export const de: MessageSchema = {
     contentLanguage: 'Inhaltssprache',
     contentLanguageHint:
       'Fragen, Wörter und Themen erscheinen für alle in dieser Sprache. Die Oberflächensprache wählt jeder Spieler selbst.',
+    invite: 'Freunde einladen',
+    inviteText: 'Komm in meine Runde, der Code ist {code}:',
+    inviteCopied: 'Link kopiert ✓',
+    inviteManual: 'Teile diesen Link:',
     launch: 'Spiel starten',
+    launchHintSelect: 'Wähle ein Spiel aus, um zu starten.',
+    launchHintPlayers: '{game} braucht mindestens {min} Spieler ({connected} online).',
+    launchHintTooMany: '{game} erlaubt höchstens {max} Spieler ({connected} online).',
     launching: 'Startet…',
     removed: 'Du wurdest aus der Runde entfernt.',
+    kick: 'Entfernen',
+    kickPlayer: '{name} entfernen',
+    kickTitle: '{name} entfernen?',
+    kickDescription:
+      'Die Person verlässt die Party sofort. Mit dem Party-Code könnte sie wieder beitreten.',
+    kickConfirm: 'Aus der Party entfernen',
+    cancel: 'Abbrechen',
   },
   gameView: {
     leave: 'Verlassen',
@@ -118,7 +133,16 @@ export const de: MessageSchema = {
     prompt: 'Wie soll es für die Party weitergehen?',
     waiting: 'Warte auf die Entscheidung des Hosts…',
     hostOnly: 'Warte darauf, dass der Host entscheidet, wie es weitergeht.',
+    wish: 'Nochmal spielen!',
+    wishes: 'Möchten nochmal spielen: {names}',
   },
+  rulesDialog: {
+    open: 'Regeln',
+    openFor: 'Regeln für {game}',
+    title: 'So geht {game}',
+    close: 'Alles klar',
+  },
+  rules: rulesDe,
   games: {
     blackout: {
       description: 'Ein Wortspiel voller Täuschung und Dunkelheit',
@@ -157,8 +181,22 @@ export const de: MessageSchema = {
       description: 'Schreiben, zeichnen, beschreiben und staunen, was vom Satz übrig bleibt',
       category: 'Zeichnen · Stille Post',
     },
+    fingerzeig: {
+      description: 'Zeig auf die Person, die am besten passt — und ahne, auf wen alle zeigen',
+      category: 'Party · Mehrheit',
+    },
+    peilung: {
+      description: 'Ein Hinweis, eine Skala: Findet die geheime Stelle zwischen zwei Gegensätzen',
+      category: 'Koop · Hinweise',
+    },
+    wortsperre: {
+      description: 'Erkläre deinem Team den Begriff, ohne die verbotenen Wörter zu benutzen',
+      category: 'Teams · Wörter',
+    },
   },
   errors: {
+    only_the_host_can_remove_players: 'Nur der Host kann Personen entfernen.',
+    you_cannot_remove_yourself: 'Du kannst dich nicht selbst entfernen.',
     already_in_a_party:
       'Verlasse zuerst deine aktuelle Party, bevor du einer anderen beitrittst oder eine neue erstellst.',
     request_timed_out:
@@ -221,6 +259,7 @@ export const de: MessageSchema = {
     cannot_submit_guess_in_phase_x: 'Eine Schätzung kann in dieser Phase nicht abgegeben werden.',
     cannot_reveal_in_phase_x: 'Das Auflösen ist in dieser Phase nicht möglich.',
     cannot_advance_in_phase_x: 'Weiter geht es in dieser Phase nicht.',
+    cannot_skip_waiting_in_phase_x: 'Weiter geht es in dieser Phase nicht.',
     cannot_restart_in_phase_x: 'Ein Neustart ist in dieser Phase nicht möglich.',
     cannot_answer_in_phase_x: 'Antworten ist in dieser Phase nicht möglich.',
     cannot_submit_stroke_in_phase_x: 'Zeichnen ist in dieser Phase nicht möglich.',

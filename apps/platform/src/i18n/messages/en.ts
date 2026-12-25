@@ -1,3 +1,4 @@
+import { rulesEn } from '../rules/en';
 export const en = {
   language: {
     label: 'Language',
@@ -82,9 +83,22 @@ export const en = {
     contentLanguage: 'Content language',
     contentLanguageHint:
       'Questions, words and topics use this language for everyone. Each player picks their own interface language.',
+    invite: 'Invite friends',
+    inviteText: 'Join my party with the code {code}:',
+    inviteCopied: 'Link copied ✓',
+    inviteManual: 'Share this link:',
     launch: 'Launch Game',
+    launchHintSelect: 'Pick a game to launch.',
+    launchHintPlayers: '{game} needs at least {min} players ({connected} online).',
+    launchHintTooMany: '{game} allows at most {max} players ({connected} online).',
     launching: 'Launching…',
     removed: 'You were removed from the party.',
+    kick: 'Remove',
+    kickPlayer: 'Remove {name}',
+    kickTitle: 'Remove {name}?',
+    kickDescription: 'They leave the party right away. With the party code they could join again.',
+    kickConfirm: 'Remove from party',
+    cancel: 'Cancel',
   },
   gameView: {
     leave: 'Leave',
@@ -116,7 +130,16 @@ export const en = {
     prompt: 'What should happen next for the party?',
     waiting: 'Waiting for the host to decide…',
     hostOnly: 'Waiting for the host to choose what happens next.',
+    wish: 'Play again!',
+    wishes: 'Want to play again: {names}',
   },
+  rulesDialog: {
+    open: 'Rules',
+    openFor: 'Rules for {game}',
+    title: 'How to play {game}',
+    close: 'Got it',
+  },
+  rules: rulesEn,
   games: {
     blackout: {
       description: 'A word game of deception and darkness',
@@ -155,8 +178,22 @@ export const en = {
       description: 'Write, draw, describe and see what is left of your sentence',
       category: 'Drawing · Telephone',
     },
+    fingerzeig: {
+      description: 'Point at whoever fits best — and guess where the group will point',
+      category: 'Party · Majority',
+    },
+    peilung: {
+      description: 'One hint, one scale: find the hidden spot between two opposites',
+      category: 'Co-op · Hints',
+    },
+    wortsperre: {
+      description: 'Explain the word to your team without using the forbidden ones',
+      category: 'Teams · Words',
+    },
   },
   errors: {
+    only_the_host_can_remove_players: 'Only the host can remove players.',
+    you_cannot_remove_yourself: 'You cannot remove yourself.',
     request_timed_out: 'The server did not respond. Check your connection and try again.',
     invalid_request: 'Invalid request',
     invalid_player_name: 'Invalid player name',
@@ -215,6 +252,8 @@ export const en = {
     cannot_submit_guess_in_phase_x: 'This is not possible in the current phase (submit a guess).',
     cannot_reveal_in_phase_x: 'This is not possible in the current phase (reveal).',
     cannot_advance_in_phase_x: 'This is not possible in the current phase (advance).',
+    cannot_skip_waiting_in_phase_x:
+      'This is not possible in the current phase (continue without waiting).',
     cannot_restart_in_phase_x: 'This is not possible in the current phase (restart).',
     cannot_answer_in_phase_x: 'This is not possible in the current phase (answer).',
     cannot_submit_stroke_in_phase_x: 'This is not possible in the current phase (draw).',

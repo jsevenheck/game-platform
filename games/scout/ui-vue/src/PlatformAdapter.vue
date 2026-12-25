@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import GameApp from './App.vue';
+import ReplayWish from '@platform/components/ReplayWish.vue';
 import { useModalDialog } from '@platform/composables/useModalDialog';
 
 defineProps<{
@@ -53,6 +54,7 @@ useModalDialog(dialogRef);
             <p class="text-lg font-semibold text-foreground">
               {{ t('replay.title') }}
             </p>
+            <ReplayWish />
             <button class="ui-btn-primary btn-scout" type="button" @click="onReplayGame?.()">
               {{ t('replay.playAgain') }}
             </button>
@@ -63,9 +65,12 @@ useModalDialog(dialogRef);
               {{ actionError }}
             </p>
           </template>
-          <p v-else class="text-sm text-muted-foreground">
-            {{ t('replay.waiting') }}
-          </p>
+          <template v-else>
+            <p class="text-sm text-muted-foreground">
+              {{ t('replay.waiting') }}
+            </p>
+            <ReplayWish />
+          </template>
         </div>
       </div>
     </Transition>

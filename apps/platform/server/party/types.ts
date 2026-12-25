@@ -23,6 +23,8 @@ export interface PartyMatch {
   startedAt: number;
   /** Content language, taken from the host's UI language when the match starts. */
   locale?: MatchLocale;
+  /** Players who asked the host for another round; a new match starts without any. */
+  replayWishes?: string[];
 }
 
 export interface PartySession {

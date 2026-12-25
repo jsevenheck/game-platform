@@ -72,6 +72,20 @@ export function getRoomBySession(sessionId: string): ServerRoom | undefined {
   return roomCode ? roomsByCode.get(roomCode) : undefined;
 }
 
+export interface RoomStoreSnapshot {
+  roomCount: number;
+  connectedPlayers: number;
+}
+
+/** Room and player counts for the Prometheus gauges. */
+export function getRoomSnapshot(): RoomStoreSnapshot {
+  let connectedPlayers = 0;
+  for (const room of roomsByCode.values()) {
+    connectedPlayers += room.players.filter((player) => player.connected).length;
+  }
+  return { roomCount: roomsByCode.size, connectedPlayers };
+}
+
 export function attachPlayerToRoom(
   room: ServerRoom,
   playerName: string,

@@ -1,8 +1,11 @@
 import { resolve } from 'node:path';
+import vue from '@vitejs/plugin-vue';
 
 const GAMES_ROOT = resolve(__dirname, 'games');
 
 export const platformProject = {
+  // Component tests import .vue files.
+  plugins: [vue()],
   test: {
     name: 'platform',
     include: ['apps/platform/__tests__/**/*.test.ts'],
@@ -142,6 +145,45 @@ export const krakelpostProject = {
   },
 };
 
+export const fingerzeigProject = {
+  resolve: {
+    alias: [{ find: '@shared', replacement: resolve(GAMES_ROOT, 'fingerzeig/core/src') }],
+  },
+  test: {
+    name: 'fingerzeig',
+    include: ['games/fingerzeig/__tests__/**/*.test.ts'],
+    environment: 'node',
+    globals: true,
+    clearMocks: true,
+  },
+};
+
+export const peilungProject = {
+  resolve: {
+    alias: [{ find: '@shared', replacement: resolve(GAMES_ROOT, 'peilung/core/src') }],
+  },
+  test: {
+    name: 'peilung',
+    include: ['games/peilung/__tests__/**/*.test.ts'],
+    environment: 'node',
+    globals: true,
+    clearMocks: true,
+  },
+};
+
+export const wortsperreProject = {
+  resolve: {
+    alias: [{ find: '@shared', replacement: resolve(GAMES_ROOT, 'wortsperre/core/src') }],
+  },
+  test: {
+    name: 'wortsperre',
+    include: ['games/wortsperre/__tests__/**/*.test.ts'],
+    environment: 'node',
+    globals: true,
+    clearMocks: true,
+  },
+};
+
 export const allProjects = [
   platformProject,
   blackoutProject,
@@ -154,4 +196,7 @@ export const allProjects = [
   herdMentalityProject,
   bluffQuizProject,
   krakelpostProject,
+  fingerzeigProject,
+  peilungProject,
+  wortsperreProject,
 ];

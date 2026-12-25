@@ -16,6 +16,20 @@ Reconnect-Logik.
 **Workaround:** Den Admin-Kick in einem aktiven Match als „Kick und Match beenden“ behandeln.
 Wenn die übrigen Spieler weiterspielen sollen, starten sie aus der Lobby ein neues Match.
 
+## Host kann Personen nur in der Lobby entfernen
+
+**Betroffen:** Party-Lobby
+
+**Aktuelles Verhalten:** Der Host kann andere nur entfernen, solange kein Match läuft. Wer
+entfernt wurde und den Party-Code noch kennt, kann als neues Mitglied wieder beitreten.
+
+**Grund:** Im laufenden Match gilt dieselbe Einschränkung wie beim Admin-Kick (siehe oben).
+Eine Sperre gibt es nicht, weil die Plattform keine Konten kennt und ein neuer Browser sie
+umgehen würde.
+
+**Workaround:** Zurück zur Lobby und dort entfernen. Kommt die Person wieder, eine neue Party
+mit neuem Code eröffnen.
+
 ## Neustart und Deployment beenden laufende Partys
 
 **Betroffen:** alle Partys und Matches

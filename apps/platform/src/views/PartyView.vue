@@ -8,7 +8,11 @@ import { usePartyRequests } from '../composables/usePartyRequests';
 import { clientGameRegistry, getClientGame, type PlatformGameMeta } from '../games/index';
 import { getCurrentLocale, SUPPORTED_LOCALES, type SupportedLocale } from '../i18n';
 import { localizeError } from '../i18n/serverError';
+import { joinRoute } from '../composables/inviteLink';
+import InviteButton from '../components/InviteButton.vue';
 import LanguageSwitcher from '../components/LanguageSwitcher.vue';
+import RulesButton from '../components/RulesButton.vue';
+import { useModalDialog } from '../composables/useModalDialog';
 
 const props = defineProps<{ inviteCode: string }>();
 const { t, te, locale } = useI18n();
@@ -40,6 +44,22 @@ const gameInProgress = computed(
 const activeGameName = computed(() => {
   const gameId = store.party?.activeMatch?.gameId;
   return gameId ? (getClientGame(gameId)?.definition.name ?? gameId) : undefined;
+});
+
+// Tells the host why a launch would be rejected; the server stays authoritative.
+const launchHint = computed(() => {
+  const selected = store.party?.selectedGameId;
+  const game = selected ? getClientGame(selected) : undefined;
+  if (!game) return t('party.launchHintSelect');
+  const connected = store.connectedMembers.length;
+  const { minPlayers, maxPlayers, name } = game.definition;
+  if (connected < minPlayers) {
+    return t('party.launchHintPlayers', { game: name, connected, min: minPlayers });
+  }
+  if (connected > maxPlayers) {
+    return t('party.launchHintTooMany', { game: name, connected, max: maxPlayers });
+  }
+  return name;
 });
 
 /* Fallback metadata for games that have not yet defined platform visuals. */
@@ -90,6 +110,23 @@ async function handleLaunch() {
   });
   if (!res) return;
   launching.value = false;
+  if (!res.ok) error.value = res.error;
+}
+
+const kickTarget = ref<{ playerId: string; name: string } | null>(null);
+const kicking = ref(false);
+const kickDialogRef = ref<HTMLElement | null>(null);
+useModalDialog(kickDialogRef, { onEscape: () => (kickTarget.value = null) });
+const canKick = computed(() => store.isHost && store.party?.status === 'lobby');
+
+async function handleKick() {
+  if (!kickTarget.value || kicking.value) return;
+  kicking.value = true;
+  error.value = '';
+  const res = await request('kickMember', { targetPlayerId: kickTarget.value.playerId });
+  if (!res) return;
+  kicking.value = false;
+  kickTarget.value = null;
   if (!res.ok) error.value = res.error;
 }
 
@@ -155,7 +192,8 @@ function handlePartyKicked(): void {
 async function doResume() {
   const session = store.loadSession();
   if (!session || session.inviteCode !== props.inviteCode) {
-    router.push('/');
+    // Opened from an invite link. Replace, so Back does not bounce here again.
+    await router.replace(joinRoute(props.inviteCode));
     return;
   }
   const res = await request('resumeParty', {
@@ -268,8 +306,24 @@ onBeforeUnmount(() => {
             >
             <span v-if="!member.connected" class="party-away-badge">{{ t('party.away') }}</span>
             <span v-else class="party-online-dot" />
+            <button
+              v-if="canKick && member.playerId !== store.playerId"
+              class="party-kick-btn"
+              type="button"
+              :aria-label="t('party.kickPlayer', { name: member.name })"
+              data-testid="party-kick"
+              @click="kickTarget = { playerId: member.playerId, name: member.name }"
+            >
+              {{ t('party.kick') }}
+            </button>
           </li>
         </ul>
+        <!-- Joining is only possible between matches. -->
+        <InviteButton
+          v-if="!gameInProgress"
+          class="mt-3"
+          :invite-code="store.party?.inviteCode ?? inviteCode"
+        />
       </section>
 
       <!-- Game selection (host) -->
@@ -321,6 +375,7 @@ onBeforeUnmount(() => {
           }}
         </p>
         <p class="party-waiting-label">{{ t('party.waitingForHost') }}</p>
+        <RulesButton :game-id="store.party.selectedGameId" class="ui-btn-secondary mt-4" />
       </section>
 
       <Transition name="fade">
@@ -360,16 +415,62 @@ onBeforeUnmount(() => {
       </label>
 
       <!-- Launch button (host) -->
-      <button
-        v-if="store.isHost && !gameInProgress"
-        class="ui-btn-primary party-launch-btn"
-        :disabled="!store.party?.selectedGameId || store.party.status !== 'lobby' || launching"
-        @click="handleLaunch"
-      >
-        <span v-if="launching" class="party-launching-dot" />
-        {{ launching ? t('party.launching') : t('party.launch') }}
-      </button>
+      <div v-if="store.isHost && !gameInProgress" class="party-launch-bar">
+        <div class="party-launch-info">
+          <p class="party-launch-hint" aria-live="polite">{{ launchHint }}</p>
+          <RulesButton
+            v-if="store.party?.selectedGameId"
+            :game-id="store.party.selectedGameId"
+            variant="link"
+          />
+        </div>
+        <button
+          class="ui-btn-primary party-launch-btn"
+          :disabled="!store.party?.selectedGameId || store.party.status !== 'lobby' || launching"
+          @click="handleLaunch"
+        >
+          <span v-if="launching" class="party-launching-dot" />
+          {{ launching ? t('party.launching') : t('party.launch') }}
+        </button>
+      </div>
     </main>
+
+    <Transition name="fade">
+      <div v-if="kickTarget" class="ui-overlay">
+        <div
+          ref="kickDialogRef"
+          class="ui-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="party-kick-title"
+          aria-describedby="party-kick-desc"
+        >
+          <h2 id="party-kick-title" class="party-kick-title">
+            {{ t('party.kickTitle', { name: kickTarget.name }) }}
+          </h2>
+          <p id="party-kick-desc" class="party-kick-desc">{{ t('party.kickDescription') }}</p>
+          <div class="flex flex-col gap-3">
+            <button
+              class="ui-btn-danger"
+              type="button"
+              :disabled="kicking"
+              data-testid="party-kick-confirm"
+              @click="handleKick"
+            >
+              {{ t('party.kickConfirm') }}
+            </button>
+            <button
+              class="ui-btn-secondary"
+              type="button"
+              data-autofocus
+              @click="kickTarget = null"
+            >
+              {{ t('party.cancel') }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </Transition>
   </div>
 </template>
 
@@ -510,6 +611,39 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
 }
 
+.party-kick-btn {
+  flex: none;
+  min-height: 2.75rem;
+  margin: -0.5rem -0.5rem -0.5rem 0;
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-muted-foreground);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.party-kick-btn:hover {
+  color: var(--color-danger);
+}
+
+.party-kick-title {
+  margin-bottom: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.party-kick-desc {
+  margin-bottom: 1.5rem;
+  color: var(--color-muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
 /* ── Game cards ── */
 .game-card-name {
   font-size: 0.9375rem;
@@ -612,6 +746,32 @@ onBeforeUnmount(() => {
 
 .party-content-locale-select {
   max-width: 14rem;
+}
+
+/* Stays reachable: without it the host would otherwise scroll past all of them. */
+.party-launch-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 20; /* above the z-10 icons of the game cards */
+  margin: 0 -1rem;
+  padding: 0.625rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+  background: var(--color-canvas);
+  border-top: 1px solid var(--color-border);
+}
+
+.party-launch-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 0.5rem;
+  min-height: 2.25rem;
+}
+
+.party-launch-hint {
+  font-size: 0.8rem;
+  text-align: center;
+  color: var(--color-muted);
 }
 
 .party-launch-btn {

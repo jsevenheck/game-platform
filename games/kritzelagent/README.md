@@ -7,7 +7,7 @@ one player receives only the category and must infer the secret topic.
 ## Quick reference
 
 - **Players:** 5–12
-- **Default rounds:** 5
+- **Rounds:** 5 by default; the host can choose 1–12
 - **Socket namespace:** `/g/kritzelagent`
 - **Phases:** `lobby → drawing → voting → agentGuess → reveal → drawing`; after the last round, `ended`
 - **Drawing:** one continuous stroke per turn; longer gestures are geometrically simplified to at most 80 transmitted points, retaining endpoints and meaningful excursions
@@ -28,7 +28,8 @@ runtime.
    strokes are broadcast after validation; taps do not consume a turn.
 4. After two scheduled slots per participant (including forfeited slots), connected
    eligible players vote for a suspect.
-5. If the agent leads the vote, only that player receives the topic guess form.
+5. If the agent alone leads the vote, only that player receives the topic guess form.
+   A tie at the top does not catch the agent.
 6. The server reveals the agent, topic, vote counts, outcome, and score delta.
 
 Round participation is frozen to the connected players at round start. Each

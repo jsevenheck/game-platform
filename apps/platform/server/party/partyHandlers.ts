@@ -91,6 +91,14 @@ interface PartyClientToServerEvents {
     cb: (res: { ok: true } | { ok: false; error: string }) => void
   ) => void;
   ackReturnedToLobby: (data: { playerId: string }) => void;
+  wantReplay: (
+    data: Record<string, never>,
+    cb: (res: { ok: true } | { ok: false; error: string }) => void
+  ) => void;
+  kickMember: (
+    data: { targetPlayerId: string },
+    cb: (res: { ok: true } | { ok: false; error: string }) => void
+  ) => void;
   listJoinableParties: (cb: (res: JoinableListResponse) => void) => void;
   subscribeJoinableParties: () => void;
   unsubscribeJoinableParties: () => void;
@@ -107,6 +115,7 @@ type SetPartyPublicResponse = { ok: true; isPublic: boolean } | { ok: false; err
 
 interface PartyServerToClientEvents {
   partyUpdate: (partyView: ReturnType<typeof partyToView>) => void;
+  partyKicked: (data: { reason: string }) => void;
   joinablePartiesUpdate: (parties: JoinablePartyView[]) => void;
 }
 
@@ -936,6 +945,84 @@ export function registerPartyHandlers(io: Server): void {
       } catch (err) {
         instrumentation.finishError();
         socketLogger.error({ err: toLoggableError(err) }, 'ackReturnedToLobby failed unexpectedly');
+      }
+    });
+
+    /** A guest asks for another round. Only a signal: replaying stays the host's decision. */
+    socket.on('wantReplay', (_data, cb) => {
+      const instrumentation = startSocketHandlerInstrumentation('/party', 'wantReplay');
+      const respond = instrumentation.wrapCallback(cb);
+      try {
+        const party = getPartyBySocket(socket.id);
+        const actor =
+          party && Array.from(party.members.values()).find((m) => m.socketId === socket.id);
+        if (!party || !actor) return respond({ ok: false, error: 'Not in a party' });
+        if (party.status !== 'in-match' || !party.activeMatch) {
+          return respond({ ok: false, error: 'No active match to replay' });
+        }
+
+        const wishes = party.activeMatch.replayWishes ?? [];
+        if (!wishes.includes(actor.playerId)) {
+          party.activeMatch.replayWishes = [...wishes, actor.playerId];
+          broadcastParty(io, party);
+        }
+        respond({ ok: true });
+      } catch (err) {
+        instrumentation.finishError();
+        socketLogger.error({ err: toLoggableError(err) }, 'wantReplay failed unexpectedly');
+        respond({ ok: false, error: 'Internal error' });
+      }
+    });
+
+    /**
+     * Lobby only: no game can drop a single player from a running match (see
+     * docs/known-issues.md).
+     */
+    socket.on('kickMember', (data, cb) => {
+      const instrumentation = startSocketHandlerInstrumentation('/party', 'kickMember');
+      const respond = instrumentation.wrapCallback(cb);
+      try {
+        const targetPlayerId = readString(data?.targetPlayerId);
+        if (!targetPlayerId) return respond({ ok: false, error: 'Invalid request' });
+        const party = getPartyBySocket(socket.id);
+        if (!party) return respond({ ok: false, error: 'Not in a party' });
+        const actor = Array.from(party.members.values()).find((m) => m.socketId === socket.id);
+        if (!actor || actor.playerId !== party.hostPlayerId) {
+          socketLogger.warn(
+            { partyId: party.partyId, playerId: actor?.playerId },
+            'kickMember rejected: actor is not party host'
+          );
+          return respond({ ok: false, error: 'Only the host can remove players' });
+        }
+        if (party.status !== 'lobby') {
+          return respond({ ok: false, error: 'Party is not in lobby' });
+        }
+        if (targetPlayerId === actor.playerId) {
+          return respond({ ok: false, error: 'You cannot remove yourself' });
+        }
+        const target = party.members.get(targetPlayerId);
+        // Someone who left a moment ago is gone either way.
+        if (!target) return respond({ ok: true });
+
+        party.members.delete(targetPlayerId);
+        if (party.ownerPlayerId === targetPlayerId) party.ownerPlayerId = actor.playerId;
+        if (target.socketId) {
+          unregisterSocket(target.socketId);
+          const targetSocket = nsp.sockets.get(target.socketId);
+          targetSocket?.leave(party.partyId);
+          targetSocket?.emit('partyKicked', { reason: 'You were removed from the party.' });
+        }
+
+        broadcastPartyAndLobbies(io, party);
+        socketLogger.info(
+          { partyId: party.partyId, playerId: actor.playerId, targetPlayerId },
+          'host removed a player from the party'
+        );
+        respond({ ok: true });
+      } catch (err) {
+        instrumentation.finishError();
+        socketLogger.error({ err: toLoggableError(err) }, 'kickMember failed unexpectedly');
+        respond({ ok: false, error: 'Internal error' });
       }
     });
 

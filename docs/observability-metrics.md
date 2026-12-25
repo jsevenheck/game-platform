@@ -16,7 +16,7 @@ This document defines the platform Prometheus metrics contract for the HTTP `/me
 
 ### Endpoint expectations
 
-- The handler should return all platform process metrics in a single payload.
+- The handler should return all platform process metrics, including the Node.js default metrics, in a single payload.
 - Scrapes should be safe to run every 15s.
 - Endpoint must never include secrets or user payload fields.
 - Label values must use normalized IDs (for example `game_id=\"blackout\"`) rather than user-controlled strings.
@@ -40,12 +40,12 @@ Metric names use the `platform_` prefix and Prometheus naming conventions (`_tot
 
 ### Party lifecycle
 
-| Metric                             | Type    | Labels                      | Description                                                                                                                                                                                                                                                                                                                                |
-| ---------------------------------- | ------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `platform_parties_active`          | Gauge   | _none_                      | Current number of active parties in memory.                                                                                                                                                                                                                                                                                                |
-| `platform_party_members_connected` | Gauge   | _none_                      | Current number of connected party members.                                                                                                                                                                                                                                                                                                 |
-| `platform_public_lobbies`          | Gauge   | _none_                      | Current number of publicly listed joinable lobbies (host opt-in, lobby status, >0 connected members). Process-local/in-memory.                                                                                                                                                                                                             |
-| `platform_party_lifecycle_total`   | Counter | `event`, `result`, `reason` | Unified party lifecycle counter. `event` values include `createParty`, `joinParty`, `resumeParty`, `launchGame`, `returnToLobby`, `selectGame`, `setPartyPublic`, `listJoinableParties`, and others. `listJoinableParties` uses `reason='rate_limited'`; `setPartyPublic` uses `reason='not_host'`, `'stale_client'`, `'invalid_request'`. |
+| Metric                             | Type    | Labels                      | Description                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ---------------------------------- | ------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `platform_parties_active`          | Gauge   | _none_                      | Current number of active parties in memory.                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `platform_party_members_connected` | Gauge   | _none_                      | Current number of connected party members.                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `platform_public_lobbies`          | Gauge   | _none_                      | Current number of publicly listed joinable lobbies (host opt-in, lobby status, >0 connected members). Process-local/in-memory.                                                                                                                                                                                                                                                                                                                |
+| `platform_party_lifecycle_total`   | Counter | `event`, `result`, `reason` | Party lifecycle counter for `createParty`, `joinParty`, `resumeParty`, `leaveParty`, `setPartyPublic` and `listJoinableParties`. Every other party event (`selectGame`, `launchGame`, `replayGame`, `returnToLobby`, `wantReplay`, `kickMember`, …) is only counted in `platform_socket_handler_total`. `listJoinableParties` uses `reason='rate_limited'`; `setPartyPublic` uses `reason='not_host'`, `'stale_client'`, `'invalid_request'`. |
 
 ### Match/game lifecycle
 
@@ -53,6 +53,8 @@ Metric names use the `platform_` prefix and Prometheus naming conventions (`_tot
 | --------------------------------- | ----- | --------- | -------------------------------------------- |
 | `platform_match_active`           | Gauge | `game_id` | Current number of active game rooms by game. |
 | `platform_room_players_connected` | Gauge | `game_id` | Current connected room players by game.      |
+
+Both gauges cover every game, including games with no active room (value `0`). The counts come from `getRoomSnapshot()` in each game's `server/src/models/room.ts`, collected in `apps/platform/server/metrics/collectors.ts`.
 
 ### Scrape health
 
@@ -66,8 +68,8 @@ Use these rules to avoid high-cardinality metrics that degrade Prometheus and Gr
 
 ### Allowed labels (low cardinality)
 
-- `game_id`: one of `blackout`, `imposter`, `secret-signals`, `flip7`, `scout`, `estimate`, `kritzelagent`, `herd-mentality`, `bluff-quiz`, `krakelpost`
-- `namespace`: `/party`, `/g/blackout`, `/g/imposter`, `/g/secret-signals`, `/g/flip7`, `/g/scout`, `/g/estimate`, `/g/kritzelagent`, `/g/herd-mentality`, `/g/bluff-quiz`, `/g/krakelpost`
+- `game_id`: one of `blackout`, `imposter`, `secret-signals`, `flip7`, `scout`, `estimate`, `kritzelagent`, `herd-mentality`, `bluff-quiz`, `krakelpost`, `fingerzeig`, `peilung`, `wortsperre`
+- `namespace`: `/party`, `/g/blackout`, `/g/imposter`, `/g/secret-signals`, `/g/flip7`, `/g/scout`, `/g/estimate`, `/g/kritzelagent`, `/g/herd-mentality`, `/g/bluff-quiz`, `/g/krakelpost`, `/g/fingerzeig`, `/g/peilung`, `/g/wortsperre`
 - `result`: bounded enums such as `ok`, `rejected`, `failed`, `unauthorized`
 - `reason`: bounded enums controlled by server code
 - `event`: only a curated allowlist of platform/game lifecycle event names
@@ -227,20 +229,20 @@ sum(rate(platform_party_lifecycle_total{event="joinParty",result="ok"}[5m]))
 clamp_min(sum(rate(platform_party_lifecycle_total{event="joinParty"}[5m])), 1)
 ```
 
-3. **Game launch success ratio by event**
+3. **Game launch success ratio**
 
 ```promql
-sum by (event) (rate(platform_party_lifecycle_total{event="launchGame",result="ok"}[5m]))
+sum(rate(platform_socket_handler_total{namespace="/party",event="launchGame",result="ok"}[5m]))
 /
-clamp_min(sum by (event) (rate(platform_party_lifecycle_total{event="launchGame"}[5m])), 1)
+clamp_min(sum(rate(platform_socket_handler_total{namespace="/party",event="launchGame"}[5m])), 1)
 ```
 
 4. **Return-to-lobby success ratio**
 
 ```promql
-sum(rate(platform_party_lifecycle_total{event="returnToLobby",result="ok"}[5m]))
+sum(rate(platform_socket_handler_total{namespace="/party",event="returnToLobby",result="ok"}[5m]))
 /
-clamp_min(sum(rate(platform_party_lifecycle_total{event="returnToLobby"}[5m])), 1)
+clamp_min(sum(rate(platform_socket_handler_total{namespace="/party",event="returnToLobby"}[5m])), 1)
 ```
 
 5. **Active parties (current)**

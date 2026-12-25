@@ -1,9 +1,5 @@
 import type { Server } from 'socket.io';
-import {
-  clearAllParties,
-  createParty,
-  getPartyByActiveMatch,
-} from '../../../apps/platform/server/party/partyStore';
+import { clearAllParties } from '../../../apps/platform/server/party/partyStore';
 import { createComponentLogger } from '../../../apps/platform/server/logging/logger';
 import { registerBlackout } from '../../../games/blackout/server/src/socketHandlers';
 import { getRoom as getBlackoutRoom } from '../../../games/blackout/server/src/models/room';
@@ -15,125 +11,21 @@ import { registerHerdMentality } from '../../../games/herd-mentality/server/src/
 import { registerGame as registerImposter } from '../../../games/imposter/server/src/handlers/socketHandlers';
 import { getRoom as getImposterRoom } from '../../../games/imposter/server/src/models/room';
 import { registerKrakelpost } from '../../../games/krakelpost/server/src/socketHandlers';
+import { registerFingerzeig } from '../../../games/fingerzeig/server/src/socketHandlers';
+import { registerPeilung } from '../../../games/peilung/server/src/socketHandlers';
+import { registerWortsperre } from '../../../games/wortsperre/server/src/socketHandlers';
 import { registerKritzelagent } from '../../../games/kritzelagent/server/src/socketHandlers';
 import { registerScout } from '../../../games/scout/server/src/socketHandlers';
 import { getRoom as getScoutRoom } from '../../../games/scout/server/src/models/room';
 import { currentTurnPlayerId } from '../../../games/scout/server/src/managers/trickManager';
 import { registerGame as registerSecretSignals } from '../../../games/secret-signals/server/src/handlers/socketHandlers';
 import { getRoom as getSecretSignalsRoom } from '../../../games/secret-signals/server/src/models/room';
+import { startMatch, type Register } from './helpers/gameMatch';
 
 /**
  * Cross-game regressions around disconnects and reconnects, driven through the
  * real handlers, room stores and party authorization of each game.
  */
-
-type Handler = (...args: any[]) => void;
-type Register = (io: Server) => void;
-
-let socketCounter = 0;
-let matchCounter = 0;
-
-function startMatch(gameId: string, register: Register, playerIds: string[]) {
-  const matchKey = `match-${gameId}-${++matchCounter}`;
-  const [hostId, ...guestIds] = playerIds as [string, ...string[]];
-  const { party, hostResumeToken } = createParty(hostId, `Name ${hostId}`, `party-${matchKey}`);
-  const tokens: Record<string, string> = { [hostId]: hostResumeToken };
-  for (const playerId of guestIds) {
-    tokens[playerId] = `token-${matchKey}-${playerId}`;
-    party.members.set(playerId, {
-      playerId,
-      name: `Name ${playerId}`,
-      connected: true,
-      socketId: `party-${matchKey}-${playerId}`,
-      resumeToken: tokens[playerId]!,
-    });
-  }
-  party.status = 'in-match';
-  party.activeMatch = { gameId, matchKey, namespace: `/g/${gameId}`, startedAt: Date.now() };
-  expect(getPartyByActiveMatch(matchKey, gameId)).toBe(party);
-
-  let onConnection: ((socket: any) => void) | undefined;
-  const sockets = new Map<string, any>();
-  const emissions: Array<{ target: string; event: string; payload: any }> = [];
-  const nsp = {
-    use: vi.fn(),
-    on: (event: string, handler: (socket: any) => void) => {
-      if (event === 'connection') onConnection = handler;
-    },
-    to: (target: string) => ({
-      emit: (event: string, payload: unknown) => emissions.push({ target, event, payload }),
-    }),
-    in: () => ({ socketsLeave: vi.fn() }),
-    sockets,
-  };
-  register({ of: () => nsp } as unknown as Server);
-
-  const bound: Record<string, any> = {};
-  const resumeTokens: Record<string, string> = {};
-  let roomCode = '';
-
-  function openSocket() {
-    const handlers: Record<string, Handler> = {};
-    const socket = {
-      id: `game-socket-${++socketCounter}`,
-      data: {},
-      handshake: { auth: {} },
-      on: (event: string, handler: Handler) => {
-        handlers[event] = handler;
-      },
-      onAny: vi.fn(),
-      emit: vi.fn(),
-      join: vi.fn(),
-      leave: vi.fn(),
-      disconnect: vi.fn(),
-      handlers,
-    };
-    sockets.set(socket.id, socket);
-    onConnection!(socket);
-    return socket;
-  }
-
-  /** Joins with the stored tokens; `overrides` replaces parts of the payload. */
-  function tryJoin(playerId: string, overrides: Record<string, unknown> = {}) {
-    const socket = openSocket();
-    let response: any;
-    socket.handlers.autoJoinRoom!(
-      {
-        sessionId: matchKey,
-        playerId,
-        joinToken: tokens[playerId],
-        resumeToken: resumeTokens[playerId],
-        ...overrides,
-      },
-      (res: unknown) => (response = res)
-    );
-    return { socket, response };
-  }
-
-  function join(playerId: string) {
-    const { socket, response } = tryJoin(playerId);
-    expect(response).toMatchObject({ ok: true });
-    resumeTokens[playerId] = response.resumeToken;
-    roomCode = response.roomCode;
-    bound[playerId] = socket;
-  }
-
-  function drop(playerId: string) {
-    bound[playerId].handlers.disconnect('transport close');
-    sockets.delete(bound[playerId].id);
-  }
-
-  function act(playerId: string, event: string, payload: Record<string, unknown> = {}) {
-    let response: any;
-    bound[playerId].handlers[event]({ roomCode, playerId, ...payload }, (res: unknown) => {
-      response = res;
-    });
-    return response;
-  }
-
-  for (const playerId of playerIds) join(playerId);
-  return { join, tryJoin, drop, act, openSocket, roomCode, bound, tokens, emissions };
-}
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -160,6 +52,9 @@ describe.each([
   ['herd-mentality', (io: Server) => registerHerdMentality(io, '/g/herd-mentality', testLogger)],
   ['bluff-quiz', (io: Server) => registerBluffQuiz(io, '/g/bluff-quiz', testLogger)],
   ['krakelpost', (io: Server) => registerKrakelpost(io, '/g/krakelpost', testLogger)],
+  ['fingerzeig', (io: Server) => registerFingerzeig(io, '/g/fingerzeig', testLogger)],
+  ['peilung', (io: Server) => registerPeilung(io, '/g/peilung', testLogger)],
+  ['wortsperre', (io: Server) => registerWortsperre(io, '/g/wortsperre', testLogger)],
 ] as const)('%s autoJoinRoom for an existing seat', (gameId, register) => {
   const start = () => startMatch(gameId, register as Register, ['a', 'b', 'c', 'd', 'e']);
 

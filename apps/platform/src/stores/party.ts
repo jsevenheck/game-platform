@@ -12,6 +12,8 @@ export interface PartyMatchView {
   matchKey: string;
   namespace: string;
   startedAt: number;
+  /** Players who asked for another round. */
+  replayWishes?: string[];
 }
 
 export type PartyStatus = 'lobby' | 'launching' | 'in-match' | 'returning';
@@ -59,7 +61,7 @@ export const usePartyStore = defineStore('platform-party', () => {
   const resumeToken = ref<string | null>(null);
   /**
    * Why the player landed on the home screen without leaving on their own: the
-   * party is gone (`ended`) or an admin removed them (`removed`). Shown once.
+   * party is gone (`ended`) or the host or an admin removed them (`removed`). Shown once.
    */
   const sessionNotice = ref<'ended' | 'removed' | null>(null);
   const persistenceUnavailable = ref(false);

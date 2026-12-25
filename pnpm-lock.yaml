@@ -361,6 +361,8 @@ importers:
 
   games/estimate: {}
 
+  games/fingerzeig: {}
+
   games/flip7: {}
 
   games/herd-mentality: {}
@@ -371,9 +373,13 @@ importers:
 
   games/kritzelagent: {}
 
+  games/peilung: {}
+
   games/scout: {}
 
   games/secret-signals: {}
+
+  games/wortsperre: {}
 
 packages:
 

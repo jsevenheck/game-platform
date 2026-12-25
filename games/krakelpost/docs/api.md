@@ -37,7 +37,8 @@ größte Zeichnung unter dem Nachrichtenlimit der Plattform von 64 KB; ein Test 
 
 - `roomUpdate(RoomView)` nach jedem Zustandswechsel, für jede Person einzeln erstellt.
 - `phaseChange({ phase })` begleitet jedes `roomUpdate`.
-- `error({ message })` ist für Fehler außerhalb eines Acks vorgesehen.
+- `error({ message })` ist für Fehler außerhalb eines Acks reserviert; der Server sendet es
+  derzeit nicht.
 
 `RoomView` steht in `core/src/types.ts`. Während des Spiels enthält sie nur die eigene
 Aufgabe, beim Aufdecken nur die schon gezeigten Blätter der aktuellen Kette. In `ended` holt

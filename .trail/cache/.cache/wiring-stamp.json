@@ -1,5 +1,5 @@
 {
-  "version": "0.31.0",
+  "version": "0.32.0",
   "hosts": [
     "agents",
     "antigravity",
@@ -13,5 +13,5 @@
     "hooks": true,
     "statusline": true
   },
-  "at": "2026-12-22T22:40:17.018Z"
+  "at": "2026-12-25T11:31:25.691Z"
 }

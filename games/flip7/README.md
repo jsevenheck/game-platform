@@ -5,8 +5,9 @@ A real-time multiplayer push-your-luck card game built with Vue 3 + Socket.IO + 
 On your turn you draw (`hit`) or bank your score (`stay`). Draw a number you already hold this
 round and you bust and score nothing; collect seven unique number cards and you trigger an
 instant "Flip 7" that ends the round early with a bonus. Modifier and action cards add extra
-swings — flat bonuses, a score-doubler, and action cards (freeze, flip-three, second-chance)
-that target another active player. Rounds repeat until someone reaches the target score.
+swings — flat bonuses, a score-doubler, and action cards. Freeze and Flip Three hit any active
+player the drawer picks, including themselves; a Second Chance stays with the drawer unless they
+already hold one. Rounds repeat until someone reaches the target score.
 
 Flip 7 runs only through the platform party flow. The platform launches the match and the game
 uses `autoJoinRoom` with the platform join token for join and reconnect behavior.

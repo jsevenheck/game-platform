@@ -156,7 +156,7 @@ async function playSelectedRowCards(page: Page, indexes: number[]): Promise<void
 }
 
 async function scoutFromPriorSet(page: Page): Promise<void> {
-  const scoutButton = page.getByRole('button', { name: 'Scout' });
+  const scoutButton = page.getByRole('button', { name: 'Scout', exact: true });
   await expect(scoutButton).toBeEnabled({ timeout: 10_000 });
   await scoutButton.click();
 

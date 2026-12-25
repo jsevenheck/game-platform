@@ -20,6 +20,9 @@ COPY games/kritzelagent/package.json games/kritzelagent/
 COPY games/herd-mentality/package.json games/herd-mentality/
 COPY games/bluff-quiz/package.json games/bluff-quiz/
 COPY games/krakelpost/package.json games/krakelpost/
+COPY games/fingerzeig/package.json games/fingerzeig/
+COPY games/peilung/package.json games/peilung/
+COPY games/wortsperre/package.json games/wortsperre/
 
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm config set store-dir /pnpm/store && \
@@ -44,6 +47,9 @@ COPY games/kritzelagent/package.json games/kritzelagent/
 COPY games/herd-mentality/package.json games/herd-mentality/
 COPY games/bluff-quiz/package.json games/bluff-quiz/
 COPY games/krakelpost/package.json games/krakelpost/
+COPY games/fingerzeig/package.json games/fingerzeig/
+COPY games/peilung/package.json games/peilung/
+COPY games/wortsperre/package.json games/wortsperre/
 
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm config set store-dir /pnpm/store && \

@@ -53,7 +53,7 @@ Response:
 
 Notes:
 
-- Names must be 20 characters or fewer.
+- The name comes from the platform party (at most 20 characters); the `name` in the payload is ignored.
 - `isHost` is an optional UI hint only; the server derives host status from the platform party.
 - `resumeToken` is optional and not checked here; the platform `joinToken` authenticates every join, including a rejoin.
 
@@ -178,7 +178,8 @@ giveSignal(
 ```
 
 Director only, during the `giving-signal` turn phase. The signal word must be a single word and
-may not match an unrevealed board word.
+may not match an unrevealed board word. `number` is 0–25: the team gets one guess more than the
+number, and `0` means unlimited guesses.
 
 #### `focusCard`
 
