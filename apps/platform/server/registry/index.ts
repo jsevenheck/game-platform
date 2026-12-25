@@ -189,6 +189,22 @@ const fingerzeigModule: GameServerModule = {
   cleanupMatch: fingerzeigCleanup,
 };
 
+// ─── Peilung ────────────────────────────────────────────────────────────────
+
+import {
+  definition as peilungDef,
+  register as peilungRegister,
+  cleanupMatch as peilungCleanup,
+} from '../../../../games/peilung/server/src/index';
+
+const peilungModule: GameServerModule = {
+  definition: peilungDef,
+  registerServer(io: Server, namespacePath: string) {
+    peilungRegister(io, namespacePath);
+  },
+  cleanupMatch: peilungCleanup,
+};
+
 export const gameRegistry = new Map<string, GameServerModule>([
   ['blackout', blackoutModule],
   ['imposter', imposterModule],
@@ -201,6 +217,7 @@ export const gameRegistry = new Map<string, GameServerModule>([
   ['bluff-quiz', bluffQuizModule],
   ['krakelpost', krakelpostModule],
   ['fingerzeig', fingerzeigModule],
+  ['peilung', peilungModule],
 ]);
 
 export function getGame(gameId: string): GameServerModule | undefined {

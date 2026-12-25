@@ -373,6 +373,8 @@ importers:
 
   games/kritzelagent: {}
 
+  games/peilung: {}
+
   games/scout: {}
 
   games/secret-signals: {}

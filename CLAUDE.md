@@ -15,6 +15,7 @@ games/herd-mentality/ <- internal platform module
 games/bluff-quiz/    <- internal platform module
 games/krakelpost/    <- internal platform module
 games/fingerzeig/    <- internal platform module
+games/peilung/    <- internal platform module
 ```
 
 Games are **internal modules** and run only through the platform party flow. They have no own standalone runtime or toolchain. The platform owns the full lifecycle: create → join → launch game → replay / return to lobby.
@@ -38,6 +39,7 @@ pnpm test:herd-mentality  # run Herd Mentality unit tests
 pnpm test:bluff-quiz  # run Bluff Quiz unit tests
 pnpm test:krakelpost  # run Krakelpost unit tests
 pnpm test:fingerzeig  # run Fingerzeig unit tests
+pnpm test:peilung  # run Peilung unit tests
 pnpm lint           # eslint across all source (slow; prefer the scoped variants)
 pnpm lint:platform  # eslint apps/ only
 pnpm lint:<game>    # eslint one game, e.g. pnpm lint:flip7 (also lint:games)
@@ -68,14 +70,14 @@ Game UI source is scanned via `@source` directives so Tailwind generates classes
 
 ### Design tokens (`@theme`)
 
-| Category        | Tokens                                                                                                                                                                                                                              |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Surfaces        | `canvas` (#050509), `shell`, `panel` (#111118), `card` (#15151f), `elevated`                                                                                                                                                        |
-| Text            | `foreground`, `muted`, `muted-foreground`                                                                                                                                                                                           |
-| Borders         | `border`, `border-strong`, `ring`                                                                                                                                                                                                   |
-| Platform accent | `accent` (orange #f97316)                                                                                                                                                                                                           |
-| Game accents    | `blackout` (violet), `imposter` (crimson), `signals` (cyan), `flip7` (amber), `scout` (teal), `estimate` (sky), `kritzelagent` (orange), `herd-mentality` (amber), `bluff-quiz` (lime), `krakelpost` (pink), `fingerzeig` (fuchsia) |
-| Semantic        | `danger`, `success`, `warning` plus `-muted` variants                                                                                                                                                                               |
+| Category        | Tokens                                                                                                                                                                                                                                                |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Surfaces        | `canvas` (#050509), `shell`, `panel` (#111118), `card` (#15151f), `elevated`                                                                                                                                                                          |
+| Text            | `foreground`, `muted`, `muted-foreground`                                                                                                                                                                                                             |
+| Borders         | `border`, `border-strong`, `ring`                                                                                                                                                                                                                     |
+| Platform accent | `accent` (orange #f97316)                                                                                                                                                                                                                             |
+| Game accents    | `blackout` (violet), `imposter` (crimson), `signals` (cyan), `flip7` (amber), `scout` (teal), `estimate` (sky), `kritzelagent` (orange), `herd-mentality` (amber), `bluff-quiz` (lime), `krakelpost` (pink), `fingerzeig` (fuchsia), `peilung` (blue) |
+| Semantic        | `danger`, `success`, `warning` plus `-muted` variants                                                                                                                                                                                                 |
 
 ### Shared component classes (`@layer components`)
 
@@ -131,6 +133,7 @@ games/{game}/
 | `@bluff-quiz-ui`     | `games/bluff-quiz/ui-vue/src/`                        |
 | `@krakelpost-ui`     | `games/krakelpost/ui-vue/src/`                        |
 | `@fingerzeig-ui`     | `games/fingerzeig/ui-vue/src/`                        |
+| `@peilung-ui`        | `games/peilung/ui-vue/src/`                           |
 
 `vue`, `pinia`, and `vue-router` are force-deduplicated so game UIs share a single framework instance with the platform.
 
@@ -214,7 +217,7 @@ export interface PlatformGameModule {
 }
 ```
 
-Each entry maps a game ID to its `PlatformAdapter.vue` via lazy `import('@{game}-ui/PlatformAdapter.vue')`. Current IDs: `blackout`, `imposter`, `secret-signals`, `flip7`, `scout`, `estimate`, `kritzelagent`, `herd-mentality`, `bluff-quiz`, `krakelpost`, and `fingerzeig`. When adding a new game, register it here with both `definition` and `platformMeta`.
+Each entry maps a game ID to its `PlatformAdapter.vue` via lazy `import('@{game}-ui/PlatformAdapter.vue')`. Current IDs: `blackout`, `imposter`, `secret-signals`, `flip7`, `scout`, `estimate`, `kritzelagent`, `herd-mentality`, `bluff-quiz`, `krakelpost`, `fingerzeig`, and `peilung`. When adding a new game, register it here with both `definition` and `platformMeta`.
 
 ## Logging Rules
 

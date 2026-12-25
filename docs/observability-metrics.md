@@ -66,8 +66,8 @@ Use these rules to avoid high-cardinality metrics that degrade Prometheus and Gr
 
 ### Allowed labels (low cardinality)
 
-- `game_id`: one of `blackout`, `imposter`, `secret-signals`, `flip7`, `scout`, `estimate`, `kritzelagent`, `herd-mentality`, `bluff-quiz`, `krakelpost`, `fingerzeig`
-- `namespace`: `/party`, `/g/blackout`, `/g/imposter`, `/g/secret-signals`, `/g/flip7`, `/g/scout`, `/g/estimate`, `/g/kritzelagent`, `/g/herd-mentality`, `/g/bluff-quiz`, `/g/krakelpost`, `/g/fingerzeig`
+- `game_id`: one of `blackout`, `imposter`, `secret-signals`, `flip7`, `scout`, `estimate`, `kritzelagent`, `herd-mentality`, `bluff-quiz`, `krakelpost`, `fingerzeig`, `peilung`
+- `namespace`: `/party`, `/g/blackout`, `/g/imposter`, `/g/secret-signals`, `/g/flip7`, `/g/scout`, `/g/estimate`, `/g/kritzelagent`, `/g/herd-mentality`, `/g/bluff-quiz`, `/g/krakelpost`, `/g/fingerzeig`, `/g/peilung`
 - `result`: bounded enums such as `ok`, `rejected`, `failed`, `unauthorized`
 - `reason`: bounded enums controlled by server code
 - `event`: only a curated allowlist of platform/game lifecycle event names

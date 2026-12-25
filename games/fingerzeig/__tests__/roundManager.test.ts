@@ -105,7 +105,7 @@ describe('match flow', () => {
     submitVote(room, 'ben', 1, 'clara');
     submitVote(room, 'clara', 1, 'ben');
     settleRoom(room);
-    expect(() => submitVote(room, 'anna', 1, 'ben')).toThrow('Cannot vote in phase reveal');
+    expect(() => submitVote(room, 'anna', 1, 'ben')).toThrow('Cannot submit vote in phase reveal');
   });
 
   it('rejects unknown targets, late taps and bad settings', () => {

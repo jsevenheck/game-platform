@@ -168,6 +168,10 @@ export const de: MessageSchema = {
       description: 'Zeig auf die Person, die am besten passt — und ahne, auf wen alle zeigen',
       category: 'Party · Mehrheit',
     },
+    peilung: {
+      description: 'Ein Hinweis, eine Skala: Findet die geheime Stelle zwischen zwei Gegensätzen',
+      category: 'Koop · Hinweise',
+    },
   },
   errors: {
     already_in_a_party:

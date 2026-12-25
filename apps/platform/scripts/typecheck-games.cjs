@@ -13,6 +13,7 @@ const games = [
   'bluff-quiz',
   'krakelpost',
   'fingerzeig',
+  'peilung',
 ];
 const platformDir = path.resolve(__dirname, '..');
 let failed = false;

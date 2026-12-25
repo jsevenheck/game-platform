@@ -166,6 +166,10 @@ export const en = {
       description: 'Point at whoever fits best — and guess where the group will point',
       category: 'Party · Majority',
     },
+    peilung: {
+      description: 'One hint, one scale: find the hidden spot between two opposites',
+      category: 'Co-op · Hints',
+    },
   },
   errors: {
     request_timed_out: 'The server did not respond. Check your connection and try again.',

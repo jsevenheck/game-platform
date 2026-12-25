@@ -20,6 +20,7 @@ const GAMES = [
   'bluff-quiz',
   'krakelpost',
   'fingerzeig',
+  'peilung',
 ];
 
 const gameModules = import.meta.glob<{ en?: Tree; de?: Tree }>(

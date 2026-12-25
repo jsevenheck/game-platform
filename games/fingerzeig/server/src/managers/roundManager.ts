@@ -63,7 +63,8 @@ export function submitVote(
   round: number,
   targetId: string
 ): void {
-  if (room.phase !== 'voting') throw new FingerzeigError(`Cannot vote in phase ${room.phase}`);
+  if (room.phase !== 'voting')
+    throw new FingerzeigError(`Cannot submit vote in phase ${room.phase}`);
   if (room.currentRound !== round) throw new FingerzeigError('The game has already moved on');
   if (!findPlayer(room, playerId)?.connected)
     throw new FingerzeigError('Player is not connected to this room');

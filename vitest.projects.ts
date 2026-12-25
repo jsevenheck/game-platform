@@ -155,6 +155,19 @@ export const fingerzeigProject = {
   },
 };
 
+export const peilungProject = {
+  resolve: {
+    alias: [{ find: '@shared', replacement: resolve(GAMES_ROOT, 'peilung/core/src') }],
+  },
+  test: {
+    name: 'peilung',
+    include: ['games/peilung/__tests__/**/*.test.ts'],
+    environment: 'node',
+    globals: true,
+    clearMocks: true,
+  },
+};
+
 export const allProjects = [
   platformProject,
   blackoutProject,
@@ -168,4 +181,5 @@ export const allProjects = [
   bluffQuizProject,
   krakelpostProject,
   fingerzeigProject,
+  peilungProject,
 ];

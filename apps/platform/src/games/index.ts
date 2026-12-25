@@ -197,6 +197,22 @@ export const clientGameRegistry: PlatformGameModule[] = [
     },
     loadClient: () => import('@fingerzeig-ui/PlatformAdapter.vue'),
   },
+  {
+    definition: {
+      id: 'peilung',
+      name: 'Peilung',
+      minPlayers: 2,
+      maxPlayers: 12,
+    },
+    platformMeta: {
+      icon: '🧭',
+      gradFrom: '#1e3a8a',
+      gradTo: '#0a1024',
+      description: 'One hint, one scale: find the hidden spot between two opposites',
+      category: 'Co-op · Hints',
+    },
+    loadClient: () => import('@peilung-ui/PlatformAdapter.vue'),
+  },
 ];
 export function getClientGame(gameId: string): PlatformGameModule | undefined {
   return clientGameRegistry.find((g) => g.definition.id === gameId);
