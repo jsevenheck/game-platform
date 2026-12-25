@@ -36,7 +36,10 @@ function compareInWorker(password: string, hash: string): Promise<boolean> {
       () => finish(new Error('Password verification timed out')),
       VERIFICATION_TIMEOUT_MS
     );
-    worker.once('message', (result: unknown) => finish(undefined, result === true));
+    // Under `node --watch` (dev server) Node also posts its own `watch:require` messages here.
+    worker.on('message', (result: unknown) => {
+      if (typeof result === 'boolean') finish(undefined, result);
+    });
     worker.once('error', (error) => finish(error));
     worker.once('exit', () => finish(new Error('Password verifier exited without a result')));
   });
