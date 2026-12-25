@@ -22,6 +22,15 @@ A real-time multiplayer party game platform built as a single **pnpm workspace m
 
 Every game folder has its own `README.md` and `docs/` (`api.md`, `architecture.md`).
 
+## Party Features
+
+- **Invite link** to share or copy; it opens the join form with the code filled in
+- **Public lobbies:** the host can list a party on the home screen
+- **English and German**, chosen per player; the host picks the content language of a match
+- **Rules** for every game, in the party lobby and during a match
+- **Reconnect** after a page reload or a short connection loss
+- The host can **remove players** in the lobby; guests can **ask for another round** after a match
+
 ## Tech Stack
 
 - **Client:** Vue 3 + Pinia + Vue Router, bundled with Vite
@@ -41,9 +50,11 @@ apps/platform/               <- the only deployable app
     party/                   <- party lifecycle (create, join, launch, return)
     registry/                <- game server module registry
   src/
-    router/                  <- Vue Router (/, /party/:code, /party/:code/game/:gameId)
+    components/              <- shared components (rules, invite, language, replay wish)
+    i18n/                    <- UI texts and game rules (en, de)
+    router/                  <- Vue Router (/, /party/:code, /party/:code/game/:gameId, /admin)
     stores/                  <- Pinia party store
-    views/                   <- HomeView, PartyView, GameView
+    views/                   <- HomeView, PartyView, GameView, AdminView
     games/                   <- client-side game registry (dynamic imports)
 
 games/{game}/                <- internal source modules (not standalone)
@@ -71,7 +82,7 @@ pnpm install          # install all dependencies
 pnpm dev              # start platform (server on :3000 + client on :5173)
 ```
 
-Open `http://localhost:5173` in your browser. Create a party, share the invite code, and launch a game.
+Open `http://localhost:5173` in your browser. Create a party, share the invite link or code, and launch a game.
 
 ## Logging
 
@@ -133,13 +144,14 @@ pnpm test:herd-mentality  # run Herd Mentality tests only
 pnpm test:bluff-quiz      # run Bluff Quiz tests only
 pnpm test:krakelpost      # run Krakelpost tests only
 pnpm test:fingerzeig      # run Fingerzeig tests only
-pnpm test:peilung      # run Peilung tests only
+pnpm test:peilung         # run Peilung tests only
 pnpm test:wortsperre      # run Wortsperre tests only
 pnpm test:e2e             # run Playwright E2E tests (starts server automatically)
 
 pnpm lint                 # ESLint across all source (zero warnings)
 pnpm lint:platform        # ESLint for apps/ only
 pnpm lint:<game>          # ESLint for one game, e.g. pnpm lint:flip7
+pnpm lint:games           # ESLint for all games
 pnpm lint:fix             # auto-fix lint issues
 pnpm format               # Prettier across all source
 pnpm format:check         # check formatting without writing

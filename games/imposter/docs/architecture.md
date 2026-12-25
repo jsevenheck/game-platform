@@ -54,7 +54,7 @@ Design goals:
 - `utils/helpers.ts`
   shared helpers, including crypto-backed random shuffling
 - `utils/wordLibrary.ts`
-  lazy-loads `server/data/words.<en|de>.txt` and appends custom words
+  lazy-loads `words.<en|de>.txt` and appends custom words
 
 ### Socket Handlers
 
@@ -130,9 +130,10 @@ stateDiagram-v2
   description --> discussion : all clue turns completed
   discussion --> voting : timer expires
   voting --> reveal : all votes submitted
+  voting --> ended : target score reached
 
   reveal --> description : nextRound
-  reveal --> ended : endGame
+  reveal --> ended : endGame or target score reached
   reveal --> lobby : restartGame
 
   ended --> lobby : restartGame
@@ -174,7 +175,7 @@ When a round starts:
 
 - if infiltrators were caught, they get one final word guess
 - while waiting for that guess, the secret word stays hidden
-- host may skip the guess
+- host may skip the guess; it is skipped automatically once the caught player has been gone for 10 seconds
 - after resolution, reveal shows the round result
 
 ### Match End
@@ -196,14 +197,15 @@ At that point the game moves to `ended`.
 
 The global word list is stored at:
 
-- `server/data/words.<en|de>.txt`
+- `words.<en|de>.txt` in `IMPOSTER_WORDS_DIR`, or `server/data/` without that variable
 
 Behavior:
 
 - loaded lazily on first use
 - copied into each room as `room.wordLibrary`
-- custom lobby words are appended to the global file when writable
-- if the file cannot be read, the fallback `DEFAULT_WORD_LIBRARY` is used
+- custom lobby words are appended to the global file when writable, unless `IMPOSTER_PERSIST_WORDS=false`
+- an empty `IMPOSTER_WORDS_DIR` starts with the bundled list; if no file can be read, the built-in
+  `DEFAULT_WORD_LIBRARY` (German) or `DEFAULT_WORD_LIBRARY_EN` is used
 - capped at `WORD_LIBRARY_MAX_SIZE` (2000) player-submitted entries (bundled words don't count) — once at capacity, new submissions are dropped rather than appended, so the library (and the file behind it) can't grow unbounded
 - `submitWord` is rate-limited per socket (5 / 10 s) and words containing control characters are rejected, so one line in the words file is always one word
 

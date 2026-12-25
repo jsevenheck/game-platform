@@ -8,8 +8,10 @@ push to `main` runs CI, builds an image, and — if CI passes — deploys it.
 
 Production does **not** build on the VPS. The flow is:
 
-1. **CI** ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs lint,
-   typecheck, unit tests and E2E tests on every push and PR.
+1. **CI** ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs on
+   every push to `main` and every PR: dependency audit, lint, format check, typecheck,
+   unit tests, production build with a smoke test, and E2E tests. PRs also build the
+   Docker image and smoke-test the container.
 2. On a push to `main`, after the `ci` job passes, the **`publish-image`** job
    builds the production image and pushes it to GHCR tagged with the commit SHA
    and `latest`:
@@ -50,7 +52,10 @@ local development copy it to `.env`; `docker-compose.yml` loads that file with
 In production these values are **not** read from a committed file. The deploy
 workflow injects them via its `environment-variables` block (sourced from GitHub
 repository secrets), which `hostinger/deploy-on-vps` writes to a `.env` next to
-`docker-compose.yml` on the VPS.
+`docker-compose.yml` on the VPS. That block contains only the admin credentials,
+`TRAEFIK_HOST`, `IMAGE_TAG` and `NODE_ENV`. To set another variable in production
+(for example `SOCKET_ALLOWED_ORIGINS`, `METRICS_ENABLED`, `LOG_LEVEL` or
+`IMPOSTER_PERSIST_WORDS`), add it to the block in `deploy.yml` first.
 
 The application runs as the image's `node` user. `prepare-app-data` is a one-shot
 startup dependency that assigns the `blackout-db` and existing `imposter-words`
@@ -59,7 +64,7 @@ the application process does not.
 
 ### Admin console
 
-The global admin console (`?admin=1`) is gated by three env vars. **All three**
+The global admin console (`/admin`) is gated by three env vars. **All three**
 must be set or the admin API stays disabled (returns `503`); the rest of the app
 runs normally without them. See
 [`server/admin.ts`](../apps/platform/server/admin.ts).
@@ -153,14 +158,15 @@ All HTTP responses include `X-Content-Type-Options: nosniff`, `X-Frame-Options: 
 
 Set these under repo **Settings → Secrets and variables → Actions**:
 
-| Secret / variable     | Type     | Used by       | Notes                                |
-| --------------------- | -------- | ------------- | ------------------------------------ |
-| `HOSTINGER_API_KEY`   | secret   | deploy        | Hostinger VPS API key                |
-| `HOSTINGER_VM_ID`     | variable | deploy        | Target VM id (`vars`, not `secrets`) |
-| `ADMIN_USERNAME`      | secret   | deploy        | Admin login username                 |
-| `ADMIN_PASSWORD_HASH` | secret   | deploy        | bcrypt hash (production value)       |
-| `ADMIN_JWT_SECRET`    | secret   | deploy        | Production JWT secret, ≥ 32 chars    |
-| `GITHUB_TOKEN`        | built-in | publish-image | Provided automatically for GHCR push |
+| Secret / variable     | Type     | Used by       | Notes                                 |
+| --------------------- | -------- | ------------- | ------------------------------------- |
+| `HOSTINGER_API_KEY`   | secret   | deploy        | Hostinger VPS API key                 |
+| `HOSTINGER_VM_ID`     | variable | deploy        | Target VM id (`vars`, not `secrets`)  |
+| `ADMIN_USERNAME`      | secret   | deploy        | Admin login username                  |
+| `ADMIN_PASSWORD_HASH` | secret   | deploy        | bcrypt hash (production value)        |
+| `ADMIN_JWT_SECRET`    | secret   | deploy        | Production JWT secret, ≥ 32 chars     |
+| `TRAEFIK_HOST`        | secret   | deploy        | Base domain for the Traefik host rule |
+| `GITHUB_TOKEN`        | built-in | publish-image | Provided automatically for GHCR push  |
 
 Never commit real admin credentials. If a hash or secret leaks, rotate it:
 generate a new one, update the GitHub secret, and redeploy.

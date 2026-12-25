@@ -97,7 +97,7 @@ Current-turn player banks their cards and passes. Ignored if `flipThreeRemaining
 ### `chooseActionTarget(data)`
 
 Resolves a pending action card. Must be the drawer (`pendingAction.drawerId === you`).
-For Flip 7, the eligible target list may include the drawer because self-targeting is allowed for all implemented action cards.
+Freeze and Flip Three may target any active player, including the drawer. Second Chance only asks for a target when the drawer already holds one; then every other active player without one is eligible.
 
 ```ts
 {

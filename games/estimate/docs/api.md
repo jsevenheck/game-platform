@@ -250,8 +250,8 @@ and shows its replay overlay once `phase === 'ended'`.
 
 ### `error`
 
-Sent when the server encounters a non-action-specific error (rare; most errors flow back
-via the ack callback).
+Reserved for errors outside an acknowledgement. The server currently never sends it; all
+errors flow back via the ack callback.
 
 ```ts
 {
@@ -261,12 +261,12 @@ via the ack callback).
 
 ## Operational notes
 
-- Lifecycle logs cover room creation, join/resume, start, submit, reveal, next, restart,
+- Lifecycle logs cover room creation, join/resume, settings, start, submit, reveal, next, restart,
   and cleanup. Logs must never include resume tokens, `joinToken` values, or names paired
   with playerIds beyond the platform-party identification.
 - The server emits `phaseChange` alongside every `roomUpdate`; the platform adapter uses
   the `ended` phase to show its replay / return-to-party overlay.
-- The CSV question library is loaded once at server start (cached). Restart the server to
+- The CSV question library is read on first use and then cached. Restart the server to
   pick up changes to `games/estimate/server/data/questions.<locale>.csv`.
 - If every game socket disconnects, the room remains resumable for 30 minutes and is then
   removed automatically unless a player reconnects first.

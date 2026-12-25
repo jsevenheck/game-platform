@@ -68,7 +68,7 @@ Success:
 
 Notes:
 
-- Names must be 20 characters or fewer.
+- The name comes from the platform party (at most 20 characters); the `name` in the payload is ignored.
 - `isHost` is an optional UI hint only; the server derives host status from the platform party.
 - `resumeToken` is optional and not checked here; the platform `joinToken` authenticates every join, including a rejoin.
 
@@ -135,8 +135,8 @@ Notes:
   mark one player per round as "caught," with no mechanism to accumulate
   catches across rounds — configuring more than one infiltrator would make
   a civilian win permanently unreachable, so the server rejects it.
-- `discussionDurationMs` is server-validated in fixed steps.
-- `targetScore` controls when the match ends.
+- `discussionDurationMs`: 30,000–180,000 in steps of 15,000.
+- `targetScore`: 3–15; the match ends when a player reaches it.
 
 #### `submitWord`
 
@@ -146,7 +146,9 @@ Any player can add a word to the shared global library.
 submitWord(data: { roomCode: string; playerId: string; word: string }, cb)
 ```
 
-New words are appended to `server/data/words.<en|de>.txt` when the file is writable.
+Lobby only, 1–40 characters, no control characters or duplicates, at most 5 requests per 10 seconds
+and socket. New words are appended to `words.<en|de>.txt` in `IMPOSTER_WORDS_DIR` (default:
+`server/data/`); with `IMPOSTER_PERSIST_WORDS=false` they stay in memory only.
 
 #### `kickPlayer`
 

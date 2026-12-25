@@ -142,7 +142,8 @@ A round-start absentee receives no assignment until participating next round.
 }
 ```
 
-`phaseChange` accompanies each public room update. Expected action errors are
+`phaseChange` accompanies each public room update. `error` is reserved; the
+server currently never sends it. Expected action errors are
 returned through the acknowledgement; unexpected failures are logged without
 secrets and returned as a generic error.
 

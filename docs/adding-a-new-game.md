@@ -204,7 +204,7 @@ This is the critical integration point. The handler must:
 7. **After a rejoin**, re-check whether the match waits for a player who is still gone. If all players dropped, no further disconnect event will trigger that check. Use `createAbsentPlayerRecheck()` from `gameAuth.ts` (see Flip 7, Scout, Imposter).
 8. **Never skip a player the moment they disconnect** — a page reload or a locked phone must not cost a turn or vote. Call `markPlayerDisconnected(player)` / `markPlayerConnected(Object.values(room.players), player)` where the connection state changes, let turn and quorum checks ask `isPlayerAbsent(player)` instead of `!player.connected`, and schedule the recheck on every disconnect.
 
-> **Use the shared helpers** — `authorizePartyJoin`, `syncRoomHostAfterJoin`, `assignHost`, `restoreHostToFirstConnectedPlayer`, `normalizeJoinToken`, `normalizeStablePlayerId`, `readString`, `readFiniteNumber`, `readArrayIndex`, and `createSocketIndex` are all exported from `apps/platform/server/party/gameAuth.ts`. Do not re-implement them per game.
+> **Use the shared helpers** — `authorizePartyJoin`, `syncRoomHostAfterJoin`, `assignHost`, `restoreHostToFirstConnectedPlayer`, `normalizeJoinToken`, `normalizeStablePlayerId`, `readString`, `readFiniteNumber`, `readArrayIndex`, `getOwnPlayer`, `isPlayerAbsent`, `createAbsentPlayerRecheck`, and `createSocketIndex` are all exported from `apps/platform/server/party/gameAuth.ts`. Do not re-implement them per game.
 
 ### Socket Handler Validation and Authorization
 
@@ -213,6 +213,7 @@ This is the critical integration point. The handler must:
 - Do not `catch (err) { instrumentation.finishError(); throw err; }` — that logs a metric and then re-raises, which is exactly the throw described above. Catch, finish instrumentation, and respond with a sanitized error instead.
 - For host-only actions, re-sync host state from the active party first, then verify the socket index, room code, player id, `player.connected === true`, and `player.socketId === socket.id`.
 - Do not trust client-provided `isHost` for authorization.
+- Look up players by a client-supplied id with `getOwnPlayer(room.players, id)`, never `room.players[id]`: `'__proto__'` would resolve to `Object.prototype`.
 - Use `createSocketIndex()` from `gameAuth.ts` for the game's socket→{roomCode, playerId} index rather than hand-rolling a `Map` — call it once per game module; each call returns its own private, isolated index.
 
 ### Rate Limiting
@@ -236,7 +237,7 @@ socket.on('someEvent', (data: unknown, cb: unknown) => {
 });
 ```
 
-Check the limit before any room/auth lookup — rejecting cheaply on a flood matters more than the ordering of error messages. Pick a threshold well above any plausible legitimate rate (kritzelagent's stroke submission uses 10/second since each call is one completed pointer-up stroke, not a per-point event; turn-based actions bounded by phase checks use a more generous ~20/second so it never affects real play). See `apps/platform/__tests__/rateLimit.test.ts` for the primitive's own test coverage, and any of flip7/imposter/secret-signals/kritzelagent's socket handler tests for the per-game pattern.
+Check the limit before any room/auth lookup — rejecting cheaply on a flood matters more than the ordering of error messages. Pick a threshold well above any plausible legitimate rate (kritzelagent's stroke submission uses 10/second since each call is one completed pointer-up stroke, not a per-point event; turn-based actions bounded by phase checks use a more generous ~20/second so it never affects real play). See `apps/platform/__tests__/rateLimit.test.ts` for the primitive's own test coverage, and the socket handler tests of Flip 7, Imposter, Secret Signals or Kritzelagent for the per-game pattern.
 
 ### `cleanupMatch` Contract
 
@@ -302,6 +303,8 @@ nsp.on('connection', (socket) => {
 ```
 
 This keeps the `platform_socket_connections_open` gauge and the `platform_socket_events_total` connection/disconnect counters consistent across all namespaces.
+
+**Room gauges (optional)** — `platform_match_active` and `platform_room_players_connected` only cover games that export `getRoomSnapshot()` from `server/src/models/room.ts` and are listed in `apps/platform/server/metrics/collectors.ts`.
 
 ---
 
@@ -513,11 +516,14 @@ export const clientGameRegistry: PlatformGameModule[] = [
       gradFrom: '#3b0764',
       gradTo: '#111827',
       description: 'Fast trivia for party chaos',
+      category: 'Trivia · Speed',
     },
     loadClient: () => import('@quiz-rush-ui/PlatformAdapter.vue'),
   },
 ];
 ```
+
+Add the translated card texts under `games.quiz-rush` (`description` and `category`) in `apps/platform/src/i18n/messages/{en,de}.ts`.
 
 ### 5c. Vite Alias
 
@@ -575,7 +581,9 @@ Add your game's accent color token inside `@theme`:
 --color-quiz-rush-muted: rgba(124, 58, 237, 0.12);
 ```
 
-This makes `bg-quiz-rush`, `text-quiz-rush`, `border-quiz-rush`, etc. available. Avoid Tailwind `!important` utility overrides such as `!bg-quiz-rush`; prefer scoped `<style>` classes in the Vue component when a shared component needs game-specific styling.
+This makes `bg-quiz-rush`, `text-quiz-rush`, `border-quiz-rush`, etc. available. Also add `.ui-btn-primary[class*='bg-quiz-rush']` to the selector list in `main.css` that removes the platform's orange gradient. `ui-btn-primary` has a dark label; if your accent is too dark for it, set `color: white` next to your background.
+
+Avoid Tailwind `!important` utility overrides such as `!bg-quiz-rush`; prefer scoped `<style>` classes in the Vue component when a shared component needs game-specific styling.
 
 ### 5f. pnpm Workspace
 
@@ -634,13 +642,15 @@ Use `bg-canvas`, `text-foreground`, `border-border`, etc. directly in your templ
 | `ui-btn-secondary`                          | Secondary action button      |
 | `ui-btn-ghost`                              | Ghost / tertiary button      |
 | `ui-btn-danger`                             | Destructive action button    |
+| `ui-btn-lg`                                 | Larger size for main actions |
 | `ui-input`                                  | Text input field             |
 | `ui-badge`                                  | Status badge                 |
 | `ui-stepper-btn`                            | Numeric stepper button       |
 | `ui-section-label`                          | Section heading label        |
 | `ui-game-card` / `ui-game-card-selected`    | Lobby game cards             |
 | `ui-game-card-banner` / `ui-game-card-body` | Lobby card sections          |
-| `ui-player-item` / `ui-avatar`              | Party player rows            |
+| `ui-player-list` / `ui-player-item`         | Party player rows            |
+| `ui-avatar`                                 | Player avatar                |
 | `ui-tab-group` / `ui-tab`                   | Tab controls                 |
 | `ui-progress-track` / `ui-progress-fill`    | Progress bar                 |
 
@@ -703,7 +713,7 @@ Add a root script in `package.json` for targeted runs:
 "lint:quiz-rush": "eslint games/quiz-rush --cache --max-warnings 0"
 ```
 
-Add the game id to `apps/platform/__tests__/i18nParity.test.ts` and its name to `apps/platform/e2e/home-library.spec.ts`; both lists are maintained by hand.
+Add the game id to `apps/platform/__tests__/i18nParity.test.ts`, its register function to `apps/platform/__tests__/gameReconnect.test.ts` and its name to `apps/platform/e2e/home-library.spec.ts`; these lists are maintained by hand.
 
 ### E2E Tests
 
@@ -776,13 +786,14 @@ The Playwright config passes `E2E_TESTS=1` to the server automatically.
 - [ ] `ui-vue/tsconfig.json` — paths include `@shared/*`
 - [ ] `apps/platform/server/registry/index.ts` — game registered
 - [ ] `apps/platform/src/games/index.ts` — client module registered
+- [ ] `apps/platform/src/i18n/messages/{en,de}.ts` — card description and category added
 - [ ] `apps/platform/vite.config.mts` — UI alias + `@shared` plugin entry added
 - [ ] `apps/platform/env.d.ts` — adapter alias module declaration added
-- [ ] `apps/platform/src/styles/main.css` — global game `@source` globs still cover the new UI and accent color tokens are added
+- [ ] `apps/platform/src/styles/main.css` — global game `@source` globs still cover the new UI, accent color tokens and the `ui-btn-primary` selector are added
 - [ ] `Dockerfile` — `COPY games/{id}/package.json games/{id}/` added to both manifest layers
 - [ ] `apps/platform/scripts/typecheck-games.cjs` — game id added
 - [ ] Content files (if any) — copied by the root `build` script and checked in `.github/workflows/ci.yml`
-- [ ] `apps/platform/__tests__/i18nParity.test.ts` and `apps/platform/e2e/home-library.spec.ts` — game added
+- [ ] `i18nParity.test.ts`, `gameReconnect.test.ts` and `home-library.spec.ts` — game added
 - [ ] `apps/platform/src/i18n/rules/{en,de}.ts` — rules added
 - [ ] Shared docs listed in Step 7 — game added
 - [ ] `vitest.projects.ts` — test project added

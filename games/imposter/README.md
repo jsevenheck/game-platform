@@ -15,6 +15,12 @@ game uses `autoJoinRoom` plus `resumePlayer` for join and reconnect behavior.
 
 - **Players:** 3–16
 - **Match length:** first to 5 points (host can choose 3–15)
+- **Scoring:** every civilian earns 1 point when the Infiltrator is caught and misses the word (or
+  there was none); the Infiltrator earns 2 points for staying uncaught or guessing the word. A tie
+  at the top of the vote does not catch anyone
+- **Words:** any player can add words in the lobby. They are kept in a shared library, see
+  `IMPOSTER_PERSIST_WORDS` and `IMPOSTER_WORDS_DIR` in
+  [docs/deployment.md](../../docs/deployment.md#optional-game-flags)
 - **Socket namespace:** `/g/imposter`
 
 ## Development

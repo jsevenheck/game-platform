@@ -2,7 +2,7 @@
 
 Herd Mentality ist eine digitale Plattform-Adaption des gleichnamigen
 Mehrheitsantwort-Spiels für **4–20 Spieler**. Alle beantworten dieselbe Frage geheim.
-Die eindeutig häufigste Antwort erhält eine Kuh pro beteiligter Person. Eine einzelne
+Wer die eindeutig häufigste Antwort gegeben hat, bekommt eine Kuh. Eine einzelne
 abweichende Antwort erhält die Pink Cow und kann damit nicht gewinnen.
 
 Die digitale Variante behält den offiziellen Kern bei, nutzt aber einen konfigurierten
@@ -12,10 +12,11 @@ Ziel in derselben Runde, wird das Ziel gemäß dem offiziellen Tiebreaker um ein
 
 ## Spielablauf
 
-1. Der Host startet das Spiel ab vier verbundenen Spielern.
+1. Der Host wählt 1–20 Fragen (Standard: 8) und das Kuhziel von 3–15 (Standard: 8) und
+   startet das Spiel ab vier verbundenen Spielern.
 2. Alle schreiben gleichzeitig eine kurze Antwort auf die angezeigte Frage.
 3. Nach der letzten Antwort löst der Host die Runde auf.
-4. Nur die eindeutig häufigste Antwort erhält Kühe; Gleichstände geben keine Kühe.
+4. Alle mit der eindeutig häufigsten Antwort bekommen je eine Kuh; Gleichstände geben keine Kühe.
 5. Eine einzelne Antwort außerhalb einer eindeutigen Mehrheit erhält die Pink Cow.
 6. Wer das aktuelle Kuhziel ohne Pink Cow erreicht, gewinnt. Bei einem Gleichstand wird
    das Ziel um eine Kuh erhöht.

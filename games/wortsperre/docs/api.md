@@ -33,7 +33,8 @@ weiter, wird die Aktion abgelehnt. Eine Revanche startet die Plattform als neues
 
 - `roomUpdate(RoomView)` nach jedem Zustandswechsel, für jede Person einzeln erstellt.
 - `phaseChange({ phase })` begleitet jedes `roomUpdate`.
-- `error({ message })` meldet einen Fehler außerhalb eines Acks.
+- `error({ message })` ist für Fehler außerhalb eines Acks reserviert; der Server sendet es
+  derzeit nicht.
 
 `RoomView` steht in `core/src/types.ts`. Die laufende Karte (`me.card`) bekommen nur die
 erklärende Person und das andere Team.

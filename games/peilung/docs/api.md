@@ -31,7 +31,8 @@ Aktion abgelehnt. Eine Revanche startet die Plattform als neues Match.
 
 - `roomUpdate(RoomView)` nach jedem Zustandswechsel, für jede Person einzeln erstellt.
 - `phaseChange({ phase })` begleitet jedes `roomUpdate`.
-- `error({ message })` meldet einen Fehler außerhalb eines Acks.
+- `error({ message })` ist für Fehler außerhalb eines Acks reserviert; der Server sendet es
+  derzeit nicht.
 
 `RoomView` steht in `core/src/types.ts`. Die geheime Stelle (`me.target`) bekommt bis zur
 Auflösung nur, wer den Hinweis gibt. Fremde Tipps stehen erst ab `reveal` in `result`.

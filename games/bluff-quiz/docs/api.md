@@ -30,7 +30,8 @@ Ein `restartGame` gibt es nicht: Eine Revanche startet die Plattform als neues M
 
 - `roomUpdate(RoomView)` nach jedem Zustandswechsel, für jede Person einzeln erstellt.
 - `phaseChange({ phase })` begleitet jedes `roomUpdate`.
-- `error({ message })` meldet einen Fehler außerhalb eines Acks.
+- `error({ message })` ist für Fehler außerhalb eines Acks reserviert; der Server sendet es
+  derzeit nicht.
 
 ## Was wann sichtbar ist
 

@@ -14,6 +14,8 @@ lobby ──► guessing ──► allSubmitted ──► reveal ──► guess
 - **`guessing`** — the question is visible to every connected player. Players submit one
   number each (last write wins). Partial guesses and their derived range remain server-private.
 - **`allSubmitted`** — server-driven transition once every _connected_ player has submitted.
+  A disconnect can trigger it at once, without a grace period. Someone who returns before the
+  reveal without a guess puts the room back into `guessing`.
   The room view shows every guess on the number line. The solution stays hidden until the
   host presses the explicit `revealSolution` event.
 - **`reveal`** — host pressed "Auflösen". The solution marker appears on the number line,
@@ -68,7 +70,7 @@ cancelled by a successful resume.
 Host identity is **server-derived**, never client-supplied. `autoJoinRoom` calls
 `syncRoomHostAfterJoin` from `apps/platform/server/party/gameAuth.ts` after `authorizePartyJoin`,
 then re-applies the resulting `isHost` flags back to the room's player array. Host-only
-events (`startGame`, `revealSolution`, `nextRound`, `restartGame`) re-check `isHost` against
+events (`startGame`, `setTotalRounds`, `revealSolution`, `nextRound`, `restartGame`) re-check `isHost` against
 the socket binding inside the handler — the client `isHost` prop is treated as a hint only.
 
 ## First-join player id

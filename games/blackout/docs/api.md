@@ -127,7 +127,7 @@ rerollPrompt(data: { roomCode: string; playerId: string })
 ```
 
 Host only. Draws a new category/task (and letter if required by task). Can be used before or after
-reveal.
+reveal; the new prompt is hidden from the players until the host reveals it again.
 
 #### `selectWinner`
 

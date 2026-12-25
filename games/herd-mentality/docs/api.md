@@ -30,8 +30,8 @@ Vertrauensquelle.
 
 - `roomUpdate(RoomView)` wird nach jedem Zustandswechsel gesendet.
 - `phaseChange({ phase })` begleitet jedes `roomUpdate`.
-- `error({ message })` signalisiert einen nicht erfolgreichen Transport- oder
-  Aktionsversuch.
+- `error({ message })` ist für Fehler außerhalb eines Acks reserviert; der Server sendet es
+  derzeit nicht.
 
 ## Datenschutz im Wire-State
 

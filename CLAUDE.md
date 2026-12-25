@@ -15,7 +15,7 @@ games/herd-mentality/ <- internal platform module
 games/bluff-quiz/    <- internal platform module
 games/krakelpost/    <- internal platform module
 games/fingerzeig/    <- internal platform module
-games/peilung/    <- internal platform module
+games/peilung/       <- internal platform module
 games/wortsperre/    <- internal platform module
 ```
 
@@ -83,9 +83,9 @@ Game UI source is scanned via `@source` directives so Tailwind generates classes
 
 ### Shared component classes (`@layer components`)
 
-`ui-shell-header`, `ui-panel`, `ui-overlay`, `ui-dialog`, `ui-btn-primary`, `ui-btn-secondary`, `ui-btn-ghost`, `ui-btn-danger`, `ui-input`, `ui-badge`, `ui-stepper-btn`, `ui-section-label`, `ui-game-card`, `ui-game-card-selected`, `ui-game-card-banner`, `ui-game-card-body`, `ui-player-list`, `ui-player-item`, `ui-avatar`, `ui-tab-group`, `ui-tab`, `ui-progress-track`, `ui-progress-fill`.
+`ui-shell-header`, `ui-panel`, `ui-overlay`, `ui-dialog`, `ui-btn-primary`, `ui-btn-secondary`, `ui-btn-ghost`, `ui-btn-danger`, `ui-btn-lg`, `ui-input`, `ui-badge`, `ui-stepper-btn`, `ui-section-label`, `ui-game-card`, `ui-game-card-selected`, `ui-game-card-banner`, `ui-game-card-body`, `ui-player-list`, `ui-player-item`, `ui-avatar`, `ui-tab-group`, `ui-tab`, `ui-progress-track`, `ui-progress-fill`.
 
-`ui-btn-primary` has a dark label, because white on the orange accent fails WCAG AA. A game that overrides the background with a dark accent (violet, crimson) must set `color: white` in the same rule.
+`ui-btn-primary` has a dark label, because white on the orange accent fails WCAG AA. A game that overrides the background with a dark accent (violet, crimson) must set `color: white` in the same rule. Each game accent is also listed in the `.ui-btn-primary[class*='bg-…']` selector that removes the orange gradient.
 
 Avoid Tailwind `!important` arbitrary classes like `bg-flip7!`. Prefer scoped `<style>` blocks in Vue SFCs.
 
@@ -100,13 +100,16 @@ apps/platform/
     party/            <- party domain (types, store, handlers, gameAuth shared helper)
     registry/         <- game server module registry
     metrics/          <- Prometheus metrics
-    observability/      <- namespace/socket observability helpers
+    observability/    <- rate limits, client IP, origin check, socket metrics helpers
   src/
     main.ts           <- Vue app bootstrap (createApp + Pinia + Router)
     App.vue           <- root platform component
     router/           <- Vue Router
     stores/           <- Pinia party store
-    views/            <- HomeView, PartyView, GameView
+    views/            <- HomeView, PartyView, GameView, AdminView (/admin)
+    components/       <- shared components (RulesButton, ReplayWish, InviteButton, …)
+    i18n/             <- UI messages, game rules, localizeError
+    styles/main.css   <- design system
     games/            <- client-side game registry (loadClient per game)
     composables/      <- shared Vue composables (e.g. usePartySocket)
 
@@ -171,7 +174,7 @@ Every game server module exposes:
 
 `apps/platform/server/party/gameAuth.ts` exports `authorizePartyJoin`, `syncRoomHostAfterJoin`, and supporting helpers (`assignHost`, `clearHost`, `isConnectedPlayer`, `restoreHostToFirstConnectedPlayer`, `normalizeJoinToken`, `normalizeStablePlayerId`). Every game's `autoJoinRoom` handler MUST call `authorizePartyJoin(gameId, sessionId, playerId, joinToken)` at the top and use the returned `member.playerId` / `member.name` as the authoritative identity — never trust client-supplied `playerId` / `name` / `isHost`.
 
-The same module also exports the payload-shape helpers `readString`, `readFiniteNumber`, `readArrayIndex` — use these to read any client-supplied field before calling a string/number-only method on it (`.trim()`, `.toUpperCase()`, arithmetic, array indexing). Socket.IO does not validate a payload against the compile-time event types at runtime, and calling such a method directly on an unchecked field throws a `TypeError` that crashes the entire process (nothing in the Socket.IO dispatch path catches a synchronous throw from a handler, and the platform's `uncaughtException` handler exits on it) — not just the connection that sent the bad payload. Look up players by a client-supplied id with `getOwnPlayer(room.players, id)`, never `room.players[id]`: `'__proto__'` would resolve to `Object.prototype`. `createAbsentPlayerRecheck()` provides the per-room grace timer (10 s) that moves a match on when an awaited player does not return. A disconnect alone never skips a turn or vote: record it with `markPlayerDisconnected` / `markPlayerConnected` and ask `isPlayerAbsent` in turn and quorum checks. Also exports `createSocketIndex()`, a factory for the socket→{roomCode, playerId} index every game maintains — call it once per game module rather than hand-rolling the map.
+The same module also exports the payload-shape helpers `readString`, `readFiniteNumber`, `readArrayIndex` — use these to read any client-supplied field before calling a string/number-only method on it (`.trim()`, `.toUpperCase()`, arithmetic, array indexing). Socket.IO does not validate a payload against the compile-time event types at runtime, and calling such a method directly on an unchecked field throws a `TypeError` that crashes the entire process (nothing in the Socket.IO dispatch path catches a synchronous throw from a handler, and the platform's `uncaughtException` handler exits on it) — not just the connection that sent the bad payload. Look up players by a client-supplied id with `getOwnPlayer(room.players, id)`, never `room.players[id]`: `'__proto__'` would resolve to `Object.prototype`. `createAbsentPlayerRecheck()` provides the per-room grace timer (10 s) that moves a match on when an awaited player does not return. A disconnect alone never skips a turn or vote: record it with `markPlayerDisconnected` / `markPlayerConnected` and ask `isPlayerAbsent` in turn and quorum checks. (Older exceptions: Estimate and Herd Mentality close the answer phase at once but reopen it when the player returns before the reveal; Blackout hands the reader role on at once.) Also exports `createSocketIndex()`, a factory for the socket→{roomCode, playerId} index every game maintains — call it once per game module rather than hand-rolling the map.
 
 ### Props passed to PlatformAdapter.vue
 
@@ -213,6 +216,7 @@ export interface PlatformGameMeta {
   gradFrom: string;
   gradTo: string;
   description: string;
+  category?: string;
 }
 
 export interface PlatformGameModule {
@@ -222,7 +226,7 @@ export interface PlatformGameModule {
 }
 ```
 
-Each entry maps a game ID to its `PlatformAdapter.vue` via lazy `import('@{game}-ui/PlatformAdapter.vue')`. Current IDs: `blackout`, `imposter`, `secret-signals`, `flip7`, `scout`, `estimate`, `kritzelagent`, `herd-mentality`, `bluff-quiz`, `krakelpost`, `fingerzeig`, `peilung`, and `wortsperre`. When adding a new game, register it here with both `definition` and `platformMeta`.
+Each entry maps a game ID to its `PlatformAdapter.vue` via lazy `import('@{game}-ui/PlatformAdapter.vue')`. Current IDs: `blackout`, `imposter`, `secret-signals`, `flip7`, `scout`, `estimate`, `kritzelagent`, `herd-mentality`, `bluff-quiz`, `krakelpost`, `fingerzeig`, `peilung`, and `wortsperre`. When adding a new game, register it here with both `definition` and `platformMeta`, and add its translated card texts under `games.<id>` in `src/i18n/messages/{en,de}.ts`.
 
 ## Logging Rules
 

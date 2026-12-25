@@ -30,7 +30,7 @@ Shared modules have no runtime dependencies and are imported by both client and 
 Core state model highlights:
 
 - `Room.phase`: `lobby | playing | roundEnd | ended`
-- `Room.language`: `de | en` (host configurable in lobby)
+- `Room.language`: `de | en` (starts with the content language of the match; host configurable in lobby)
 - `Room.excludedLetters`: host configurable letter blacklist
 - `Room.ownerId`: original room creator within the match
 - `Room.hostId`: player currently reading / controlling the round
@@ -116,6 +116,9 @@ flowchart TD
   G --> H
 ```
 
+If the host drops, another player takes over as host and reader at once. During a match, a
+returning player does not get the role back; the next winner becomes host as usual.
+
 ### Round gameplay flow
 
 ```mermaid
@@ -172,8 +175,8 @@ return {
 
 ## SQLite and Runtime Notes
 
-- Runtime DB path is resolved via `__dirname` first, then CWD-relative candidates. `DB_PATH` env
-  var overrides all.
+- `DB_PATH` sets the database file. Without it, the server uses `games/blackout/server/src/db/`
+  below the working directory if that folder exists, otherwise the folder of the running module.
 - DB schema lives in `server/src/db/schema.sql`.
 - Default content lives in CSV files under `server/src/db/data/`.
 - Every startup rebuilds the content tables from those CSV files. Edit the CSVs, not the

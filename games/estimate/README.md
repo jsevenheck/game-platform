@@ -17,7 +17,7 @@ game uses `autoJoinRoom` with the platform join token for join and reconnect beh
 ## Quick reference
 
 - **Min / max players:** 2 – 12
-- **Default rounds:** 5
+- **Rounds:** 5 by default; the host can choose 1–20 (at most the number of questions)
 - **Scoring:** +1 per round for the closest guesser; ties share the +1
 - **Question source:** `games/estimate/server/data/questions.<locale>.csv` (copied into the production server build)
 - **Socket namespace:** `/g/estimate`
@@ -46,10 +46,10 @@ Wie viele Planeten hat unser Sonnensystem?,8
 ```
 
 The first line must be the header (`question,answer`). Comment lines start with `#`.
-Empty lines are skipped. The answer can be any finite number within
-`GUESS_VALUE_LIMIT` (1e9 by default).
+Empty lines are skipped. Put a question that contains a comma in double quotes. The answer
+can be any finite number within `GUESS_VALUE_LIMIT` (1e9). Keep both language files in step.
 
-The CSV is loaded once at server start (cached). Restart the server to pick up changes.
+The CSV is read on first use and then cached. Restart the server to pick up changes.
 
 During `guessing`, clients receive only per-player `hasSubmitted` flags. Guess values and the
 derived number-line range remain server-private until every connected player has submitted.
