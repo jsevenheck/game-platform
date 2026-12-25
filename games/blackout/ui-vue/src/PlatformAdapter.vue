@@ -9,6 +9,7 @@
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import GameApp from './App.vue';
+import ReplayWish from '@platform/components/ReplayWish.vue';
 import { useModalDialog } from '@platform/composables/useModalDialog';
 
 defineProps<{
@@ -61,6 +62,7 @@ useModalDialog(dialogRef);
           <h2 id="blackout-postgame-title" class="mb-2 text-2xl font-extrabold">
             {{ t('replay.title') }}
           </h2>
+          <ReplayWish />
           <template v-if="isHost">
             <p class="mb-6 text-sm text-muted-foreground">{{ t('replay.prompt') }}</p>
             <div class="flex flex-col gap-3">

@@ -8,6 +8,7 @@ import { usePartySocket } from '../composables/usePartySocket';
 import { usePartyRequests } from '../composables/usePartyRequests';
 import { getClientGame } from '../games/index';
 import LanguageSwitcher from '../components/LanguageSwitcher.vue';
+import RulesButton from '../components/RulesButton.vue';
 import { localizeError } from '../i18n/serverError';
 import { useModalDialog } from '../composables/useModalDialog';
 import type { Component } from 'vue';
@@ -182,12 +183,12 @@ onBeforeUnmount(() => {
   <div class="game-shell min-h-dvh">
     <!-- Platform controls are teleported to body and stacked above game overlays (ui-overlay, z 9999) so leaving/switching language stays possible in every state -->
     <Teleport to="body">
-      <div class="game-controls game-controls-start">
+      <div class="game-controls">
         <button class="game-leave-btn" @click="showLeaveConfirm = true">
-          <span class="game-leave-arrow">←</span> {{ t('gameView.leave') }}
+          <span class="game-leave-arrow" aria-hidden="true">←</span>
+          <span class="game-leave-label">{{ t('gameView.leave') }}</span>
         </button>
-      </div>
-      <div class="game-controls game-controls-end">
+        <RulesButton :game-id="activeGameId" variant="icon" />
         <LanguageSwitcher />
       </div>
     </Teleport>
@@ -257,15 +258,19 @@ onBeforeUnmount(() => {
 .game-controls {
   position: fixed;
   top: 0.5rem;
+  left: 12px;
+  right: 12px;
   z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: min(0.5rem, 8px);
+  /* The bar spans the full width; clicks between the buttons belong to the game. */
+  pointer-events: none;
+  container: game-controls / inline-size;
 }
 
-.game-controls-start {
-  left: 0.75rem;
-}
-
-.game-controls-end {
-  right: 0.75rem;
+.game-controls > * {
+  pointer-events: auto;
 }
 
 .game-leave-overlay {
@@ -297,6 +302,7 @@ onBeforeUnmount(() => {
   font: inherit;
   font-size: 0.8rem;
   font-weight: 600;
+  margin-right: auto;
   cursor: pointer;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -306,6 +312,22 @@ onBeforeUnmount(() => {
 @media (pointer: coarse) {
   .game-leave-btn {
     min-height: 2.75rem;
+  }
+}
+
+/* Enlarged text on a small screen: keep the arrow, hide the word from view only. */
+@container game-controls (max-width: 14em) {
+  .game-leave-btn {
+    padding-inline: 12px;
+  }
+
+  .game-leave-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

@@ -401,6 +401,8 @@ registerGameMessages('my-game', { en, de });
 
 Import `./i18n` from `App.vue`, use `const { t } = useI18n()` and keys under your game id. Show server errors through `localizeError(message, 'my-game')` and add matching `my-game.errors.<slug>` keys. Word/question content must be per-locale: read `authorization.locale` from `authorizePartyJoin`, store it on the room, and load `<name>.<locale>.<ext>` files (copy both in the game's `scripts/copy-assets.mjs` for production builds). Run `pnpm typecheck:games` and the i18n parity test.
 
+Also add the rules under your game id in `apps/platform/src/i18n/rules/{en,de}.ts` (one line per step, 3–6 short lines). `RulesButton` shows them in the party lobby and in the game's top bar; the parity test fails if a game has none.
+
 ### `ui-vue/src/PlatformAdapter.vue`
 
 Wraps `App.vue` and adds the platform overlay (replay / return to lobby). Copy `games/scout/ui-vue/src/PlatformAdapter.vue` and change the accent class; it already has the dialog semantics, focus handling (`useModalDialog`) and the shared translations (`replay.*`) that every game needs. Its structure:
@@ -410,6 +412,7 @@ Wraps `App.vue` and adds the platform overlay (replay / return to lobby). Copy `
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import GameApp from './App.vue';
+import ReplayWish from '@platform/components/ReplayWish.vue';
 import { useModalDialog } from '@platform/composables/useModalDialog';
 
 defineProps<{
@@ -450,6 +453,8 @@ useModalDialog(dialogRef);
         aria-modal="true"
         :aria-label="t('replay.title')"
       >
+        <!-- Guests ask for another round here; everyone sees who did. -->
+        <ReplayWish />
         <template v-if="isHost">
           <button type="button" class="ui-btn-primary" @click="onReplayGame?.()">
             {{ t('replay.playAgain') }}
@@ -778,6 +783,7 @@ The Playwright config passes `E2E_TESTS=1` to the server automatically.
 - [ ] `apps/platform/scripts/typecheck-games.cjs` — game id added
 - [ ] Content files (if any) — copied by the root `build` script and checked in `.github/workflows/ci.yml`
 - [ ] `apps/platform/__tests__/i18nParity.test.ts` and `apps/platform/e2e/home-library.spec.ts` — game added
+- [ ] `apps/platform/src/i18n/rules/{en,de}.ts` — rules added
 - [ ] Shared docs listed in Step 7 — game added
 - [ ] `vitest.projects.ts` — test project added
 - [ ] `package.json` — `test:{game-id}` and `lint:{game-id}` scripts added

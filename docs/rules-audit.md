@@ -2,7 +2,7 @@
 
 ## Umfang
 
-Dieser Audit beschreibt den aktuellen Regelstand der zehn integrierten Spiele. Er trennt
+Dieser Audit beschreibt den aktuellen Regelstand der dreizehn integrierten Spiele. Er trennt
 regelnahe Adaptionen von eigenständigen Plattformvarianten und kennzeichnet bekannte
 Abweichungen ausdrücklich. Das ist keine juristische Marken- oder Copyright-Bewertung.
 
@@ -20,6 +20,9 @@ Abweichungen ausdrücklich. Das ist keine juristische Marken- oder Copyright-Bew
 | Kritzelagent   | Eigenständiges Zeichen-/Deduktionsspiel      | Keine externe Regelvorlage                          |
 | Bluff Quiz     | Eigenständiges Bluff-Quiz                    | Keine externe Regelvorlage                          |
 | Krakelpost     | Eigenständige Stille-Post-Variante           | Keine externe Regelvorlage                          |
+| Fingerzeig     | Eigenständiges „Wer würde eher“-Spiel        | Keine externe Regelvorlage                          |
+| Peilung        | Eigenständiges Skalen-Ratespiel              | Keine externe Regelvorlage                          |
+| Wortsperre     | Eigenständiges Team-Erklärspiel              | Keine externe Regelvorlage                          |
 
 ## Quellen und Prüfpunkte
 
@@ -94,7 +97,7 @@ null oder einen Infiltrator. Mehrere Infiltratoren sind absichtlich deaktiviert,
 aktuelle Rundenauflösung nur einen gefangenen Infiltrator pro Runde verfolgt und sonst kein
 verlässlicher ziviler Sieg garantiert werden kann.
 
-### Blackout, Estimate, Kritzelagent, Bluff Quiz und Krakelpost
+### Blackout, Estimate, Kritzelagent, Bluff Quiz, Krakelpost, Fingerzeig, Peilung und Wortsperre
 
 Für diese Spiele wurde keine eindeutige externe Vorlage als verbindlicher Regelstandard
 festgelegt. Sie werden gegen ihre eigenen README-, Core- und Server-Verträge geprüft:
@@ -114,6 +117,15 @@ festgelegt. Sie werden gegen ihre eigenen README-, Core- und Server-Verträge ge
   höchstens einmal pro Person, Zeitlimit mit Abgabe des Entwurfs, fehlende Blätter ohne
   Kettenriss und Aufdecken durch den Host. Punkte gibt es nicht. Das Prinzip ist von
   Telestrations und Gartic Phone bekannt; ein Regelabgleich fand nicht statt.
+- **Fingerzeig:** geheime, bis zur Auflösung änderbare Stimmen, Selbstwahl erlaubt, 1 Punkt
+  für alle, die mit der Mehrheit zeigen, und eine Mehrheit erst ab zwei Stimmen. Das Prinzip
+  ist als „Wer würde eher …?“ verbreitet; ein Regelabgleich fand nicht statt.
+- **Peilung:** geheime Zielstelle auf einer Skala, Hinweis ohne Zahlen, bis zu 4 Punkte je
+  Tipp nach Abstand, gemeinsame oder einzelne Wertung. Das Prinzip ist von Wavelength
+  bekannt; ein Regelabgleich fand nicht statt.
+- **Wortsperre:** zwei Teams, Züge gegen die Uhr, fünf verbotene Wörter je Karte, +1 für
+  richtig, −1 für verboten, Überspringen ohne Abzug, Korrektur durch den Host nach dem Zug.
+  Das Prinzip ist von Tabu bekannt; ein Regelabgleich fand nicht statt.
 
 ## Verifikation
 

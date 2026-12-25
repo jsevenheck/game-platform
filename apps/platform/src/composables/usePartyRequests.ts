@@ -13,7 +13,9 @@ type AckEvent =
   | 'launchGame'
   | 'replayGame'
   | 'returnToLobby'
-  | 'setPartyPublic';
+  | 'setPartyPublic'
+  | 'wantReplay'
+  | 'kickMember';
 type Payload<E extends AckEvent> = Parameters<PartyClientToServerEvents[E]>[0];
 type Response<E extends AckEvent> = Parameters<Parameters<PartyClientToServerEvents[E]>[1]>[0];
 type Failure = { ok: false; error: string };

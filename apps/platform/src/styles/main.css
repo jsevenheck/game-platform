@@ -193,9 +193,11 @@
     padding: 2.5rem 2rem;
     max-width: 360px;
     width: calc(100% - 2rem);
+    /* Long names or enlarged text must not push the buttons out of reach. */
+    max-height: calc(100dvh - 2rem);
     box-shadow: var(--shadow-dialog);
     position: relative;
-    overflow: hidden;
+    overflow: hidden auto;
   }
 
   .ui-dialog::before {

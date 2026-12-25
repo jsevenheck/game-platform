@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import GameApp from './App.vue';
+import ReplayWish from '@platform/components/ReplayWish.vue';
 
 interface Props {
   matchKey: string;
@@ -57,6 +58,7 @@ function onPhaseChange(phase: string) {
         {{ t('replay.title') }}
       </h2>
       <p class="text-sm text-muted-foreground">{{ t('replay.prompt') }}</p>
+      <ReplayWish />
       <button
         class="ui-btn-primary"
         type="button"
@@ -80,6 +82,7 @@ function onPhaseChange(phase: string) {
 
     <section v-else-if="gameEnded" class="platform-overlay" role="status">
       <p class="text-sm text-muted-foreground">{{ t('replay.waiting') }}</p>
+      <ReplayWish />
     </section>
   </div>
 </template>

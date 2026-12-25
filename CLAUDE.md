@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Single pnpm workspace monorepo: one platform app + ten integrated games.
+Single pnpm workspace monorepo: one platform app + thirteen integrated games.
 
 ```text
 apps/platform/       <- Express + Socket.IO server, Vue 3 client (the only production app)
@@ -28,7 +28,7 @@ pnpm install        # install all dependencies
 pnpm dev            # start platform (server + client)
 pnpm build          # build client + server for production
 pnpm start          # run production server from dist/
-pnpm test           # run all unit tests (vitest, all 10 games)
+pnpm test           # run all unit tests (vitest, all 13 games)
 pnpm test:blackout  # run Blackout unit tests
 pnpm test:imposter  # run Imposter unit tests
 pnpm test:secret-signals  # run Secret Signals unit tests
@@ -151,6 +151,7 @@ The UI is bilingual (`en` / `de`), switched on the platform home screen (`apps/p
 - The **UI language is per player** (browser-local, `LanguageSwitcher` on home, party and in-game). The **content language** (questions, words, topics) is per match and chosen by the host in the party lobby before launch; replay keeps it.
 - Platform strings live in `apps/platform/src/i18n/messages/{en,de}.ts`; `de` is typed against `en`, so missing keys fail typecheck.
 - Each game ships `games/{game}/ui-vue/src/i18n/{en,de,index}.ts` and registers them with `registerGameMessages('<game-id>', { en, de })` (imported once from the game's `App.vue`). Use `t('<game-id>.…')`; shared strings such as the replay overlay are `replay.*` on the platform.
+- The rules shown by `RulesButton` (party lobby and game view) live in `apps/platform/src/i18n/rules/{en,de}.ts`, one entry per game id. Update them when a game's rules change.
 - Server errors are stable English sentences. Show them with `localizeError(message, gameId)` (`apps/platform/src/i18n/serverError.ts`): it looks up `<gameId>.errors.<slug>` then `errors.<slug>`; numbers become `n` in the slug and are passed as `{0}`, `{1}`; unknown messages are shown raw.
 - Match content follows the host's chosen content language (defaults to their UI language). `authorizePartyJoin` returns `locale`; rooms store it and load per-locale content files (`questions.<locale>.csv`, `prompts.<locale>.csv`, `topics.<locale>.csv`, `words.<locale>.txt`, `ideas.<locale>.txt`, Secret Signals `words.<locale>.ts`). Never hardcode a single-language content file.
 - `apps/platform/__tests__/i18nParity.test.ts` checks key/placeholder parity for the platform and every game. `serverError.test.ts` covers `localizeError` ("Cannot … in phase X" messages share one `…_in_phase_x` key).
@@ -163,6 +164,7 @@ Every game server module exposes:
 - `definition` — `{ id, name, minPlayers, maxPlayers }` used by the platform registry
 - `register(io, namespacePath)` — registers Socket.IO handlers
 - `cleanupMatch(matchKey)` — tears down a room by matchKey
+- (client) `PlatformAdapter.vue` renders `<ReplayWish />` in its post-game overlay: guests ask for another round (`wantReplay`), only the host can start it
 - `autoJoinRoom` socket event — creates or rejoins a room for a given sessionId/matchKey, validates the platform `joinToken`, and syncs host identity from party state
 
 ### Shared game-auth helper
@@ -240,7 +242,8 @@ Each entry maps a game ID to its `PlatformAdapter.vue` via lazy `import('@{game}
 ## Security Rules
 
 - **Party action rate limiting**: `createParty`, `joinParty`, and `resumeParty` are rate-limited per socket id (5 actions / 10 s); `joinParty` and `resumeParty`, which accept an invite code, are additionally limited per client IP (60 / 60 s, disabled when `E2E_TESTS=1`) so opening new sockets can't bypass the limit. Invite codes come from `crypto.randomInt`. Uses `checkFixedWindowRateLimit` from `apps/platform/server/observability/rateLimit.ts`. Reset in tests via `resetPartyActionRateLimit()`.
-- **In-match gameplay rate limiting**: high-frequency or otherwise attacker-shaped gameplay events are rate-limited per socket via `createSocketRateLimiter` (also from `observability/rateLimit.ts`) — e.g. Kritzelagent's `submitStroke` (10/s), and the shared gameplay limiter used by Flip 7 (`hit`/`stay`/`chooseActionTarget`), Secret Signals (`focusCard`/`giveSignal`/`revealCard`), Imposter (`submitDescription`/`submitVote`), and Bluff Quiz (`submitBluff`/`submitVote`) at 20/s; Krakelpost's `submitText`/`submitDrawing`/`getChain` share 5/s because a drawing can take tens of KB (`revealNext`: 20/s); Imposter's `submitWord` has its own 5 / 10 s limit. See `docs/adding-a-new-game.md`'s "Rate Limiting" section for the pattern and when a new event needs one.
+- **Removing players**: `kickMember` is host-only and lobby-only. It invalidates the member's token, but anyone with the invite code can join again. See `docs/known-issues.md`.
+- **In-match gameplay rate limiting**: high-frequency or otherwise attacker-shaped gameplay events are rate-limited per socket via `createSocketRateLimiter` (also from `observability/rateLimit.ts`) — e.g. Kritzelagent's `submitStroke` (10/s), and the shared gameplay limiter used by Flip 7 (`hit`/`stay`/`chooseActionTarget`), Secret Signals (`focusCard`/`giveSignal`/`revealCard`), Imposter (`submitDescription`/`submitVote`), Bluff Quiz (`submitBluff`/`submitVote`), Fingerzeig (`submitVote`), Peilung (`swapScale`/`submitClue`/`submitGuess`), and Wortsperre (`switchTeam`/`startTurn`/`markCard`) at 20/s; Krakelpost's `submitText`/`submitDrawing`/`getChain` share 5/s because a drawing can take tens of KB (`revealNext`: 20/s); Imposter's `submitWord` has its own 5 / 10 s limit. See `docs/adding-a-new-game.md`'s "Rate Limiting" section for the pattern and when a new event needs one.
 - **Connection rate limiting**: the Socket.IO engine limits new connections per IP (20 / 10 s). Client IP is resolved via `resolveClientIp`/`getTrustedProxyHops` in `apps/platform/server/observability/clientIp.ts`, which trusts exactly `TRUST_PROXY_HOPS` (default `1`) reverse-proxy hops of `X-Forwarded-For` — reading the Nth-from-right entry, never the client-controlled leftmost one. `app.set('trust proxy', ...)` uses the same hop count so Express's own `req.ip` (used by the admin rate limiters) resolves consistently. Exceeding sockets are destroyed.
 - **Security headers**: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-XSS-Protection: 0`, and `Content-Security-Policy` (same-origin scripts/connections, Google Fonts for styles/fonts, `object-src 'none'`, `frame-ancestors 'none'`) are set on all HTTP responses via middleware in `index.ts`.
 - **Admin CSRF**: double-submit cookie pattern (`admin_csrf` cookie + `X-CSRF-Token` header).

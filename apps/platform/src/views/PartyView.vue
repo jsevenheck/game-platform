@@ -11,6 +11,8 @@ import { localizeError } from '../i18n/serverError';
 import { joinRoute } from '../composables/inviteLink';
 import InviteButton from '../components/InviteButton.vue';
 import LanguageSwitcher from '../components/LanguageSwitcher.vue';
+import RulesButton from '../components/RulesButton.vue';
+import { useModalDialog } from '../composables/useModalDialog';
 
 const props = defineProps<{ inviteCode: string }>();
 const { t, te, locale } = useI18n();
@@ -108,6 +110,23 @@ async function handleLaunch() {
   });
   if (!res) return;
   launching.value = false;
+  if (!res.ok) error.value = res.error;
+}
+
+const kickTarget = ref<{ playerId: string; name: string } | null>(null);
+const kicking = ref(false);
+const kickDialogRef = ref<HTMLElement | null>(null);
+useModalDialog(kickDialogRef, { onEscape: () => (kickTarget.value = null) });
+const canKick = computed(() => store.isHost && store.party?.status === 'lobby');
+
+async function handleKick() {
+  if (!kickTarget.value || kicking.value) return;
+  kicking.value = true;
+  error.value = '';
+  const res = await request('kickMember', { targetPlayerId: kickTarget.value.playerId });
+  if (!res) return;
+  kicking.value = false;
+  kickTarget.value = null;
   if (!res.ok) error.value = res.error;
 }
 
@@ -287,6 +306,16 @@ onBeforeUnmount(() => {
             >
             <span v-if="!member.connected" class="party-away-badge">{{ t('party.away') }}</span>
             <span v-else class="party-online-dot" />
+            <button
+              v-if="canKick && member.playerId !== store.playerId"
+              class="party-kick-btn"
+              type="button"
+              :aria-label="t('party.kickPlayer', { name: member.name })"
+              data-testid="party-kick"
+              @click="kickTarget = { playerId: member.playerId, name: member.name }"
+            >
+              {{ t('party.kick') }}
+            </button>
           </li>
         </ul>
         <!-- Joining is only possible between matches. -->
@@ -346,6 +375,7 @@ onBeforeUnmount(() => {
           }}
         </p>
         <p class="party-waiting-label">{{ t('party.waitingForHost') }}</p>
+        <RulesButton :game-id="store.party.selectedGameId" class="ui-btn-secondary mt-4" />
       </section>
 
       <Transition name="fade">
@@ -386,7 +416,14 @@ onBeforeUnmount(() => {
 
       <!-- Launch button (host) -->
       <div v-if="store.isHost && !gameInProgress" class="party-launch-bar">
-        <p class="party-launch-hint" aria-live="polite">{{ launchHint }}</p>
+        <div class="party-launch-info">
+          <p class="party-launch-hint" aria-live="polite">{{ launchHint }}</p>
+          <RulesButton
+            v-if="store.party?.selectedGameId"
+            :game-id="store.party.selectedGameId"
+            variant="link"
+          />
+        </div>
         <button
           class="ui-btn-primary party-launch-btn"
           :disabled="!store.party?.selectedGameId || store.party.status !== 'lobby' || launching"
@@ -397,6 +434,43 @@ onBeforeUnmount(() => {
         </button>
       </div>
     </main>
+
+    <Transition name="fade">
+      <div v-if="kickTarget" class="ui-overlay">
+        <div
+          ref="kickDialogRef"
+          class="ui-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="party-kick-title"
+          aria-describedby="party-kick-desc"
+        >
+          <h2 id="party-kick-title" class="party-kick-title">
+            {{ t('party.kickTitle', { name: kickTarget.name }) }}
+          </h2>
+          <p id="party-kick-desc" class="party-kick-desc">{{ t('party.kickDescription') }}</p>
+          <div class="flex flex-col gap-3">
+            <button
+              class="ui-btn-danger"
+              type="button"
+              :disabled="kicking"
+              data-testid="party-kick-confirm"
+              @click="handleKick"
+            >
+              {{ t('party.kickConfirm') }}
+            </button>
+            <button
+              class="ui-btn-secondary"
+              type="button"
+              data-autofocus
+              @click="kickTarget = null"
+            >
+              {{ t('party.cancel') }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </Transition>
   </div>
 </template>
 
@@ -537,6 +611,39 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
 }
 
+.party-kick-btn {
+  flex: none;
+  min-height: 2.75rem;
+  margin: -0.5rem -0.5rem -0.5rem 0;
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-muted-foreground);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.party-kick-btn:hover {
+  color: var(--color-danger);
+}
+
+.party-kick-title {
+  margin-bottom: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.party-kick-desc {
+  margin-bottom: 1.5rem;
+  color: var(--color-muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
 /* ── Game cards ── */
 .game-card-name {
   font-size: 0.9375rem;
@@ -641,7 +748,7 @@ onBeforeUnmount(() => {
   max-width: 14rem;
 }
 
-/* Stays reachable: with ten games the host would otherwise scroll past all of them. */
+/* Stays reachable: without it the host would otherwise scroll past all of them. */
 .party-launch-bar {
   position: sticky;
   bottom: 0;
@@ -652,8 +759,16 @@ onBeforeUnmount(() => {
   border-top: 1px solid var(--color-border);
 }
 
+.party-launch-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 0.5rem;
+  min-height: 2.25rem;
+}
+
 .party-launch-hint {
-  margin-bottom: 0.5rem;
   font-size: 0.8rem;
   text-align: center;
   color: var(--color-muted);

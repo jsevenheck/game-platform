@@ -1,3 +1,4 @@
+import { rulesDe } from '../rules/de';
 import type { MessageSchema } from './en';
 
 export const de: MessageSchema = {
@@ -94,6 +95,13 @@ export const de: MessageSchema = {
     launchHintTooMany: '{game} erlaubt höchstens {max} Spieler ({connected} online).',
     launching: 'Startet…',
     removed: 'Du wurdest aus der Runde entfernt.',
+    kick: 'Entfernen',
+    kickPlayer: '{name} entfernen',
+    kickTitle: '{name} entfernen?',
+    kickDescription:
+      'Die Person verlässt die Party sofort. Mit dem Party-Code könnte sie wieder beitreten.',
+    kickConfirm: 'Aus der Party entfernen',
+    cancel: 'Abbrechen',
   },
   gameView: {
     leave: 'Verlassen',
@@ -125,7 +133,16 @@ export const de: MessageSchema = {
     prompt: 'Wie soll es für die Party weitergehen?',
     waiting: 'Warte auf die Entscheidung des Hosts…',
     hostOnly: 'Warte darauf, dass der Host entscheidet, wie es weitergeht.',
+    wish: 'Nochmal spielen!',
+    wishes: 'Möchten nochmal spielen: {names}',
   },
+  rulesDialog: {
+    open: 'Regeln',
+    openFor: 'Regeln für {game}',
+    title: 'So geht {game}',
+    close: 'Alles klar',
+  },
+  rules: rulesDe,
   games: {
     blackout: {
       description: 'Ein Wortspiel voller Täuschung und Dunkelheit',
@@ -178,6 +195,8 @@ export const de: MessageSchema = {
     },
   },
   errors: {
+    only_the_host_can_remove_players: 'Nur der Host kann Personen entfernen.',
+    you_cannot_remove_yourself: 'Du kannst dich nicht selbst entfernen.',
     already_in_a_party:
       'Verlasse zuerst deine aktuelle Party, bevor du einer anderen beitrittst oder eine neue erstellst.',
     request_timed_out:

@@ -47,6 +47,14 @@ export interface PartyClientToServerEvents {
     cb: (res: { ok: true } | { ok: false; error: string }) => void
   ) => void;
   ackReturnedToLobby: (data: { playerId: string }) => void;
+  wantReplay: (
+    data: Record<string, never>,
+    cb: (res: { ok: true } | { ok: false; error: string }) => void
+  ) => void;
+  kickMember: (
+    data: { targetPlayerId: string },
+    cb: (res: { ok: true } | { ok: false; error: string }) => void
+  ) => void;
   listJoinableParties: (cb: (res: JoinableListResponse) => void) => void;
   subscribeJoinableParties: () => void;
   unsubscribeJoinableParties: () => void;

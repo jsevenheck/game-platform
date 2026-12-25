@@ -76,13 +76,16 @@ test.describe('Fingerzeig', () => {
         await person(clara, 'Ben').click();
         for (const page of pages) {
           await expect(page.getByTestId('fingerzeig-verdict')).toContainText('Clara');
-          await expect(page.getByTestId('fingerzeig-tally')).toContainText('from Anna, Ben');
+          await expect(page.getByTestId('fingerzeig-tally')).toContainText(
+            /from (Anna, Ben|Ben, Anna)/
+          );
         }
         await expect(ben.getByTestId('fingerzeig-next-button')).toHaveCount(0);
         await anna.getByTestId('fingerzeig-next-button').click();
       }
 
-      await expect(ben.getByTestId('fingerzeig-gameover')).toContainText('Anna, Ben');
+      // Names follow the order in which the clients reached the game.
+      await expect(ben.getByTestId('fingerzeig-gameover')).toContainText(/Anna, Ben|Ben, Anna/);
       await expect(ben.getByTestId('fingerzeig-most-chosen')).toContainText('Clara');
       await anna.getByTestId('platform-replay').click();
       await expect(ben.getByTestId('fingerzeig-lobby')).toBeVisible({ timeout: 15_000 });

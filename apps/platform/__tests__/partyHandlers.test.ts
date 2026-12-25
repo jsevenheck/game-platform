@@ -982,4 +982,87 @@ describe('partyHandlers', () => {
       expect(cb.mock.calls[0][0]).toEqual({ ok: false, error: 'Internal error' });
     });
   });
+
+  describe('kickMember and wantReplay', () => {
+    function hostAndGuest() {
+      const ctx = setup();
+      const { socket: host, res: hostRes } = createPartyViaSocket(ctx, 'sock-host');
+      const guest = connectSocket(ctx, 'sock-guest');
+      const joinCb = vi.fn();
+      guest.handlers.joinParty(
+        { playerName: 'Guest', inviteCode: hostRes.partyView.inviteCode },
+        joinCb
+      );
+      const party = getParty(hostRes.partyView.partyId)!;
+      return { ctx, host, hostRes, guest, guestRes: joinCb.mock.calls[0][0], party };
+    }
+
+    function call(socket: ReturnType<typeof createSocket>, event: string, data: unknown) {
+      const cb = vi.fn();
+      socket.handlers[event](data, cb);
+      expect(cb).toHaveBeenCalledOnce();
+      return cb.mock.calls[0][0];
+    }
+
+    it('removes a guest, tells them and invalidates their token', () => {
+      const { ctx, host, guest, guestRes, party } = hostAndGuest();
+      expect(call(host, 'kickMember', { targetPlayerId: guestRes.playerId })).toEqual({ ok: true });
+      expect(party.members.has(guestRes.playerId)).toBe(false);
+      expect(getPartyBySocket('sock-guest')).toBeUndefined();
+      expect(guest.leave).toHaveBeenCalledWith(party.partyId);
+      expect(guest.emit).toHaveBeenCalledWith('partyKicked', {
+        reason: 'You were removed from the party.',
+      });
+      const update = ctx.namespace.toMocks
+        .get(party.partyId)!
+        .emit.mock.calls.filter(([event]) => event === 'partyUpdate')
+        .at(-1)![1];
+      expect(update.members).toHaveLength(1);
+      expect(
+        call(guest, 'resumeParty', {
+          inviteCode: party.inviteCode,
+          playerId: guestRes.playerId,
+          resumeToken: guestRes.resumeToken,
+        }).ok
+      ).toBe(false);
+    });
+
+    it('removes a disconnected guest', () => {
+      const { host, guest, guestRes, party } = hostAndGuest();
+      guest.handlers.disconnect();
+      expect(call(host, 'kickMember', { targetPlayerId: guestRes.playerId }).ok).toBe(true);
+      expect(party.members.size).toBe(1);
+    });
+
+    it('rejects guests, self-removal, bad payloads and running matches', () => {
+      const { host, hostRes, guest, guestRes, party } = hostAndGuest();
+      expect(call(guest, 'kickMember', { targetPlayerId: hostRes.playerId }).error).toBe(
+        'Only the host can remove players'
+      );
+      expect(call(host, 'kickMember', { targetPlayerId: hostRes.playerId }).error).toBe(
+        'You cannot remove yourself'
+      );
+      for (const bad of [undefined, null, {}, { targetPlayerId: 5 }]) {
+        expect(call(host, 'kickMember', bad).error).toBe('Invalid request');
+      }
+      call(host, 'selectGame', { playerId: hostRes.playerId, gameId: 'test-game' });
+      call(host, 'launchGame', { playerId: hostRes.playerId });
+      expect(call(host, 'kickMember', { targetPlayerId: guestRes.playerId }).error).toBe(
+        'Party is not in lobby'
+      );
+      expect(party.members.size).toBe(2);
+    });
+
+    it('collects each replay wish once and drops them with the new match', () => {
+      const { host, hostRes, guest, guestRes, party } = hostAndGuest();
+      expect(call(guest, 'wantReplay', {}).error).toBe('No active match to replay');
+      call(host, 'selectGame', { playerId: hostRes.playerId, gameId: 'test-game' });
+      call(host, 'launchGame', { playerId: hostRes.playerId });
+      expect(call(guest, 'wantReplay', {})).toEqual({ ok: true });
+      expect(call(guest, 'wantReplay', undefined)).toEqual({ ok: true });
+      expect(party.activeMatch?.replayWishes).toEqual([guestRes.playerId]);
+      expect(call(host, 'replayGame', { playerId: hostRes.playerId }).ok).toBe(true);
+      expect(party.activeMatch?.replayWishes).toBeUndefined();
+    });
+  });
 });

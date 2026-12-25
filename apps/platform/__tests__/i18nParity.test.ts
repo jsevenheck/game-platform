@@ -56,6 +56,10 @@ describe('i18n message parity', () => {
     expect(Object.keys(bundles).sort()).toEqual(['platform', ...GAMES].sort());
   });
 
+  it('explains the rules of every game before launch', () => {
+    expect(Object.keys(platformEn.rules).sort()).toEqual([...GAMES].sort());
+  });
+
   for (const [name, { en, de }] of Object.entries(bundles)) {
     describe(name, () => {
       const flatEn = flatten(en);

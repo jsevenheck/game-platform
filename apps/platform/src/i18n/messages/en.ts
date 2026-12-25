@@ -1,3 +1,4 @@
+import { rulesEn } from '../rules/en';
 export const en = {
   language: {
     label: 'Language',
@@ -92,6 +93,12 @@ export const en = {
     launchHintTooMany: '{game} allows at most {max} players ({connected} online).',
     launching: 'Launching…',
     removed: 'You were removed from the party.',
+    kick: 'Remove',
+    kickPlayer: 'Remove {name}',
+    kickTitle: 'Remove {name}?',
+    kickDescription: 'They leave the party right away. With the party code they could join again.',
+    kickConfirm: 'Remove from party',
+    cancel: 'Cancel',
   },
   gameView: {
     leave: 'Leave',
@@ -123,7 +130,16 @@ export const en = {
     prompt: 'What should happen next for the party?',
     waiting: 'Waiting for the host to decide…',
     hostOnly: 'Waiting for the host to choose what happens next.',
+    wish: 'Play again!',
+    wishes: 'Want to play again: {names}',
   },
+  rulesDialog: {
+    open: 'Rules',
+    openFor: 'Rules for {game}',
+    title: 'How to play {game}',
+    close: 'Got it',
+  },
+  rules: rulesEn,
   games: {
     blackout: {
       description: 'A word game of deception and darkness',
@@ -176,6 +192,8 @@ export const en = {
     },
   },
   errors: {
+    only_the_host_can_remove_players: 'Only the host can remove players.',
+    you_cannot_remove_yourself: 'You cannot remove yourself.',
     request_timed_out: 'The server did not respond. Check your connection and try again.',
     invalid_request: 'Invalid request',
     invalid_player_name: 'Invalid player name',
