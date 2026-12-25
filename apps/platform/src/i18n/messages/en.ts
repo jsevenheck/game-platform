@@ -170,6 +170,10 @@ export const en = {
       description: 'One hint, one scale: find the hidden spot between two opposites',
       category: 'Co-op · Hints',
     },
+    wortsperre: {
+      description: 'Explain the word to your team without using the forbidden ones',
+      category: 'Teams · Words',
+    },
   },
   errors: {
     request_timed_out: 'The server did not respond. Check your connection and try again.',

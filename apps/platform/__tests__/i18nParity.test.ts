@@ -21,6 +21,7 @@ const GAMES = [
   'krakelpost',
   'fingerzeig',
   'peilung',
+  'wortsperre',
 ];
 
 const gameModules = import.meta.glob<{ en?: Tree; de?: Tree }>(

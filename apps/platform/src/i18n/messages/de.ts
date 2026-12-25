@@ -172,6 +172,10 @@ export const de: MessageSchema = {
       description: 'Ein Hinweis, eine Skala: Findet die geheime Stelle zwischen zwei Gegensätzen',
       category: 'Koop · Hinweise',
     },
+    wortsperre: {
+      description: 'Erkläre deinem Team den Begriff, ohne die verbotenen Wörter zu benutzen',
+      category: 'Teams · Wörter',
+    },
   },
   errors: {
     already_in_a_party:

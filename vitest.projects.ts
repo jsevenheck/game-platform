@@ -168,6 +168,19 @@ export const peilungProject = {
   },
 };
 
+export const wortsperreProject = {
+  resolve: {
+    alias: [{ find: '@shared', replacement: resolve(GAMES_ROOT, 'wortsperre/core/src') }],
+  },
+  test: {
+    name: 'wortsperre',
+    include: ['games/wortsperre/__tests__/**/*.test.ts'],
+    environment: 'node',
+    globals: true,
+    clearMocks: true,
+  },
+};
+
 export const allProjects = [
   platformProject,
   blackoutProject,
@@ -182,4 +195,5 @@ export const allProjects = [
   krakelpostProject,
   fingerzeigProject,
   peilungProject,
+  wortsperreProject,
 ];

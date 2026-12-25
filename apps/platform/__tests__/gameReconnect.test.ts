@@ -17,6 +17,7 @@ import { getRoom as getImposterRoom } from '../../../games/imposter/server/src/m
 import { registerKrakelpost } from '../../../games/krakelpost/server/src/socketHandlers';
 import { registerFingerzeig } from '../../../games/fingerzeig/server/src/socketHandlers';
 import { registerPeilung } from '../../../games/peilung/server/src/socketHandlers';
+import { registerWortsperre } from '../../../games/wortsperre/server/src/socketHandlers';
 import { registerKritzelagent } from '../../../games/kritzelagent/server/src/socketHandlers';
 import { registerScout } from '../../../games/scout/server/src/socketHandlers';
 import { getRoom as getScoutRoom } from '../../../games/scout/server/src/models/room';
@@ -164,6 +165,7 @@ describe.each([
   ['krakelpost', (io: Server) => registerKrakelpost(io, '/g/krakelpost', testLogger)],
   ['fingerzeig', (io: Server) => registerFingerzeig(io, '/g/fingerzeig', testLogger)],
   ['peilung', (io: Server) => registerPeilung(io, '/g/peilung', testLogger)],
+  ['wortsperre', (io: Server) => registerWortsperre(io, '/g/wortsperre', testLogger)],
 ] as const)('%s autoJoinRoom for an existing seat', (gameId, register) => {
   const start = () => startMatch(gameId, register as Register, ['a', 'b', 'c', 'd', 'e']);
 

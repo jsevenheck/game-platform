@@ -205,6 +205,22 @@ const peilungModule: GameServerModule = {
   cleanupMatch: peilungCleanup,
 };
 
+// ─── Wortsperre ────────────────────────────────────────────────────────────────
+
+import {
+  definition as wortsperreDef,
+  register as wortsperreRegister,
+  cleanupMatch as wortsperreCleanup,
+} from '../../../../games/wortsperre/server/src/index';
+
+const wortsperreModule: GameServerModule = {
+  definition: wortsperreDef,
+  registerServer(io: Server, namespacePath: string) {
+    wortsperreRegister(io, namespacePath);
+  },
+  cleanupMatch: wortsperreCleanup,
+};
+
 export const gameRegistry = new Map<string, GameServerModule>([
   ['blackout', blackoutModule],
   ['imposter', imposterModule],
@@ -218,6 +234,7 @@ export const gameRegistry = new Map<string, GameServerModule>([
   ['krakelpost', krakelpostModule],
   ['fingerzeig', fingerzeigModule],
   ['peilung', peilungModule],
+  ['wortsperre', wortsperreModule],
 ]);
 
 export function getGame(gameId: string): GameServerModule | undefined {

@@ -14,6 +14,7 @@ const games = [
   'krakelpost',
   'fingerzeig',
   'peilung',
+  'wortsperre',
 ];
 const platformDir = path.resolve(__dirname, '..');
 let failed = false;

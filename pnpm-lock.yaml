@@ -379,6 +379,8 @@ importers:
 
   games/secret-signals: {}
 
+  games/wortsperre: {}
+
 packages:
 
   '@babel/helper-string-parser@7.29.17':

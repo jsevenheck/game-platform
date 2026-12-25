@@ -18,6 +18,7 @@ A real-time multiplayer party game platform built as a single **pnpm workspace m
 | **Krakelpost**     | 4-12    | one chain per player   | Pass sentences around as drawings and descriptions, then reveal every chain     |
 | **Fingerzeig**     | 3-20    | 8 rounds (3-20)        | "Who is most likely to …?" Point at someone in secret; the majority scores      |
 | **Peilung**        | 2-12    | 1 hint each (1-3)      | Give a hint for a secret spot on a scale; play together or against each other   |
+| **Wortsperre**     | 4-16    | 2 rounds (1-3)         | Explain words to your team against the clock without the forbidden words        |
 
 Every game folder has its own `README.md` and `docs/` (`api.md`, `architecture.md`).
 
@@ -133,6 +134,7 @@ pnpm test:bluff-quiz      # run Bluff Quiz tests only
 pnpm test:krakelpost      # run Krakelpost tests only
 pnpm test:fingerzeig      # run Fingerzeig tests only
 pnpm test:peilung      # run Peilung tests only
+pnpm test:wortsperre      # run Wortsperre tests only
 pnpm test:e2e             # run Playwright E2E tests (starts server automatically)
 
 pnpm lint                 # ESLint across all source (zero warnings)

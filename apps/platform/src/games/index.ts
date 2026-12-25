@@ -213,6 +213,22 @@ export const clientGameRegistry: PlatformGameModule[] = [
     },
     loadClient: () => import('@peilung-ui/PlatformAdapter.vue'),
   },
+  {
+    definition: {
+      id: 'wortsperre',
+      name: 'Wortsperre',
+      minPlayers: 4,
+      maxPlayers: 16,
+    },
+    platformMeta: {
+      icon: '🚫',
+      gradFrom: '#064e3b',
+      gradTo: '#04140f',
+      description: 'Explain the word to your team without using the forbidden ones',
+      category: 'Teams · Words',
+    },
+    loadClient: () => import('@wortsperre-ui/PlatformAdapter.vue'),
+  },
 ];
 export function getClientGame(gameId: string): PlatformGameModule | undefined {
   return clientGameRegistry.find((g) => g.definition.id === gameId);

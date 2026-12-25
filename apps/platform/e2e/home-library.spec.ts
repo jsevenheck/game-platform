@@ -13,6 +13,7 @@ const expectedGames = [
   'Krakelpost',
   'Fingerzeig',
   'Peilung',
+  'Wortsperre',
 ];
 
 test.describe('home library', () => {
