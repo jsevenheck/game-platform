@@ -1,8 +1,11 @@
 import { resolve } from 'node:path';
+import vue from '@vitejs/plugin-vue';
 
 const GAMES_ROOT = resolve(__dirname, 'games');
 
 export const platformProject = {
+  // Component tests import .vue files.
+  plugins: [vue()],
   test: {
     name: 'platform',
     include: ['apps/platform/__tests__/**/*.test.ts'],

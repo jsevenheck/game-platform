@@ -715,6 +715,8 @@ Add a root script in `package.json` for targeted runs:
 
 Add the game id to `apps/platform/__tests__/i18nParity.test.ts`, its register function to `apps/platform/__tests__/gameReconnect.test.ts` and its name to `apps/platform/e2e/home-library.spec.ts`; these lists are maintained by hand.
 
+`apps/platform/__tests__/gameContracts.test.ts` picks up every registered game by itself: it sends malformed payloads to all handlers and checks that only the host can change settings and start. Name one host-only setting of your game in its `HOST_SETTINGS` list (or `null`). To drive a match through your handlers without a network, use `startMatch` from `apps/platform/__tests__/helpers/gameMatch.ts`; `matchFlow.test.ts` shows whole matches.
+
 ### E2E Tests
 
 Create `games/quiz-rush/e2e/game.spec.ts`. E2E tests run via the platform flow:
@@ -794,7 +796,7 @@ The Playwright config passes `E2E_TESTS=1` to the server automatically.
 - [ ] `Dockerfile` — `COPY games/{id}/package.json games/{id}/` added to both manifest layers
 - [ ] `apps/platform/scripts/typecheck-games.cjs` — game id added
 - [ ] Content files (if any) — copied by the root `build` script and checked in `.github/workflows/ci.yml`
-- [ ] `i18nParity.test.ts`, `gameReconnect.test.ts` and `home-library.spec.ts` — game added
+- [ ] `i18nParity.test.ts`, `gameReconnect.test.ts`, `gameContracts.test.ts` and `home-library.spec.ts` — game added
 - [ ] `apps/platform/src/i18n/rules/{en,de}.ts` — rules added
 - [ ] Shared docs listed in Step 7 — game added
 - [ ] `vitest.projects.ts` — test project added

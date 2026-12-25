@@ -1,4 +1,7 @@
+import { randomBytes } from 'node:crypto';
 import { defineConfig, devices } from '@playwright/test';
+import { hashSync } from 'bcryptjs';
+import { E2E_ADMIN } from './apps/platform/e2e/adminCredentials';
 
 /**
  * Root Playwright config — runs e2e tests against the platform.
@@ -51,6 +54,10 @@ export default defineConfig({
           reuseExistingServer: false,
           env: {
             E2E_TESTS: '1',
+            // Only valid on the test server started here.
+            ADMIN_USERNAME: E2E_ADMIN.username,
+            ADMIN_PASSWORD_HASH: hashSync(E2E_ADMIN.password, 4),
+            ADMIN_JWT_SECRET: randomBytes(32).toString('hex'),
             PORT: String(apiPort),
             SOCKET_ALLOWED_ORIGINS: `http://localhost:${clientPort}`,
           },
