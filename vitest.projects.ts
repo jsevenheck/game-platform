@@ -142,6 +142,19 @@ export const krakelpostProject = {
   },
 };
 
+export const fingerzeigProject = {
+  resolve: {
+    alias: [{ find: '@shared', replacement: resolve(GAMES_ROOT, 'fingerzeig/core/src') }],
+  },
+  test: {
+    name: 'fingerzeig',
+    include: ['games/fingerzeig/__tests__/**/*.test.ts'],
+    environment: 'node',
+    globals: true,
+    clearMocks: true,
+  },
+};
+
 export const allProjects = [
   platformProject,
   blackoutProject,
@@ -154,4 +167,5 @@ export const allProjects = [
   herdMentalityProject,
   bluffQuizProject,
   krakelpostProject,
+  fingerzeigProject,
 ];

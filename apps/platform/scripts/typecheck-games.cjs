@@ -12,6 +12,7 @@ const games = [
   'herd-mentality',
   'bluff-quiz',
   'krakelpost',
+  'fingerzeig',
 ];
 const platformDir = path.resolve(__dirname, '..');
 let failed = false;

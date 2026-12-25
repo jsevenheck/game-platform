@@ -19,6 +19,7 @@ const GAMES = [
   'herd-mentality',
   'bluff-quiz',
   'krakelpost',
+  'fingerzeig',
 ];
 
 const gameModules = import.meta.glob<{ en?: Tree; de?: Tree }>(

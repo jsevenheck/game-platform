@@ -16,6 +16,7 @@ A real-time multiplayer party game platform built as a single **pnpm workspace m
 | **Herd Mentality** | 4-20    | 8 rounds (1-20)        | Secret majority answers, cows and the Pink Cow                                  |
 | **Bluff Quiz**     | 3-10    | 5 rounds (1-15)        | Invent believable wrong answers and find the real one among them                |
 | **Krakelpost**     | 4-12    | one chain per player   | Pass sentences around as drawings and descriptions, then reveal every chain     |
+| **Fingerzeig**     | 3-20    | 8 rounds (3-20)        | "Who is most likely to …?" Point at someone in secret; the majority scores      |
 
 Every game folder has its own `README.md` and `docs/` (`api.md`, `architecture.md`).
 
@@ -129,6 +130,7 @@ pnpm test:kritzelagent    # run Kritzelagent tests only
 pnpm test:herd-mentality  # run Herd Mentality tests only
 pnpm test:bluff-quiz      # run Bluff Quiz tests only
 pnpm test:krakelpost      # run Krakelpost tests only
+pnpm test:fingerzeig      # run Fingerzeig tests only
 pnpm test:e2e             # run Playwright E2E tests (starts server automatically)
 
 pnpm lint                 # ESLint across all source (zero warnings)

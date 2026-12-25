@@ -162,6 +162,10 @@ export const en = {
       description: 'Write, draw, describe and see what is left of your sentence',
       category: 'Drawing · Telephone',
     },
+    fingerzeig: {
+      description: 'Point at whoever fits best — and guess where the group will point',
+      category: 'Party · Majority',
+    },
   },
   errors: {
     request_timed_out: 'The server did not respond. Check your connection and try again.',

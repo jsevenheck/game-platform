@@ -164,6 +164,10 @@ export const de: MessageSchema = {
       description: 'Schreiben, zeichnen, beschreiben und staunen, was vom Satz übrig bleibt',
       category: 'Zeichnen · Stille Post',
     },
+    fingerzeig: {
+      description: 'Zeig auf die Person, die am besten passt — und ahne, auf wen alle zeigen',
+      category: 'Party · Mehrheit',
+    },
   },
   errors: {
     already_in_a_party:

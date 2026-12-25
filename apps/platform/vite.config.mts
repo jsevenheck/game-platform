@@ -40,6 +40,8 @@ function sharedAliasPlugin(): Plugin {
         baseDir = resolve(GAMES_ROOT, 'bluff-quiz/core/src');
       } else if (normalized.includes('/games/krakelpost/')) {
         baseDir = resolve(GAMES_ROOT, 'krakelpost/core/src');
+      } else if (normalized.includes('/games/fingerzeig/')) {
+        baseDir = resolve(GAMES_ROOT, 'fingerzeig/core/src');
       }
       if (!baseDir) return null;
       // Delegate to Vite's resolver so .ts / index.ts extensions are handled
@@ -68,6 +70,7 @@ export default defineConfig({
       { find: '@herd-mentality-ui', replacement: resolve(GAMES_ROOT, 'herd-mentality/ui-vue/src') },
       { find: '@bluff-quiz-ui', replacement: resolve(GAMES_ROOT, 'bluff-quiz/ui-vue/src') },
       { find: '@krakelpost-ui', replacement: resolve(GAMES_ROOT, 'krakelpost/ui-vue/src') },
+      { find: '@fingerzeig-ui', replacement: resolve(GAMES_ROOT, 'fingerzeig/ui-vue/src') },
     ],
     // Force a single copy of shared framework deps across platform + game code
     dedupe: ['vue', 'pinia', 'vue-router', 'vue-i18n'],

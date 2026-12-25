@@ -15,6 +15,7 @@ import { registerHerdMentality } from '../../../games/herd-mentality/server/src/
 import { registerGame as registerImposter } from '../../../games/imposter/server/src/handlers/socketHandlers';
 import { getRoom as getImposterRoom } from '../../../games/imposter/server/src/models/room';
 import { registerKrakelpost } from '../../../games/krakelpost/server/src/socketHandlers';
+import { registerFingerzeig } from '../../../games/fingerzeig/server/src/socketHandlers';
 import { registerKritzelagent } from '../../../games/kritzelagent/server/src/socketHandlers';
 import { registerScout } from '../../../games/scout/server/src/socketHandlers';
 import { getRoom as getScoutRoom } from '../../../games/scout/server/src/models/room';
@@ -160,6 +161,7 @@ describe.each([
   ['herd-mentality', (io: Server) => registerHerdMentality(io, '/g/herd-mentality', testLogger)],
   ['bluff-quiz', (io: Server) => registerBluffQuiz(io, '/g/bluff-quiz', testLogger)],
   ['krakelpost', (io: Server) => registerKrakelpost(io, '/g/krakelpost', testLogger)],
+  ['fingerzeig', (io: Server) => registerFingerzeig(io, '/g/fingerzeig', testLogger)],
 ] as const)('%s autoJoinRoom for an existing seat', (gameId, register) => {
   const start = () => startMatch(gameId, register as Register, ['a', 'b', 'c', 'd', 'e']);
 

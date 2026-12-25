@@ -173,6 +173,22 @@ const krakelpostModule: GameServerModule = {
   cleanupMatch: krakelpostCleanup,
 };
 
+// ─── Fingerzeig ────────────────────────────────────────────────────────────────
+
+import {
+  definition as fingerzeigDef,
+  register as fingerzeigRegister,
+  cleanupMatch as fingerzeigCleanup,
+} from '../../../../games/fingerzeig/server/src/index';
+
+const fingerzeigModule: GameServerModule = {
+  definition: fingerzeigDef,
+  registerServer(io: Server, namespacePath: string) {
+    fingerzeigRegister(io, namespacePath);
+  },
+  cleanupMatch: fingerzeigCleanup,
+};
+
 export const gameRegistry = new Map<string, GameServerModule>([
   ['blackout', blackoutModule],
   ['imposter', imposterModule],
@@ -184,6 +200,7 @@ export const gameRegistry = new Map<string, GameServerModule>([
   ['herd-mentality', herdMentalityModule],
   ['bluff-quiz', bluffQuizModule],
   ['krakelpost', krakelpostModule],
+  ['fingerzeig', fingerzeigModule],
 ]);
 
 export function getGame(gameId: string): GameServerModule | undefined {

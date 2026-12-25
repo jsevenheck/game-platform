@@ -181,6 +181,22 @@ export const clientGameRegistry: PlatformGameModule[] = [
     },
     loadClient: () => import('@krakelpost-ui/PlatformAdapter.vue'),
   },
+  {
+    definition: {
+      id: 'fingerzeig',
+      name: 'Fingerzeig',
+      minPlayers: 3,
+      maxPlayers: 20,
+    },
+    platformMeta: {
+      icon: '👉',
+      gradFrom: '#701a75',
+      gradTo: '#1f0a22',
+      description: 'Point at whoever fits best — and guess where the group will point',
+      category: 'Party · Majority',
+    },
+    loadClient: () => import('@fingerzeig-ui/PlatformAdapter.vue'),
+  },
 ];
 export function getClientGame(gameId: string): PlatformGameModule | undefined {
   return clientGameRegistry.find((g) => g.definition.id === gameId);
