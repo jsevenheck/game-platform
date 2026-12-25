@@ -155,8 +155,11 @@ describe('imposter', () => {
     const room = getImposterRoom(match.roomCode)!;
     const infiltrator = room.infiltratorIds[0]!;
     const civilians = Object.keys(room.players).filter((playerId) => playerId !== infiltrator);
-    const sees = (playerId: string) =>
-      JSON.stringify(lastView(match, playerId)).includes(JSON.stringify(room.secretWord));
+    // Words are drawn at random and may repeat, so past rounds may show this word too.
+    const sees = (playerId: string) => {
+      const { roundHistory: _past, ...view } = lastView(match, playerId);
+      return JSON.stringify(view).includes(JSON.stringify(room.secretWord));
+    };
     while (room.phase === 'description') {
       match.act(room.currentDescriberId!, 'submitDescription', { description: 'clue' });
     }
