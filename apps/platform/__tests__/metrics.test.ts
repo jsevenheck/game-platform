@@ -104,6 +104,50 @@ describe('metrics/metrics – prom-client backed counters and histograms', () =>
   });
 });
 
+describe('metrics/collectors – room gauges', () => {
+  async function gaugeValue(name: string, gameId: string) {
+    const metric = await testRegistry.getSingleMetric(name)!.get();
+    return metric.values.find((entry) => entry.labels.game_id === gameId)?.value;
+  }
+
+  it('covers every registered game', async () => {
+    await import('../server/metrics/collectors');
+    const { gameRegistry } = await import('../server/registry');
+
+    for (const name of ['platform_match_active', 'platform_room_players_connected']) {
+      const metric = await testRegistry.getSingleMetric(name)!.get();
+      const gameIds = metric.values.map((entry) => entry.labels.game_id);
+      expect(gameIds.sort()).toEqual([...gameRegistry.keys()].sort());
+    }
+  });
+
+  it.each([
+    ['estimate', () => import('../../../games/estimate/server/src/models/room')],
+    ['kritzelagent', () => import('../../../games/kritzelagent/server/src/models/room')],
+    ['herd-mentality', () => import('../../../games/herd-mentality/server/src/models/room')],
+    ['bluff-quiz', () => import('../../../games/bluff-quiz/server/src/models/room')],
+    ['krakelpost', () => import('../../../games/krakelpost/server/src/models/room')],
+    ['fingerzeig', () => import('../../../games/fingerzeig/server/src/models/room')],
+    ['peilung', () => import('../../../games/peilung/server/src/models/room')],
+    ['wortsperre', () => import('../../../games/wortsperre/server/src/models/room')],
+  ] as const)('counts rooms and connected players of %s', async (gameId, importRooms) => {
+    await import('../server/metrics/collectors');
+    const { attachPlayerToRoom, createRoom, deleteRoomByCode } = await importRooms();
+
+    const room = createRoom('Host', { matchKey: `metrics-${gameId}`, hostPlayerId: 'p1' });
+    attachPlayerToRoom(room as never, 'Guest', 'p2');
+    attachPlayerToRoom(room as never, 'Gone', 'p3');
+    room.players[2]!.connected = false;
+
+    expect(await gaugeValue('platform_match_active', gameId)).toBe(1);
+    expect(await gaugeValue('platform_room_players_connected', gameId)).toBe(2);
+
+    deleteRoomByCode(room.roomCode);
+    expect(await gaugeValue('platform_match_active', gameId)).toBe(0);
+    expect(await gaugeValue('platform_room_players_connected', gameId)).toBe(0);
+  });
+});
+
 describe('observability/socketNamespaceMetrics – prom-client backed', () => {
   it('records connection and disconnect metrics with namespace socket counts', async () => {
     const { recordNamespaceConnection, recordNamespaceDisconnect } =

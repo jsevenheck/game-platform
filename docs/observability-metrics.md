@@ -54,7 +54,7 @@ Metric names use the `platform_` prefix and Prometheus naming conventions (`_tot
 | `platform_match_active`           | Gauge | `game_id` | Current number of active game rooms by game. |
 | `platform_room_players_connected` | Gauge | `game_id` | Current connected room players by game.      |
 
-Both gauges currently cover only `blackout`, `imposter`, `secret-signals`, `flip7` and `scout`. The other games have no `getRoomSnapshot()` in `apps/platform/server/metrics/collectors.ts` yet, so a missing series does not mean that nobody plays them. `platform_socket_connections_open` covers every game.
+Both gauges cover every game, including games with no active room (value `0`). The counts come from `getRoomSnapshot()` in each game's `server/src/models/room.ts`, collected in `apps/platform/server/metrics/collectors.ts`.
 
 ### Scrape health
 

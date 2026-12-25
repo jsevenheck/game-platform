@@ -304,7 +304,7 @@ nsp.on('connection', (socket) => {
 
 This keeps the `platform_socket_connections_open` gauge and the `platform_socket_events_total` connection/disconnect counters consistent across all namespaces.
 
-**Room gauges (optional)** — `platform_match_active` and `platform_room_players_connected` only cover games that export `getRoomSnapshot()` from `server/src/models/room.ts` and are listed in `apps/platform/server/metrics/collectors.ts`.
+**Room gauges** — export `getRoomSnapshot()` (`{ roomCount, connectedPlayers }`) from `server/src/models/room.ts` and add it to `roomSnapshots` in `apps/platform/server/metrics/collectors.ts`. It feeds `platform_match_active` and `platform_room_players_connected`; `metrics.test.ts` fails if a registered game is missing.
 
 ---
 
@@ -785,6 +785,7 @@ The Playwright config passes `E2E_TESTS=1` to the server automatically.
 - [ ] `ui-vue/src/PlatformAdapter.vue` — wraps App.vue with platform overlay
 - [ ] `ui-vue/tsconfig.json` — paths include `@shared/*`
 - [ ] `apps/platform/server/registry/index.ts` — game registered
+- [ ] `apps/platform/server/metrics/collectors.ts` — `getRoomSnapshot()` added
 - [ ] `apps/platform/src/games/index.ts` — client module registered
 - [ ] `apps/platform/src/i18n/messages/{en,de}.ts` — card description and category added
 - [ ] `apps/platform/vite.config.mts` — UI alias + `@shared` plugin entry added

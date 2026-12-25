@@ -7,12 +7,37 @@ import { getRoomSnapshot as getImposterRoomSnapshot } from '../../../../games/im
 import { getRoomSnapshot as getSecretSignalsRoomSnapshot } from '../../../../games/secret-signals/server/src/models/room';
 import { getRoomSnapshot as getFlip7RoomSnapshot } from '../../../../games/flip7/server/src/models/room';
 import { getRoomSnapshot as getScoutRoomSnapshot } from '../../../../games/scout/server/src/models/room';
+import { getRoomSnapshot as getEstimateRoomSnapshot } from '../../../../games/estimate/server/src/models/room';
+import { getRoomSnapshot as getKritzelagentRoomSnapshot } from '../../../../games/kritzelagent/server/src/models/room';
+import { getRoomSnapshot as getHerdMentalityRoomSnapshot } from '../../../../games/herd-mentality/server/src/models/room';
+import { getRoomSnapshot as getBluffQuizRoomSnapshot } from '../../../../games/bluff-quiz/server/src/models/room';
+import { getRoomSnapshot as getKrakelpostRoomSnapshot } from '../../../../games/krakelpost/server/src/models/room';
+import { getRoomSnapshot as getFingerzeigRoomSnapshot } from '../../../../games/fingerzeig/server/src/models/room';
+import { getRoomSnapshot as getPeilungRoomSnapshot } from '../../../../games/peilung/server/src/models/room';
+import { getRoomSnapshot as getWortsperreRoomSnapshot } from '../../../../games/wortsperre/server/src/models/room';
 
 /**
  * Metrics in this file are process-local in-memory gauges.
  * In horizontally scaled environments, each process reports its own local values.
  * Gauges are registered on the shared metricsRegistry from registry.ts.
  */
+
+/** Room snapshot per game id. Every game in the server registry belongs here. */
+const roomSnapshots: Record<string, () => { roomCount: number; connectedPlayers: number }> = {
+  blackout: getBlackoutRoomSnapshot,
+  imposter: getImposterRoomSnapshot,
+  'secret-signals': getSecretSignalsRoomSnapshot,
+  flip7: getFlip7RoomSnapshot,
+  scout: getScoutRoomSnapshot,
+  estimate: getEstimateRoomSnapshot,
+  kritzelagent: getKritzelagentRoomSnapshot,
+  'herd-mentality': getHerdMentalityRoomSnapshot,
+  'bluff-quiz': getBluffQuizRoomSnapshot,
+  krakelpost: getKrakelpostRoomSnapshot,
+  fingerzeig: getFingerzeigRoomSnapshot,
+  peilung: getPeilungRoomSnapshot,
+  wortsperre: getWortsperreRoomSnapshot,
+};
 
 const partiesActiveGauge = new Gauge({
   name: 'platform_parties_active',
@@ -38,11 +63,9 @@ const roomsActiveGauge = new Gauge({
   labelNames: ['game_id'],
   registers: [metricsRegistry],
   collect() {
-    this.labels('blackout').set(getBlackoutRoomSnapshot().roomCount);
-    this.labels('imposter').set(getImposterRoomSnapshot().roomCount);
-    this.labels('secret-signals').set(getSecretSignalsRoomSnapshot().roomCount);
-    this.labels('flip7').set(getFlip7RoomSnapshot().roomCount);
-    this.labels('scout').set(getScoutRoomSnapshot().roomCount);
+    for (const [gameId, getSnapshot] of Object.entries(roomSnapshots)) {
+      this.labels(gameId).set(getSnapshot().roomCount);
+    }
   },
 });
 
@@ -52,11 +75,9 @@ const roomPlayersConnectedGauge = new Gauge({
   labelNames: ['game_id'],
   registers: [metricsRegistry],
   collect() {
-    this.labels('blackout').set(getBlackoutRoomSnapshot().connectedPlayers);
-    this.labels('imposter').set(getImposterRoomSnapshot().connectedPlayers);
-    this.labels('secret-signals').set(getSecretSignalsRoomSnapshot().connectedPlayers);
-    this.labels('flip7').set(getFlip7RoomSnapshot().connectedPlayers);
-    this.labels('scout').set(getScoutRoomSnapshot().connectedPlayers);
+    for (const [gameId, getSnapshot] of Object.entries(roomSnapshots)) {
+      this.labels(gameId).set(getSnapshot().connectedPlayers);
+    }
   },
 });
 

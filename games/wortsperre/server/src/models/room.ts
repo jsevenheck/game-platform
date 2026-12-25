@@ -69,6 +69,20 @@ export function getRoomBySession(sessionId: string): ServerRoom | undefined {
   return code ? roomsByCode.get(code) : undefined;
 }
 
+export interface RoomStoreSnapshot {
+  roomCount: number;
+  connectedPlayers: number;
+}
+
+/** Room and player counts for the Prometheus gauges. */
+export function getRoomSnapshot(): RoomStoreSnapshot {
+  let connectedPlayers = 0;
+  for (const room of roomsByCode.values()) {
+    connectedPlayers += room.players.filter((player) => player.connected).length;
+  }
+  return { roomCount: roomsByCode.size, connectedPlayers };
+}
+
 /** New players go to the smaller team, so a party can start right away. */
 function smallerTeam(room: ServerRoom): TeamId {
   const size = (team: TeamId) => room.players.filter((player) => player.team === team).length;
