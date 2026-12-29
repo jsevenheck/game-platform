@@ -4,6 +4,8 @@ import { getPartyByActiveMatch } from '../../../../apps/platform/server/party/pa
 import type { PartySession } from '../../../../apps/platform/server/party/types';
 import {
   authorizePartyJoin,
+  markPlayerConnected,
+  markPlayerDisconnected,
   normalizeJoinToken,
   normalizeStablePlayerId,
   readArrayIndex,
@@ -71,8 +73,11 @@ const INVALID_REQUEST = { ok: false, error: 'Invalid request' } as const;
 const ACTION_FAILED = { ok: false, error: 'Action failed' } as const;
 
 const gameplayRateLimit = createSocketRateLimiter({ windowMs: 1_000, max: 20 });
-/** Clients send about 15 pieces of a stroke per second. */
-const drawRateLimit = createSocketRateLimiter({ windowMs: 1_000, max: 40 });
+/**
+ * Clients send about 15 pieces of a stroke per second. The long window lets the
+ * pieces through that arrive all at once after a short network stall.
+ */
+const drawRateLimit = createSocketRateLimiter({ windowMs: 10_000, max: 400 });
 /** Fast typing is far slower; this keeps scripts from trying a whole dictionary. */
 const guessRateLimit = createSocketRateLimiter({ windowMs: 1_000, max: 5 });
 /** A whole drawing can take more than 100 KB. */
@@ -169,8 +174,7 @@ function registerGameHandlers(
     const player = findPlayer(room, playerId);
     if (!player || player.socketId !== socket.id) return;
 
-    player.connected = false;
-    player.disconnectedAt = Date.now();
+    markPlayerDisconnected(player);
     player.socketId = '';
     socketIndex.delete(socket.id);
     socket.leave(room.roomCode);
@@ -202,13 +206,11 @@ function registerGameHandlers(
     }
 
     if (!room.players.some((candidate) => candidate.connected)) {
-      // Everyone was gone (e.g. all phones locked). Give the others the full
-      // grace period from now on instead of skipping whoever returns second.
-      for (const other of room.players) other.disconnectedAt = Date.now();
+      // Everyone was gone (e.g. all phones locked), so the clock may have run out.
       resumeClock(room);
     }
+    markPlayerConnected(room.players, player);
     player.socketId = socket.id;
-    player.connected = true;
     player.disconnectedAt = null;
     socketIndex.set(socket.id, room.roomCode, player.id);
     clearRoomCleanup(room.roomCode);

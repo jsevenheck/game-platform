@@ -15,8 +15,8 @@ const props = defineProps<{
   generation: number;
   boardFull: boolean;
   deadlineAt: number | null;
+  draw: (op: BoardOp) => boolean;
 }>();
-const emit = defineEmits<{ op: [op: BoardOp] }>();
 const { t } = useI18n();
 const color = ref(1);
 const brush = ref(1);
@@ -32,7 +32,7 @@ const solved = computed(() => props.room.players.filter((player) => player.solve
 
 function useTool(type: 'undo' | 'clear') {
   canvas.value?.finish();
-  emit('op', { type });
+  props.draw({ type });
 }
 </script>
 <template>
@@ -53,8 +53,7 @@ function useTool(type: 'undo' | 'clear') {
         :color="color"
         :brush="brush"
         :label="t('pinselblitz.draw.board')"
-        drawable
-        @op="emit('op', $event)"
+        :draw="draw"
       />
       <div class="side">
         <p v-if="boardFull" class="text-sm text-warning" role="status">

@@ -25,6 +25,7 @@ export const en = {
     yourGuess: 'Your estimate',
     placeholder: 'e.g. 1989',
     help: 'Whole numbers, decimals and negative values are allowed.',
+    toggleSign: 'Switch between plus and minus',
     submit: 'Submit estimate',
     submitting: 'Sending…',
     errorEmpty: 'Please enter a number.',

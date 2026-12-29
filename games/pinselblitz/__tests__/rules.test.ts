@@ -35,6 +35,14 @@ describe('guesses', () => {
     expect(judgeGuess({ id: 'w-2', text: 'Hut', aliases: [] }, 'gut')).toBe('wrong');
   });
 
+  it('does not find short words inside unrelated ones', () => {
+    const egg = { id: 'w-3', text: 'Spiegelei', aliases: ['Ei'] };
+    for (const guess of ['Schwein', 'Eimer', 'Reis', 'eine Insel'])
+      expect(judgeGuess(egg, guess)).toBe('wrong');
+    expect(judgeGuess(egg, 'ein gelbes Ei')).toBe('close');
+    expect(judgeGuess(egg, 'Spiegeleier')).toBe('close');
+  });
+
   it('counts exactly one typo', () => {
     expect(isOneTypoAway('katze', 'katze')).toBe(false);
     expect(isOneTypoAway('katze', 'aktze')).toBe(true);
@@ -83,11 +91,11 @@ describe('board', () => {
 
   it('draws, undoes and restores a cleared picture', () => {
     const board = emptyBoard();
-    expect(applyBoardOp(board, { type: 'extend', points: [3, 4] })).toBe(false);
+    expect(applyBoardOp(board, { type: 'extend', stroke: 0, points: [3, 4] })).toBe(false);
     expect(applyBoardOp(board, { type: 'undo' })).toBe(false);
     expect(applyBoardOp(board, { type: 'clear' })).toBe(false);
     applyBoardOp(board, begin());
-    applyBoardOp(board, { type: 'extend', points: [3, 4] });
+    applyBoardOp(board, { type: 'extend', stroke: 0, points: [3, 4] });
     applyBoardOp(board, begin());
     expect(board.strokes.map((stroke) => stroke.points)).toEqual([
       [1, 2, 3, 4],
@@ -101,6 +109,13 @@ describe('board', () => {
     expect(board.strokes).toHaveLength(1);
   });
 
+  it('never extends an older stroke when the start got lost', () => {
+    const board = emptyBoard();
+    applyBoardOp(board, begin());
+    expect(applyBoardOp(board, { type: 'extend', stroke: 1, points: [9, 9] })).toBe(false);
+    expect(board.strokes[0]!.points).toEqual([1, 2]);
+  });
+
   it('stops at the size limits', () => {
     const strokes = emptyBoard();
     for (let i = 0; i < MAX_STROKES; i += 1) expect(applyBoardOp(strokes, begin())).toBe(true);
@@ -109,7 +124,7 @@ describe('board', () => {
     const points = emptyBoard();
     applyBoardOp(points, begin());
     const piece = Array<number>(MAX_OP_POINTS * 2).fill(1);
-    while (applyBoardOp(points, { type: 'extend', points: piece }));
+    while (applyBoardOp(points, { type: 'extend', stroke: 0, points: piece }));
     expect(points.strokes[0]!.points.length / 2).toBeLessThanOrEqual(MAX_BOARD_POINTS);
   });
 
@@ -125,8 +140,9 @@ describe('board', () => {
     { ...start, points: [1, NaN] },
     { ...start, points: [1, MAX_COORDINATE + 1] },
     { ...start, points: [0.5, 1] },
-    { type: 'extend', points: Array(MAX_OP_POINTS * 2 + 2).fill(1) },
-    { type: 'extend', points: { length: 2 } },
+    { type: 'extend', points: [1, 1] },
+    { type: 'extend', stroke: 0, points: Array(MAX_OP_POINTS * 2 + 2).fill(1) },
+    { type: 'extend', stroke: 0, points: { length: 2 } },
   ])('rejects %j', (input) => expect(readBoardOp(input)).toBeNull());
 
   it('passes on known fields only', () => {

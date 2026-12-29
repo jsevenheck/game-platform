@@ -48,13 +48,25 @@ export function isOneTypoAway(a: string, b: string): boolean {
   return restA[0] === restB[1] && restA[1] === restB[0] && restA.slice(2) === restB.slice(2);
 }
 
+/** Words this long do not turn up in unrelated words by chance, unlike "Ei" or "ant". */
+const MIN_CONTAINED_LENGTH = 5;
+
+/** Whether the guess mentions the answer: as separate words, or inside a longer word. */
+function mentions(guess: string, answer: string): boolean {
+  if (answer.length >= MIN_CONTAINED_LENGTH && toComparable(guess).includes(answer)) return true;
+  const words = guess.split(/[^\p{L}\p{N}\p{M}]+/u).filter(Boolean);
+  return words.some((_, start) =>
+    words.some((_, end) => toComparable(words.slice(start, end + 1).join(' ')) === answer)
+  );
+}
+
 /** `close` covers everything that would give the word away if others could read it. */
 export function judgeGuess(word: Word, guess: string): GuessResult {
   const typed = toComparable(guess);
   const answers = [word.text, ...word.aliases].map(toComparable);
   if (answers.includes(typed)) return 'correct';
   const isClose = answers.some(
-    (answer) => typed.includes(answer) || (answer.length >= 4 && isOneTypoAway(typed, answer))
+    (answer) => mentions(guess, answer) || (answer.length >= 4 && isOneTypoAway(typed, answer))
   );
   return isClose ? 'close' : 'wrong';
 }

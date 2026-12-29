@@ -29,12 +29,13 @@ function readPoints(value: unknown): number[] | null {
 /** Validates a client message and copies only the known fields; null when anything is off. */
 export function readBoardOp(input: unknown): BoardOp | null {
   if (typeof input !== 'object' || input === null) return null;
-  const { type, color, brush, points } = input as Record<string, unknown>;
+  const { type, color, brush, points, stroke } = input as Record<string, unknown>;
   if (type === 'undo' || type === 'clear') return { type };
   if (type !== 'start' && type !== 'extend') return null;
   const path = readPoints(points);
   if (!path) return null;
-  if (type === 'extend') return { type, points: path };
+  if (type === 'extend')
+    return Number.isInteger(stroke) ? { type, stroke: stroke as number, points: path } : null;
   if (!isIndexOf(COLORS, color) || !isIndexOf(BRUSHES, brush)) return null;
   return { type, color, brush, points: path };
 }
@@ -71,7 +72,8 @@ export function applyBoardOp(board: Board, op: BoardOp): boolean {
       return true;
     case 'extend': {
       const stroke = board.strokes[board.strokes.length - 1];
-      if (!stroke || countPoints(board) + op.points.length / 2 > MAX_BOARD_POINTS) return false;
+      if (!stroke || op.stroke !== board.strokes.length - 1) return false;
+      if (countPoints(board) + op.points.length / 2 > MAX_BOARD_POINTS) return false;
       stroke.points.push(...op.points);
       return true;
     }

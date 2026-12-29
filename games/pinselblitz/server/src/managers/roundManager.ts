@@ -77,6 +77,7 @@ function prepareTurn(room: ServerRoom, turn: number, now: number): void {
   room.choices = drawChoices(room.locale, room.seenWordIds);
   room.word = null;
   room.hintPositions = [];
+  room.hintTimes = [];
   room.board = emptyBoard();
   room.guesses = [];
   room.endReason = null;
@@ -103,6 +104,10 @@ function beginDrawing(room: ServerRoom, word: Word, now: number): void {
   room.word = word;
   room.choices = [];
   room.hintPositions = pickHintPositions(word.text);
+  // Fixed now: a clock that is extended later must not hide a letter again.
+  room.hintTimes = room.hintPositions.map(
+    (_, index) => now + room.drawSeconds * 1000 * HINT_TIMES[index]!
+  );
   room.deadline = now + room.drawSeconds * 1000;
   room.phase = 'drawing';
 }
@@ -198,16 +203,9 @@ function isAbsent(player: ServerPlayer | undefined, now: number): boolean {
   return graceLeft(player, now) === 0;
 }
 
-/** Times at which the letters of the current word are revealed. */
-function hintTimes(room: ServerRoom): number[] {
-  const total = room.drawSeconds * 1000;
-  return room.hintPositions.map((_, index) => room.deadline! - total * (1 - HINT_TIMES[index]!));
-}
-
 export function revealedPositions(room: ServerRoom, now: number): number[] {
   if (room.phase !== 'drawing') return [];
-  const times = hintTimes(room);
-  return room.hintPositions.filter((_, index) => now >= times[index]!);
+  return room.hintPositions.filter((_, index) => now >= room.hintTimes[index]!);
 }
 
 /** Everyone was gone and someone is back: nobody should return to an expired clock. */
@@ -254,9 +252,7 @@ export function settleRoom(room: ServerRoom, now: number = Date.now()): number |
           timeLeft,
           graceLeft(drawer, now),
           ...waiting.map((player) => graceLeft(player, now)),
-          ...hintTimes(room)
-            .map((time) => time - now)
-            .filter((left) => left > 0)
+          ...room.hintTimes.map((time) => time - now).filter((left) => left > 0)
         );
     }
   }

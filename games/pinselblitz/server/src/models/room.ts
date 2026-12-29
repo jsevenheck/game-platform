@@ -51,6 +51,7 @@ export function createRoom(hostName: string, options: CreateRoomOptions): Server
     choices: [],
     word: null,
     hintPositions: [],
+    hintTimes: [],
     board: emptyBoard(),
     deadline: null,
     guesses: [],

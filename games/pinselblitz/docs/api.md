@@ -18,8 +18,9 @@ sind keine Vertrauensquelle.
 - `chooseWord({ roomCode, turn, choice })` — nur wer zeichnet, nur in `choosing`; `choice` ist der
   Index in `me.choices`. Höchstens 20 pro Sekunde und Socket.
 - `draw({ roomCode, turn, op })` — nur wer zeichnet, nur in `drawing`. `op` ist `start`
-  (Farbe, Pinsel, Punkte), `extend` (weitere Punkte des letzten Strichs), `undo` oder `clear`.
-  Höchstens 40 pro Sekunde.
+  (Farbe, Pinsel, Punkte), `extend` (weitere Punkte; `stroke` ist der Index des
+  letzten Strichs), `undo` oder `clear`.
+  Höchstens 400 in 10 Sekunden.
 - `getBoard({ roomCode })` liefert `{ turn, board }`, die ganze Zeichnung. Höchstens 5 pro Sekunde.
 - `submitGuess({ roomCode, turn, text })` — alle außer der zeichnenden Person, nur in `drawing`.
   Antwort: `result` ist `correct`, `close` oder `wrong`. Höchstens 5 pro Sekunde.

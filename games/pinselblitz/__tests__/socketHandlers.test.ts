@@ -255,7 +255,7 @@ describe('actions', () => {
       { ok: true, result: 'wrong' },
       tooMany,
     ]);
-    expect(last(41, 'draw', 'anna', { op: dot })).toEqual([{ ok: true }, tooMany]);
+    expect(last(401, 'draw', 'anna', { op: dot })).toEqual([{ ok: true }, tooMany]);
   });
 
   it('never logs words or guesses', () => {

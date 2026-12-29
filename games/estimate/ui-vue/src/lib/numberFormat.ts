@@ -9,3 +9,19 @@ export function createNumberFormat(locale: string): Intl.NumberFormat {
     useGrouping: 'min2' as unknown as boolean,
   });
 }
+
+/**
+ * Reads a typed number. A separator followed by exactly three digits counts as
+ * the locale's thousands separator, so "300.000" is not taken for 300 in German.
+ * Returns NaN for anything that is not a number.
+ */
+export function parseNumber(text: string, locale: string): number {
+  const group = locale.startsWith('de') ? '\\.' : ',';
+  const compact = text.replace(/\s/gu, '').replace(/[−–]/gu, '-');
+  const grouped = new RegExp(`^[+-]?[1-9]\\d{0,2}(?:${group}\\d{3})+(?:[.,]\\d+)?$`, 'u');
+  const plain = grouped.test(compact)
+    ? compact.replace(new RegExp(`${group}(?=\\d{3}(?:\\D|$))`, 'gu'), '')
+    : compact;
+  const normalized = plain.replace(',', '.');
+  return /^[+-]?(?:\d+\.?\d*|\.\d+)$/u.test(normalized) ? Number(normalized) : NaN;
+}

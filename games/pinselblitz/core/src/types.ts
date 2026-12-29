@@ -24,7 +24,8 @@ export interface Board {
 /** A stroke travels in pieces while it is being drawn: one `start`, then any number of `extend`. */
 export type BoardOp =
   | { type: 'start'; color: number; brush: number; points: number[] }
-  | { type: 'extend'; points: number[] }
+  /** `stroke` is the index of the stroke, so a lost `start` never extends an older one. */
+  | { type: 'extend'; stroke: number; points: number[] }
   | { type: 'undo' }
   | { type: 'clear' };
 
@@ -113,6 +114,8 @@ export interface ServerRoom {
   word: Word | null;
   /** Character positions of the word in the order in which hints reveal them. */
   hintPositions: number[];
+  /** When each of these letters appears. */
+  hintTimes: number[];
   board: Board;
   deadline: number | null;
   guesses: Guess[];

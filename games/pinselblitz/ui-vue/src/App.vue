@@ -177,17 +177,19 @@ function loadBoard() {
   });
 }
 /** The drawer sees each step at once; the server passes it on to the others. */
-function drawStep(op: BoardOp) {
-  if (!connected.value) return;
+function drawStep(op: BoardOp): boolean {
+  // A step made while the board is being replaced would be lost for the drawer only.
+  if (!connected.value || boardRequested) return false;
   if (!apply(op)) {
     boardFull.value = op.type === 'start' || op.type === 'extend';
-    return;
+    return false;
   }
   boardFull.value = false;
   const payload = { ...currentTurn(), op };
   socket.emit('draw', payload, (response) => {
     if (!response.ok && response.error !== MOVED_ON) loadBoard();
   });
+  return true;
 }
 function retry() {
   store.clearError();
@@ -316,7 +318,7 @@ onBeforeUnmount(() => {
       :generation="generation"
       :board-full="boardFull"
       :deadline-at="store.deadlineAt"
-      @op="drawStep"
+      :draw="drawStep"
     />
     <GuessView
       v-else-if="store.phase === 'drawing' && store.room"

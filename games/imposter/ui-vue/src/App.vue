@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { localizeError } from '@platform/i18n/serverError';
 import './i18n';
@@ -49,6 +49,16 @@ socket.on('roomState', (state) => {
   lobbyError.value = '';
   if (state.phase) emit('phase-change', state.phase);
 });
+
+// Every phase starts with what matters most (e.g. the secret role), so a page
+// scrolled down in the previous phase must not hide it.
+watch(
+  () => store.room?.phase,
+  async () => {
+    await nextTick();
+    window.scrollTo(0, 0);
+  }
+);
 
 socket.on('disconnect', () => {
   autoJoinInFlight.value = false;

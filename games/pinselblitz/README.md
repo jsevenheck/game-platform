@@ -23,7 +23,7 @@ Pictionary und skribbl.io bekannt; Name, Begriffe, Punkte und Gestaltung sind ei
 Tipps:
 
 - Groß- und Kleinschreibung, Leerzeichen, Bindestriche, Artikel und `ä`/`ae` sind egal.
-- Fehlt nur ein Buchstabe oder steckt der Begriff in einem längeren Tipp, heißt es „knapp“.
+- Fehlt nur ein Buchstabe oder nennt ein längerer Tipp den Begriff, heißt es „knapp“.
   Solche Tipps sehen nur die Person selbst und alle, die den Begriff schon kennen.
 
 Sonderfälle:

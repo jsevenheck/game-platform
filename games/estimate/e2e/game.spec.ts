@@ -340,7 +340,12 @@ test.describe('Estimate game', () => {
       await session.guestPage.getByTestId('estimate-start').click();
       await expect(session.guestPage.getByTestId('estimate-question')).toBeVisible();
       await expect(thirdPage.getByTestId('estimate-question')).toBeVisible();
+      // Phones without a minus key on the number pad use the button.
       await session.guestPage.getByTestId('estimate-guess-input').fill('42');
+      await session.guestPage.getByTestId('estimate-guess-sign').click();
+      await expect(session.guestPage.getByTestId('estimate-guess-input')).toHaveValue('-42');
+      await session.guestPage.getByTestId('estimate-guess-sign').click();
+      await expect(session.guestPage.getByTestId('estimate-guess-input')).toHaveValue('42');
       await session.guestPage.getByTestId('estimate-guess-submit').click();
       await thirdPage.getByTestId('estimate-guess-input').fill('43');
       await thirdPage.getByTestId('estimate-guess-submit').click();

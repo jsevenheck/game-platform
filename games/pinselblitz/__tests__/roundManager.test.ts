@@ -218,6 +218,9 @@ describe('dropped players', () => {
     expect(room.phase).toBe('drawing');
     resumeClock(room, T0 + 500_000);
     expect(room.deadline).toBe(T0 + 500_000 + MIN_RESUME_MS);
+    // Letters that were visible before stay visible.
+    const { mask } = buildRoomView(room, 'ben', T0 + 500_000);
+    expect(mask.filter((char) => char !== null)).toHaveLength(2);
   });
 });
 

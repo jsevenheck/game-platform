@@ -4,6 +4,9 @@ import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{ mask: (string | null)[] }>();
 const { t } = useI18n();
+const LETTER = /[\p{L}\p{N}]/u;
+const countLetters = (word: (string | null)[]) =>
+  word.filter((char) => char === null || LETTER.test(char)).length;
 /** Words wrap as a whole, never in the middle. */
 const words = computed(() => {
   const result: (string | null)[][] = [[]];
@@ -15,8 +18,8 @@ const words = computed(() => {
 });
 const spoken = computed(() =>
   t('pinselblitz.guess.maskLabel', {
-    count: words.value.map((word) => word.length).join(' + '),
-    letters: props.mask.filter((char) => char && char !== ' ').join(', ') || '–',
+    count: words.value.map(countLetters).join(' + '),
+    letters: props.mask.filter((char) => char && LETTER.test(char)).join(', ') || '–',
   })
 );
 </script>
@@ -27,7 +30,7 @@ const spoken = computed(() =>
       <span v-for="(char, position) in word" :key="position" class="letter">{{
         char ?? '\u00a0'
       }}</span>
-      <span class="count">{{ word.length }}</span>
+      <span class="count">{{ countLetters(word) }}</span>
     </span>
   </p>
 </template>

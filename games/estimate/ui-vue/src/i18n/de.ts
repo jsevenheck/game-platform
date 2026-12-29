@@ -27,6 +27,7 @@ export const de: EstimateMessages = {
     yourGuess: 'Deine Schätzung',
     placeholder: 'z. B. 1989',
     help: 'Ganze Zahlen, Dezimalzahlen und negative Werte sind erlaubt.',
+    toggleSign: 'Zwischen Plus und Minus wechseln',
     submit: 'Schätzung abgeben',
     submitting: 'Wird gesendet…',
     errorEmpty: 'Bitte eine Zahl eingeben.',

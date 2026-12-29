@@ -15,16 +15,17 @@ const props = withDefaults(
     version: number;
     generation: number;
     label: string;
-    /** Without it the board only shows the drawing. */
-    drawable?: boolean;
+    /** Applies a step and says whether it worked. Without it the board only shows the drawing. */
+    draw?: (op: BoardOp) => boolean;
     color?: number;
     brush?: number;
   }>(),
-  { drawable: false, color: 1, brush: 1 }
+  { draw: undefined, color: 1, brush: 1 }
 );
-const emit = defineEmits<{ op: [op: BoardOp] }>();
 const canvas = ref<HTMLCanvasElement | null>(null);
 let activePointer: number | null = null;
+/** Index of the running stroke. */
+let stroke = 0;
 let lastX = -1;
 let lastY = -1;
 let buffer: number[] = [];
@@ -49,15 +50,21 @@ function position(event: PointerEvent): [number, number] {
   ];
 }
 function flush() {
-  while (buffer.length) emit('op', { type: 'extend', points: buffer.splice(0, MAX_OP_POINTS * 2) });
+  while (buffer.length) {
+    const points = buffer.splice(0, MAX_OP_POINTS * 2);
+    if (props.draw?.({ type: 'extend', stroke, points })) continue;
+    stop();
+    return;
+  }
 }
 function start(event: PointerEvent) {
-  if (!props.drawable || activePointer !== null || event.button !== 0) return;
+  if (!props.draw || activePointer !== null || event.button !== 0) return;
+  const point = position(event);
+  stroke = props.board.strokes.length;
+  if (!props.draw({ type: 'start', color: props.color, brush: props.brush, points: point })) return;
   activePointer = event.pointerId;
   canvas.value!.setPointerCapture(event.pointerId);
-  [lastX, lastY] = position(event);
-  buffer = [];
-  emit('op', { type: 'start', color: props.color, brush: props.brush, points: [lastX, lastY] });
+  [lastX, lastY] = point;
   sendTimer = setInterval(flush, SEND_INTERVAL_MS);
 }
 function move(event: PointerEvent) {
@@ -72,6 +79,7 @@ function move(event: PointerEvent) {
 }
 function stop() {
   activePointer = null;
+  buffer = [];
   clearInterval(sendTimer);
 }
 /** Ends the running stroke; also called from outside before the tools change the board. */
@@ -91,13 +99,7 @@ onMounted(() => {
   paint();
 });
 watch(() => props.version, paintSoon);
-watch(
-  () => [props.generation, props.drawable],
-  () => {
-    buffer = [];
-    stop();
-  }
-);
+watch(() => props.generation, stop);
 onBeforeUnmount(() => {
   stop();
   cancelAnimationFrame(frame);
@@ -108,7 +110,7 @@ onBeforeUnmount(() => {
   <canvas
     ref="canvas"
     class="board"
-    :class="{ 'board--drawable': drawable }"
+    :class="{ 'board--drawable': draw }"
     role="img"
     :aria-label="label"
     data-testid="pinselblitz-board"
