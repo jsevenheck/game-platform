@@ -60,4 +60,10 @@ Der Begriff selbst und die fünf verbotenen Wörter auf der Karte sind tabu.
 Das andere Team sieht die Karte auch und drückt „Verboten!“, wenn eines davon fällt.
 Ein richtiger Begriff bringt 1 Punkt, ein verbotenes Wort kostet 1 Punkt. Überspringen kostet nur Zeit.
 Nach jedem Zug kann der Host strittige Karten korrigieren. Die meisten Punkte gewinnen.`,
+  pinselblitz: `Eine Person wählt einen von drei Begriffen und zeichnet ihn. Buchstaben und Zahlen sind verboten.
+Alle anderen tippen gleichzeitig ihre Tipps. Großschreibung, Leerzeichen und Artikel sind egal.
+Ein richtiger Tipp bringt sofort 100 Punkte, am Ende der Zeit noch 40.
+Wer zeichnet, bekommt den Durchschnitt der anderen. Ein klares Bild lohnt sich also.
+Nach der halben Zeit und nach drei Vierteln erscheint bei längeren Wörtern je ein Buchstabe.
+Alle zeichnen gleich oft. Die meisten Punkte gewinnen.`,
 };

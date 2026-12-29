@@ -193,6 +193,10 @@ export const de: MessageSchema = {
       description: 'Erkläre deinem Team den Begriff, ohne die verbotenen Wörter zu benutzen',
       category: 'Teams · Wörter',
     },
+    pinselblitz: {
+      description: 'Zeichne einen Begriff gegen die Uhr, während alle anderen um die Wette raten',
+      category: 'Zeichnen · Raten',
+    },
   },
   errors: {
     only_the_host_can_remove_players: 'Nur der Host kann Personen entfernen.',

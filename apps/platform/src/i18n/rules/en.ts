@@ -62,6 +62,12 @@ The word itself and the five forbidden words on the card must not be used.
 The other team sees the card too and presses “Forbidden!” when one slips out.
 A correct word is worth 1 point, a forbidden one costs 1 point. Skipping costs only time.
 After each turn the host can correct disputed cards. Most points wins.`,
+  pinselblitz: `One player picks one of three words and draws it. Letters and numbers are not allowed.
+Everyone else types guesses at the same time. Capital letters, spaces and articles do not matter.
+A correct guess is worth 100 points at once and falls to 40 by the end of the time.
+The drawer gets the average of what the others scored, so a clear picture pays off.
+At half time and at three quarters, one letter of longer words appears.
+Everyone draws equally often. Most points wins.`,
 };
 
 export type RulesMessages = typeof rulesEn;

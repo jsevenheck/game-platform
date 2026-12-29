@@ -14,6 +14,7 @@ const expectedGames = [
   'Fingerzeig',
   'Peilung',
   'Wortsperre',
+  'Pinselblitz',
 ];
 
 test.describe('home library', () => {

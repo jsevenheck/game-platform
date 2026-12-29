@@ -46,6 +46,8 @@ function sharedAliasPlugin(): Plugin {
         baseDir = resolve(GAMES_ROOT, 'peilung/core/src');
       } else if (normalized.includes('/games/wortsperre/')) {
         baseDir = resolve(GAMES_ROOT, 'wortsperre/core/src');
+      } else if (normalized.includes('/games/pinselblitz/')) {
+        baseDir = resolve(GAMES_ROOT, 'pinselblitz/core/src');
       }
       if (!baseDir) return null;
       // Delegate to Vite's resolver so .ts / index.ts extensions are handled
@@ -77,6 +79,7 @@ export default defineConfig({
       { find: '@fingerzeig-ui', replacement: resolve(GAMES_ROOT, 'fingerzeig/ui-vue/src') },
       { find: '@peilung-ui', replacement: resolve(GAMES_ROOT, 'peilung/ui-vue/src') },
       { find: '@wortsperre-ui', replacement: resolve(GAMES_ROOT, 'wortsperre/ui-vue/src') },
+      { find: '@pinselblitz-ui', replacement: resolve(GAMES_ROOT, 'pinselblitz/ui-vue/src') },
     ],
     // Force a single copy of shared framework deps across platform + game code
     dedupe: ['vue', 'pinia', 'vue-router', 'vue-i18n'],

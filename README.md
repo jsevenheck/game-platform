@@ -19,6 +19,7 @@ A real-time multiplayer party game platform built as a single **pnpm workspace m
 | **Fingerzeig**     | 3-20    | 8 rounds (3-20)        | "Who is most likely to …?" Point at someone in secret; the majority scores      |
 | **Peilung**        | 2-12    | 1 hint each (1-3)      | Give a hint for a secret spot on a scale; play together or against each other   |
 | **Wortsperre**     | 4-16    | 2 rounds (1-3)         | Explain words to your team against the clock without the forbidden words        |
+| **Pinselblitz**    | 3-16    | 2 drawings each (1-3)  | Draw a word against the clock while everyone else types their guesses           |
 
 Every game folder has its own `README.md` and `docs/` (`api.md`, `architecture.md`).
 
@@ -132,7 +133,7 @@ pnpm dev                  # start dev server (Express + Vite HMR)
 pnpm build                # build client + server for production
 pnpm start                # run production build
 
-pnpm test                 # run all unit tests (Vitest, all 13 game projects)
+pnpm test                 # run all unit tests (Vitest, all 14 game projects)
 pnpm test:blackout        # run Blackout tests only
 pnpm test:imposter        # run Imposter tests only
 pnpm test:secret-signals  # run Secret Signals tests only
@@ -146,6 +147,7 @@ pnpm test:krakelpost      # run Krakelpost tests only
 pnpm test:fingerzeig      # run Fingerzeig tests only
 pnpm test:peilung         # run Peilung tests only
 pnpm test:wortsperre      # run Wortsperre tests only
+pnpm test:pinselblitz     # run Pinselblitz tests only
 pnpm test:e2e             # run Playwright E2E tests (starts server automatically)
 
 pnpm lint                 # ESLint across all source (zero warnings)

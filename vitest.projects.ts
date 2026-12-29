@@ -184,6 +184,19 @@ export const wortsperreProject = {
   },
 };
 
+export const pinselblitzProject = {
+  resolve: {
+    alias: [{ find: '@shared', replacement: resolve(GAMES_ROOT, 'pinselblitz/core/src') }],
+  },
+  test: {
+    name: 'pinselblitz',
+    include: ['games/pinselblitz/__tests__/**/*.test.ts'],
+    environment: 'node',
+    globals: true,
+    clearMocks: true,
+  },
+};
+
 export const allProjects = [
   platformProject,
   blackoutProject,
@@ -199,4 +212,5 @@ export const allProjects = [
   fingerzeigProject,
   peilungProject,
   wortsperreProject,
+  pinselblitzProject,
 ];

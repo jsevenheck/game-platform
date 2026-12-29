@@ -57,6 +57,7 @@ jobs:
             test -s "$base/fingerzeig/server/data/prompts.$l.txt"
             test -s "$base/peilung/server/data/scales.$l.csv"
             test -s "$base/wortsperre/server/data/cards.$l.csv"
+            test -s "$base/pinselblitz/server/data/words.$l.txt"
           done
 
       # E2E runs against the Vite dev server, so boot the compiled production

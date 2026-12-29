@@ -15,6 +15,7 @@ const games = [
   'fingerzeig',
   'peilung',
   'wortsperre',
+  'pinselblitz',
 ];
 const platformDir = path.resolve(__dirname, '..');
 let failed = false;

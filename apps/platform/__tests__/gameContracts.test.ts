@@ -35,6 +35,7 @@ const HOST_SETTINGS: Record<string, [event: string, payload: Record<string, unkn
   fingerzeig: ['updateSettings', { totalRounds: 3 }],
   peilung: ['updateSettings', { mode: 'versus', passes: 1 }],
   wortsperre: ['updateSettings', { rounds: 1, turnSeconds: 30 }],
+  pinselblitz: ['updateSettings', { passes: 1, drawSeconds: 60 }],
 };
 
 type Match = ReturnType<typeof startMatch>;

@@ -90,6 +90,10 @@
   --color-wortsperre-hover: #10b981;
   --color-wortsperre-muted: rgba(52, 211, 153, 0.12);
 
+  --color-pinselblitz: #fde047;
+  --color-pinselblitz-hover: #facc15;
+  --color-pinselblitz-muted: rgba(253, 224, 71, 0.12);
+
   /* Semantic */
   --color-danger: #ef4444;
   --color-danger-muted: rgba(239, 68, 68, 0.12);
@@ -270,7 +274,8 @@
   .ui-btn-primary[class*='bg-krakelpost'],
   .ui-btn-primary[class*='bg-fingerzeig'],
   .ui-btn-primary[class*='bg-peilung'],
-  .ui-btn-primary[class*='bg-wortsperre'] {
+  .ui-btn-primary[class*='bg-wortsperre'],
+  .ui-btn-primary[class*='bg-pinselblitz'] {
     background-image: none !important;
   }
 

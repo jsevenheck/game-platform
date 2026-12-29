@@ -221,6 +221,22 @@ const wortsperreModule: GameServerModule = {
   cleanupMatch: wortsperreCleanup,
 };
 
+// ─── Pinselblitz ────────────────────────────────────────────────────────────────
+
+import {
+  definition as pinselblitzDef,
+  register as pinselblitzRegister,
+  cleanupMatch as pinselblitzCleanup,
+} from '../../../../games/pinselblitz/server/src/index';
+
+const pinselblitzModule: GameServerModule = {
+  definition: pinselblitzDef,
+  registerServer(io: Server, namespacePath: string) {
+    pinselblitzRegister(io, namespacePath);
+  },
+  cleanupMatch: pinselblitzCleanup,
+};
+
 export const gameRegistry = new Map<string, GameServerModule>([
   ['blackout', blackoutModule],
   ['imposter', imposterModule],
@@ -235,6 +251,7 @@ export const gameRegistry = new Map<string, GameServerModule>([
   ['fingerzeig', fingerzeigModule],
   ['peilung', peilungModule],
   ['wortsperre', wortsperreModule],
+  ['pinselblitz', pinselblitzModule],
 ]);
 
 export function getGame(gameId: string): GameServerModule | undefined {

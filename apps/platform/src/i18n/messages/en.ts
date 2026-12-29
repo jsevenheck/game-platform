@@ -190,6 +190,10 @@ export const en = {
       description: 'Explain the word to your team without using the forbidden ones',
       category: 'Teams · Words',
     },
+    pinselblitz: {
+      description: 'Draw a word against the clock while everyone else types their guesses',
+      category: 'Drawing · Guessing',
+    },
   },
   errors: {
     only_the_host_can_remove_players: 'Only the host can remove players.',

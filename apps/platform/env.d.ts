@@ -77,3 +77,9 @@ declare module '@wortsperre-ui/PlatformAdapter.vue' {
   const component: DefineComponent;
   export default component;
 }
+
+declare module '@pinselblitz-ui/PlatformAdapter.vue' {
+  import type { DefineComponent } from 'vue';
+  const component: DefineComponent;
+  export default component;
+}

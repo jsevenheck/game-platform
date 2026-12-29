@@ -22,6 +22,7 @@ const GAMES = [
   'fingerzeig',
   'peilung',
   'wortsperre',
+  'pinselblitz',
 ];
 
 const gameModules = import.meta.glob<{ en?: Tree; de?: Tree }>(

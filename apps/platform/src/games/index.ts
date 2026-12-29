@@ -229,6 +229,22 @@ export const clientGameRegistry: PlatformGameModule[] = [
     },
     loadClient: () => import('@wortsperre-ui/PlatformAdapter.vue'),
   },
+  {
+    definition: {
+      id: 'pinselblitz',
+      name: 'Pinselblitz',
+      minPlayers: 3,
+      maxPlayers: 16,
+    },
+    platformMeta: {
+      icon: '🎨',
+      gradFrom: '#854d0e',
+      gradTo: '#140e04',
+      description: 'Draw a word against the clock while everyone else types their guesses',
+      category: 'Drawing · Guessing',
+    },
+    loadClient: () => import('@pinselblitz-ui/PlatformAdapter.vue'),
+  },
 ];
 export function getClientGame(gameId: string): PlatformGameModule | undefined {
   return clientGameRegistry.find((g) => g.definition.id === gameId);

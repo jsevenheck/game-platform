@@ -2,7 +2,7 @@
 
 ## Umfang
 
-Dieser Audit beschreibt den aktuellen Regelstand der dreizehn integrierten Spiele. Er trennt
+Dieser Audit beschreibt den aktuellen Regelstand der vierzehn integrierten Spiele. Er trennt
 regelnahe Adaptionen von eigenständigen Plattformvarianten und kennzeichnet bekannte
 Abweichungen ausdrücklich. Das ist keine juristische Marken- oder Copyright-Bewertung.
 
@@ -23,6 +23,7 @@ Abweichungen ausdrücklich. Das ist keine juristische Marken- oder Copyright-Bew
 | Fingerzeig     | Eigenständiges „Wer würde eher“-Spiel        | Keine externe Regelvorlage                          |
 | Peilung        | Eigenständiges Skalen-Ratespiel              | Keine externe Regelvorlage                          |
 | Wortsperre     | Eigenständiges Team-Erklärspiel              | Keine externe Regelvorlage                          |
+| Pinselblitz    | Eigenständiges Zeichen-Ratespiel             | Keine externe Regelvorlage                          |
 
 ## Quellen und Prüfpunkte
 
@@ -97,7 +98,7 @@ null oder einen Infiltrator. Mehrere Infiltratoren sind absichtlich deaktiviert,
 aktuelle Rundenauflösung nur einen gefangenen Infiltrator pro Runde verfolgt und sonst kein
 verlässlicher ziviler Sieg garantiert werden kann.
 
-### Blackout, Estimate, Kritzelagent, Bluff Quiz, Krakelpost, Fingerzeig, Peilung und Wortsperre
+### Blackout, Estimate, Kritzelagent, Bluff Quiz, Krakelpost, Fingerzeig, Peilung, Wortsperre und Pinselblitz
 
 Für diese Spiele wurde keine eindeutige externe Vorlage als verbindlicher Regelstandard
 festgelegt. Sie werden gegen ihre eigenen README-, Core- und Server-Verträge geprüft:
@@ -126,6 +127,10 @@ festgelegt. Sie werden gegen ihre eigenen README-, Core- und Server-Verträge ge
 - **Wortsperre:** zwei Teams, Züge gegen die Uhr, fünf verbotene Wörter je Karte, +1 für
   richtig, −1 für verboten, Überspringen ohne Abzug, Korrektur durch den Host nach dem Zug.
   Das Prinzip ist von Tabu bekannt; ein Regelabgleich fand nicht statt.
+- **Pinselblitz:** Auswahl aus drei Begriffen, Zeichnen gegen die Uhr, gleichzeitiges Raten,
+  100 bis 40 Punkte nach Tempo, Durchschnitt der anderen fürs Zeichnen, Buchstabenhilfen in
+  der zweiten Hälfte. Das Prinzip ist von Montagsmaler, Pictionary und skribbl.io bekannt;
+  ein Regelabgleich fand nicht statt.
 
 ## Verifikation
 
