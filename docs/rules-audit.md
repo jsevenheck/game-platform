@@ -97,7 +97,8 @@ Imposter ist eine eigenständige Social-Deduction-Variante. Das Spiel unterstüt
 null oder einen Hochstapler. Mehrere Hochstapler sind absichtlich deaktiviert, weil die
 aktuelle Rundenauflösung nur einen gefangenen Hochstapler pro Runde verfolgt und sonst kein
 verlässlicher ziviler Sieg garantiert werden kann. Im Undercover-Modus bekommt der Hochstapler ein
-ähnliches Wort; bis zur Auflösung verrät die Ansicht niemandem, wer es hat.
+ähnliches Wort; bis zur Auflösung verrät die Ansicht niemandem, wer es hat. Beim Raten des Wortes
+sind Artikel, Umlautschreibweise und ein Tippfehler in längeren Wörtern erlaubt.
 
 ### Blackout, Estimate, Kritzelagent, Bluff Quiz, Krakelpost, Fingerzeig, Peilung, Wortsperre und Pinselblitz
 
@@ -107,12 +108,13 @@ festgelegt. Sie werden gegen ihre eigenen README-, Core- und Server-Verträge ge
 - **Blackout:** Prompt-Reveal, optionale Buchstabenbedingung, Host-/Reader-Wechsel,
   Gewinnerpunkt und Rundenende.
 - **Estimate:** geheime Schätzwerte bis zur vollständigen Abgabe, absolute Distanz,
-  geteilte Siege und ein Punkt pro Gewinner.
+  geteilte Siege und ein Punkt pro Gewinner, wahlweise 3, 2 und 1 Punkt für die drei nächsten.
 - **Kritzelagent:** private Rollen-/Themenzuweisung, zwei Zeichenrunden pro Person,
   Voting, Guess-Phase, Disconnect-Quorum und Score-Deltas.
 - **Bluff Quiz:** geheime Bluffs bis zur Abstimmung, gesperrter eigener Bluff,
   zusammengelegte gleiche Bluffs, stilles Annehmen der echten Antwort und Punkte
-  (2 für die echte Antwort, 1 pro getäuschter Person, 3 fürs Selbstwissen). Das Prinzip
+  (2 für die echte Antwort, 1 pro getäuschter Person, 3 fürs Selbstwissen). Im Zahlenbluff
+  sind alle Antworten ganze Zahlen, und nur die exakte Zahl gilt als gewusst. Das Prinzip
   ist von Spielen wie Balderdash und Fibbage bekannt; ein Abgleich mit deren offiziellen
   Regeln fand nicht statt.
 - **Krakelpost:** gleichzeitige Weitergabe, nur das letzte Blatt sichtbar, jede Kette

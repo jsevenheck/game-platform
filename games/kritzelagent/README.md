@@ -46,6 +46,10 @@ available round participants, it resolves automatically from existing ballots
 because no further legal target exists. A caught agent who stays disconnected
 for ten seconds before guessing is treated as having missed the topic.
 
+The host can move on without an idle player: skip the current drawing slot, close the
+vote once at least one vote is in, or skip the agent's guess, which then counts as missed.
+A party does not get the same topic again until all were played.
+
 ## Development
 
 Run from the repository root:

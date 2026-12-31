@@ -220,6 +220,7 @@ This is the critical integration point. The handler must:
 
 - **Content must not repeat for a party.** Create one `createPartyMemory()` per game module (`apps/platform/server/party/partyMemory.ts`), pass `memory(authorization.party)` into the room and draw with `pickUnseen()`. Add an item to the set when it is shown, not when the deck is dealt.
 - **No step may wait forever for a connected but idle player.** Give the host a `skipWaiting` action that carries the phase and round it was meant for, so a late click cannot skip the next step. Use `SkipWaiting.vue` to name who is missing.
+- **Typed guesses** should forgive case, articles and umlaut spelling. Use `toComparable` and `isOneTypoAway` from `apps/platform/server/party/guessMatch.ts` instead of comparing strings yourself.
 
 ### Rate Limiting
 

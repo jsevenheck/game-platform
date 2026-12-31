@@ -16,6 +16,8 @@ ui-vue
   -> rendering, local session storage, socket event emission
 ```
 
+The UI and the rules say "imposter"; the code and this document call the same role "infiltrator".
+
 Design goals:
 
 - one authoritative room state on the server
@@ -55,6 +57,8 @@ Design goals:
   shared helpers, including crypto-backed random shuffling
 - `utils/wordLibrary.ts`
   lazy-loads `words.<en|de>.txt` and appends custom words
+- `utils/pairLibrary.ts`
+  loads the similar word pairs of the undercover mode
 
 ### Socket Handlers
 
@@ -129,7 +133,7 @@ stateDiagram-v2
 
   description --> discussion : all clue turns completed
   discussion --> voting : timer expires
-  voting --> reveal : all votes submitted
+  voting --> reveal : all votes submitted or skipVoting
   voting --> ended : target score reached
 
   reveal --> description : nextRound
@@ -145,7 +149,9 @@ stateDiagram-v2
 
 When a round starts:
 
-1. a secret word is selected
+1. a secret word is selected: from the room's word library in classic mode, or a pair in undercover
+   mode, where one half becomes `secretWord` and the other `decoyWord`. Words the party has already
+   played come last (`createPartyMemory()`)
 2. infiltrators are selected randomly from connected players
 3. a shared random `descriptionOrder` is generated
 4. `currentDescriberId` is set to the first player in that order
@@ -167,6 +173,7 @@ When a round starts:
 ### Voting Phase
 
 - one vote per player; a voter who stays disconnected for 10 seconds is no longer waited for
+- the host can close the vote from one vote on (`skipVoting`)
 - every round participant can be voted for, including disconnected ones
 - self-votes rejected
 - votes remain hidden until reveal starts; before that only who has voted is visible
@@ -218,7 +225,9 @@ All client-visible room state is produced by `broadcastManager`.
 Rules:
 
 - never expose `resumeToken` or `socketId`
-- civilians see the current word, infiltrators do not until final reveal
+- civilians see the current word. Infiltrators see none in classic mode and the similar word in
+  undercover mode; before the reveal nothing in the view tells them apart there
+- `decoyWord` is sent only together with `secretWord`, after the guess
 - `infiltratorIds` stay hidden until `reveal` or `ended`
 - `secretWord` stays hidden while `waitingForGuess` is true
 - descriptions are shared live once the round is in progress
@@ -231,6 +240,7 @@ Host-only lobby controls currently include:
 - configure infiltrator count (`0`–`MAX_INFILTRATOR_COUNT`, currently `0` or `1` —
   see the `configureLobby` notes in `docs/api.md` for why more than one
   infiltrator isn't currently winnable for the civilian team)
+- choose the mode (`classic` or `undercover`)
 - configure discussion timer
 - configure target score
 - start game

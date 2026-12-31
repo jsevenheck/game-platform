@@ -42,6 +42,13 @@ wird die Antwort-Quorum-Prüfung mit den aktuell verbundenen Spielern neu
 bewertet; der Spieler bleibt für einen möglichen Resume-Vorgang im Raum. Kehrt
 er vor dem Aufdecken ohne Antwort zurück, geht der Raum wieder auf `answering`.
 
+Mit `skipWaiting` schließt der Host die Antwortphase ab `MIN_ANSWERS_TO_SKIP` (2)
+Antworten selbst. Das gilt für die Runde endgültig (`waitingSkipped`); eine
+Rückkehr öffnet sie nicht wieder.
+
+Gezeigte Fragen merkt sich `createPartyMemory()` pro Party. Eine Revanche zieht
+zuerst ungesehene Fragen.
+
 ## Originalität und Daten
 
 Die Plattform verwendet einen eigenen Namen, eigene Fragen und eigene

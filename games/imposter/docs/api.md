@@ -247,12 +247,12 @@ Rules:
   ten seconds is no longer waited for
 - rate-limited to 20 requests/second per socket (shared with `submitDescription`)
 
-### Reveal Phase
-
 #### `skipVoting`
 
 Host-only: `skipVoting(data: { roomCode; playerId; round }, cb)`. Closes the vote without players who
 have not voted yet. Needs at least one vote; `round` must be the current round.
+
+### Reveal Phase
 
 #### `guessWord`
 
@@ -263,6 +263,7 @@ guessWord(data: { roomCode: string; playerId: string; guess: string }, cb)
 ```
 
 If all infiltrators were caught, a correct guess still gives the round to the infiltrators.
+Case, articles, umlaut spelling and one typo in longer words are forgiven.
 
 #### `skipGuess`
 
@@ -319,6 +320,7 @@ Per-player sanitized room view broadcast after every state change.
 
 Important fields:
 
+- `mode`
 - `discussionDurationMs`
 - `targetScore`
 - `descriptionOrder`
@@ -330,8 +332,9 @@ Important fields:
 Sanitization rules:
 
 - `resumeToken` and `socketId` are never sent to clients
-- `yourWord` is `null` for infiltrators until the final reveal/ended state
-- `secretWord` is hidden while the game is still waiting for the infiltrator guess
+- `yourWord` is `null` for infiltrators in classic mode until the final reveal/ended state; in
+  undercover mode it is their similar word
+- `secretWord` and `decoyWord` are hidden while the game is still waiting for the infiltrator guess
 - `infiltratorIds` are hidden until `reveal` or `ended`
 - `descriptions` are visible from the description phase onward
 - `votes` stay hidden until `reveal` or `ended`
@@ -356,6 +359,9 @@ Common error strings include:
 - `'Game already started'`
 - `'Only host can configure'`
 - `'Only host can skip clue turns'`
+- `'Only host can skip waiting'`
+- `'The game has already moved on'`
+- `'At least 1 player must have voted first'`
 - `'Only host can kick players'`
 - `'Can only kick players in the lobby'`
 - `'Host cannot kick themselves'`

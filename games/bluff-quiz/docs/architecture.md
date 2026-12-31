@@ -12,7 +12,7 @@ haben. Bei `phaseChange: ended` zeigt die Plattform das Overlay für Revanche un
 
 ## Verantwortlichkeiten
 
-- `core/src/rules.ts`: Textbereinigung, Antwortvergleich, Zusammenlegen und Punkte (rein).
+- `core/src/rules.ts`: Textbereinigung, Antwortvergleich, Zusammenlegen, Zahlen und Punkte (rein).
 - `server/src/models/`: flüchtige Räume, Spieler und Socket-Zuordnung.
 - `server/src/managers/roundManager.ts`: Phasenübergänge und Prüfung jeder Aktion.
 - `server/src/managers/broadcastManager.ts`: Sicht pro Person ohne fremde Geheimnisse.
@@ -25,6 +25,12 @@ haben. Bei `phaseChange: ended` zeigt die Plattform das Overlay für Revanche un
 gleichermaßen Artikel, Anführungszeichen und Satzendezeichen. Die Oberfläche zeigt alle
 Antworten in Großbuchstaben. Options-IDs werden erst nach dem Mischen vergeben.
 
+**Zahlenbluff.** Der Modus nutzt dieselben Phasen und Punkte. `parseWholeNumber` liest die
+Eingabe, `formatNumber` schreibt Bluffs und echte Antwort gleich. Die Optionen stehen der
+Größe nach statt gemischt; ihre IDs entstehen erst danach. Die Fragen kommen aus
+`numbers.<locale>.csv`, und ihre IDs (`n-…` statt `q-…`) halten die gesehenen Fragen beider
+Modi getrennt.
+
 **Antwortvergleich.** `answerKey` ignoriert Groß-/Kleinschreibung, Satzzeichen, Akzente,
 Umlautschreibweise und Artikel. Synonyme erkennt er nur über die Spalte `aliases`.
 
@@ -32,8 +38,8 @@ Umlautschreibweise und Artikel. Synonyme erkennt er nur über die Spalte `aliase
 die Verbindung verliert, zählt zehn Sekunden weiter mit (`createAbsentPlayerRecheck`).
 Waren alle getrennt, beginnt die Frist bei der ersten Rückkehr für die übrigen neu.
 
-**Revanche ohne Wiederholung.** Gesehene Frage-IDs hängen per `WeakMap` an der Party und
-verschwinden mit ihr.
+**Revanche ohne Wiederholung.** Gesehene Frage-IDs hängen an der Party (`createPartyMemory`)
+und verschwinden mit ihr.
 
 **Logs.** Protokolliert wird nur der Lebenszyklus (Beitritt, Start, Phase, Runde). Bluffs,
 Stimmen, die echte Antwort und Tokens gehören nie ins Log; ein Test prüft das für Bluffs
