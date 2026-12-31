@@ -30,6 +30,7 @@ Cards you beat and Scout tokens bring points, cards left in your hand cost point
   estimate: `Everyone secretly estimates the answer to the same question as a number.
 After the last estimate the host reveals the answer.
 The closest estimate wins 1 point. In a tie, everyone involved gets it.
+With “Podium” scoring the three closest estimates earn 3, 2 and 1 point.
 Most points after all questions wins.`,
   kritzelagent: `Everyone knows the topic, except the Kritzelagent, who only sees the category.
 In turn, each player adds one single stroke to the shared picture, for two passes.

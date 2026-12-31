@@ -28,6 +28,7 @@ Geschlagene Karten und Scout-Marker bringen Punkte, übrige Handkarten kosten Pu
   estimate: `Alle schätzen geheim die Antwort auf dieselbe Frage als Zahl.
 Nach der letzten Schätzung löst der Host auf.
 Wer am nächsten dran ist, bekommt 1 Punkt. Bei Gleichstand bekommen ihn alle Beteiligten.
+Mit der Wertung „Treppchen“ gibt es 3, 2 und 1 Punkt für die drei besten Schätzungen.
 Nach allen Fragen gewinnen die meisten Punkte.`,
   kritzelagent: `Alle kennen das Thema, nur der Kritzelagent sieht bloß die Kategorie.
 Reihum fügt jede Person dem gemeinsamen Bild einen einzigen Strich hinzu, zwei Durchgänge lang.

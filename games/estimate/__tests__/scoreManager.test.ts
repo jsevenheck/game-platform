@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeRoundWinners } from '../server/src/managers/scoreManager';
+import { computeRoundPoints, computeRoundWinners } from '../server/src/managers/scoreManager';
 describe('computeRoundWinners', () => {
   it('returns no winners for an empty guess list', () => {
     expect(computeRoundWinners([], 1989)).toEqual([]);
@@ -59,5 +59,35 @@ describe('computeRoundWinners', () => {
       { playerId: 'p2', guess: Number.POSITIVE_INFINITY },
     ];
     expect(computeRoundWinners(guesses, 50)).toEqual([]);
+  });
+});
+
+describe('computeRoundPoints', () => {
+  const guesses = (...values: number[]) =>
+    values.map((guess, index) => ({ playerId: `p${index + 1}`, guess }));
+
+  it('gives only the closest guess a point by default', () => {
+    expect(computeRoundPoints(guesses(100, 90, 50), 100, 'closest')).toEqual({ p1: 1 });
+  });
+
+  it('gives 3, 2 and 1 point to the three closest guesses with podium scoring', () => {
+    expect(computeRoundPoints(guesses(500, 90, 105, 80), 100, 'podium')).toEqual({
+      p3: 3,
+      p2: 2,
+      p4: 1,
+    });
+  });
+
+  it('lets tied players share a place and skips the next one', () => {
+    expect(computeRoundPoints(guesses(90, 110, 130, 200), 100, 'podium')).toEqual({
+      p1: 3,
+      p2: 3,
+      p3: 1,
+    });
+    expect(computeRoundPoints(guesses(100, 90, 110, 120), 100, 'podium')).toEqual({
+      p1: 3,
+      p2: 2,
+      p3: 2,
+    });
   });
 });

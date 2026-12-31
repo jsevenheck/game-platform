@@ -5,9 +5,10 @@ import {
   MAX_TOTAL_ROUNDS,
   MIN_PLAYERS,
   MIN_TOTAL_ROUNDS,
+  MIN_VOTES_TO_SKIP,
 } from '../../../core/src/constants';
 import { normalizeStroke } from '../../../core/src/drawing';
-import type { ServerRoom } from '../../../core/src/types';
+import type { Phase, ServerRoom } from '../../../core/src/types';
 import { isPlayerAbsent } from '../../../../../apps/platform/server/party/gameAuth';
 import { findPlayer } from '../models/room';
 import { getTopicLibrary, pickRandomTopics, topicMatchesGuess } from '../utils/topicLibrary';
@@ -52,7 +53,7 @@ export function allConnectedPlayersVoted(room: ServerRoom): boolean {
 }
 
 function prepareTopicDeck(room: ServerRoom): void {
-  const deck = pickRandomTopics(room.totalRounds, room.locale);
+  const deck = pickRandomTopics(room.totalRounds, room.locale, room.seenTopicIds);
   if (deck.length < room.totalRounds) {
     throw new KritzelagentError(
       `Need ${room.totalRounds} unique topics, library has ${deck.length}`
@@ -64,6 +65,7 @@ function prepareTopicDeck(room: ServerRoom): void {
 function resetRoundState(room: ServerRoom): void {
   room.topic = room.topicDeck[room.currentRound - 1] ?? null;
   if (!room.topic) throw new KritzelagentError('Topic deck exhausted');
+  room.seenTopicIds.add(room.topic.id);
   const connected = connectedPlayers(room);
   room.agentId = connected[Math.floor(Math.random() * connected.length)]?.id ?? null;
   room.strokes = [];
@@ -140,7 +142,10 @@ function advanceDrawingTurn(room: ServerRoom): void {
 
 function resolveVotingIfReady(room: ServerRoom): void {
   if (room.phase !== 'voting' || !allConnectedPlayersVoted(room)) return;
+  closeVoting(room);
+}
 
+function closeVoting(room: ServerRoom): void {
   const leaders = getVoteLeaders(room.votes);
   const agentWasCaught = leaders.length === 1 && leaders[0] === room.agentId;
   const agentPresent = awaitedRoundPlayers(room).some((player) => player.id === room.agentId);
@@ -164,6 +169,28 @@ export function recheckAfterDisconnect(room: ServerRoom): void {
     !awaitedRoundPlayers(room).some((player) => player.id === room.agentId)
   ) {
     resolveVotes(room, false);
+  }
+}
+
+/**
+ * Host goes on without whoever the step waits for: the active artist loses this
+ * stroke, missing votes do not count, a missing agent guess counts as wrong.
+ */
+export function skipWaiting(room: ServerRoom, phase: Phase, round: number, turn: number): void {
+  if (room.phase !== phase || room.currentRound !== round || room.drawingTurn !== turn)
+    throw new KritzelagentError('The game has already moved on');
+  if (room.phase === 'drawing') {
+    room.drawingTurn += 1;
+    advanceDrawingTurn(room);
+    resolveVotingIfReady(room);
+  } else if (room.phase === 'voting') {
+    if (room.votes.size < MIN_VOTES_TO_SKIP)
+      throw new KritzelagentError(`At least ${MIN_VOTES_TO_SKIP} player must have voted first`);
+    closeVoting(room);
+  } else if (room.phase === 'agentGuess') {
+    resolveVotes(room, false);
+  } else {
+    throw new KritzelagentError(`Cannot skip waiting in phase ${room.phase}`);
   }
 }
 

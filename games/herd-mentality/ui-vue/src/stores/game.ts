@@ -30,6 +30,10 @@ export const useGameStore = defineStore('herd-mentality-game', {
       state.room?.players.filter((player) => player.hasSubmitted).length ?? 0,
     connectedCount: (state): number =>
       state.room?.players.filter((player) => player.connected).length ?? 0,
+    missingNames: (state): string[] =>
+      state.room?.players
+        .filter((player) => player.connected && !player.hasSubmitted)
+        .map((player) => player.name) ?? [],
     myScore: (state): number =>
       state.room?.scores.find((score) => score.playerId === state.playerId)?.cows ?? 0,
   },

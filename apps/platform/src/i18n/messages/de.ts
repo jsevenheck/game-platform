@@ -131,6 +131,10 @@ export const de: MessageSchema = {
     decrease: 'Verringern: {label}',
     increase: 'Erhöhen: {label}',
   },
+  skipWaiting: {
+    waitingFor: 'Es fehlen noch: {names}',
+    button: 'Ohne die anderen weiter',
+  },
   standings: {
     title: 'Zwischenstand',
     gain: '+{n} in dieser Runde',
@@ -208,6 +212,8 @@ export const de: MessageSchema = {
     },
   },
   errors: {
+    only_host_can_skip_waiting: 'Nur der Host kann ohne die anderen weitermachen.',
+    the_game_has_already_moved_on: 'Das Spiel ist schon weitergegangen.',
     only_the_host_can_remove_players: 'Nur der Host kann Personen entfernen.',
     you_cannot_remove_yourself: 'Du kannst dich nicht selbst entfernen.',
     already_in_a_party:

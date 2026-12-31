@@ -1,7 +1,7 @@
 import type { Namespace, Server, Socket } from 'socket.io';
 import type { Logger } from 'pino';
 import { getPartyByActiveMatch } from '../../../../apps/platform/server/party/partyStore';
-import type { PartySession } from '../../../../apps/platform/server/party/types';
+import { createPartyMemory } from '../../../../apps/platform/server/party/partyMemory';
 import {
   authorizePartyJoin,
   markPlayerConnected,
@@ -89,16 +89,7 @@ type AnyResult = ActionResult | JoinResult | GuessAck | BoardAck;
  * Words each party has already been offered, so a replay does not repeat them.
  * Entries disappear together with the party.
  */
-const seenWordsByParty = new WeakMap<PartySession, Set<string>>();
-
-function getSeenWords(party: PartySession): Set<string> {
-  let seen = seenWordsByParty.get(party);
-  if (!seen) {
-    seen = new Set();
-    seenWordsByParty.set(party, seen);
-  }
-  return seen;
-}
+const getSeenWords = createPartyMemory();
 
 function isObjectPayload(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

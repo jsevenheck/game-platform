@@ -6,6 +6,7 @@ Players see a question with a numeric answer ("In welchem Jahr fiel die Berliner
 submit a number as their guess, and once everyone has guessed, the host reveals the solution.
 The player whose guess is **closest** to the actual answer (smallest absolute difference)
 wins the round and gets +1 point. Ties are shared — every closest guesser gets +1.
+With the optional podium scoring the three closest guesses get 3, 2 and 1 point.
 
 The UI scales the guess-line automatically from the players' submitted values, so the host
 never has to configure min/max per question. The game uses a CSV-based question library

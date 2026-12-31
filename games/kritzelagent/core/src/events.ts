@@ -33,6 +33,11 @@ export interface ClientToServerEvents {
     data: { roomCode: string; guess: string },
     cb: (res: ActionResponse) => void
   ) => void;
+  /** Host goes on without the player(s) the current step waits for. */
+  skipWaiting: (
+    data: { roomCode: string; phase: RoomView['phase']; round: number; turn: number },
+    cb: (res: ActionResponse) => void
+  ) => void;
   nextRound: (data: { roomCode: string }, cb: (res: ActionResponse) => void) => void;
   restartGame: (data: { roomCode: string }, cb: (res: ActionResponse) => void) => void;
 }

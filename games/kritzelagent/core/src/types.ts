@@ -103,6 +103,8 @@ export interface ServerRoom {
   topicDeck: Topic[];
   /** Content language of the match (categories and motifs). */
   locale: 'en' | 'de';
+  /** Topic ids this party has already played, so replays do not repeat them. */
+  seenTopicIds: Set<string>;
   agentId: string | null;
   players: ServerPlayer[];
   strokes: StrokeView[];

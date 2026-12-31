@@ -11,6 +11,7 @@ import LanguageSwitcher from '../components/LanguageSwitcher.vue';
 import RulesButton from '../components/RulesButton.vue';
 import { localizeError } from '../i18n/serverError';
 import { useModalDialog } from '../composables/useModalDialog';
+import { useScreenWakeLock } from '../composables/useScreenWakeLock';
 import type { Component } from 'vue';
 
 const props = defineProps<{ inviteCode: string; gameId: string }>();
@@ -26,6 +27,7 @@ const loadError = ref('');
 const actionError = ref('');
 const showLeaveConfirm = ref(false);
 const leaveDialogRef = ref<HTMLElement | null>(null);
+useScreenWakeLock();
 useModalDialog(leaveDialogRef, { onEscape: () => (showLeaveConfirm.value = false) });
 
 // The matchKey drives which match instance is rendered.

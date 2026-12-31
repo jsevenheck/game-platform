@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import SkipWaiting from '@platform/components/SkipWaiting.vue';
 import type { RoomView } from '@shared/types';
+import { MIN_VOTES_TO_SKIP } from '@shared/constants';
 
-const props = defineProps<{ room: RoomView; myId: string; pending: boolean }>();
+const props = defineProps<{ room: RoomView; myId: string; isHost: boolean; pending: boolean }>();
 const { t } = useI18n();
-const emit = defineEmits<{ vote: [targetPlayerId: string] }>();
+const emit = defineEmits<{ vote: [targetPlayerId: string]; skip: [] }>();
 const selectedId = ref('');
 const canVote = computed(() =>
   props.room.players.some(
@@ -18,6 +20,17 @@ const expectedVoters = computed(() =>
   props.room.players.filter(
     (player) => player.participating && (player.connected || player.hasVoted)
   )
+);
+
+const missingNames = computed(() =>
+  expectedVoters.value.filter((player) => !player.hasVoted).map((player) => player.name)
+);
+const votedCount = computed(() => expectedVoters.value.filter((player) => player.hasVoted).length);
+const hasVoted = computed(
+  () => props.room.votes.find((vote) => vote.playerId === props.myId)?.hasVoted === true
+);
+const canSkip = computed(
+  () => props.isHost && (hasVoted.value || !canVote.value) && votedCount.value >= MIN_VOTES_TO_SKIP
 );
 
 function submit() {
@@ -36,13 +49,7 @@ function submit() {
       {{ t('kritzelagent.voting.hint') }}
     </p>
     <form class="kritzelagent-voting" @submit.prevent="submit">
-      <fieldset
-        :disabled="
-          !canVote ||
-          pending ||
-          room.votes.find((vote) => vote.playerId === myId)?.hasVoted === true
-        "
-      >
+      <fieldset :disabled="!canVote || pending || hasVoted">
         <legend class="sr-only">{{ t('kritzelagent.voting.legend') }}</legend>
         <div class="kritzelagent-voting__grid">
           <label
@@ -66,12 +73,7 @@ function submit() {
       <button
         class="ui-btn-primary"
         type="submit"
-        :disabled="
-          !canVote ||
-          pending ||
-          !selectedId ||
-          room.votes.find((vote) => vote.playerId === myId)?.hasVoted === true
-        "
+        :disabled="!canVote || pending || !selectedId || hasVoted"
       >
         {{ pending ? t('kritzelagent.voting.sending') : t('kritzelagent.voting.submit') }}
       </button>
@@ -79,11 +81,20 @@ function submit() {
     <p class="mt-3 text-sm text-muted-foreground" aria-live="polite">
       {{
         t('kritzelagent.voting.progress', {
-          voted: expectedVoters.filter((player) => player.hasVoted).length,
+          voted: votedCount,
           total: expectedVoters.length,
         })
       }}
     </p>
+    <SkipWaiting
+      class="mt-4"
+      :names="missingNames"
+      :can-skip="canSkip"
+      :help="t('kritzelagent.voting.skipHelp')"
+      :pending="pending"
+      test-id="kritzelagent-skip"
+      @skip="emit('skip')"
+    />
   </section>
 </template>
 

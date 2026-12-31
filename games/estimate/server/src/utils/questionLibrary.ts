@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { createComponentLogger } from '../../../../../apps/platform/server/logging/logger';
+import { pickUnseen } from '../../../../../apps/platform/server/party/partyMemory';
 import { DEFAULT_QUESTIONS, GUESS_VALUE_LIMIT } from '../../../core/src/constants';
 import type { Question } from '../../../core/src/types';
 
@@ -120,18 +121,14 @@ export function getQuestionLibrary(locale: QuestionLocale = 'en'): Question[] {
 /** Returns a random subset of `count` questions. If `count` exceeds the
  *  library size, all questions are returned. The returned array is a copy;
  *  callers may freely mutate it. */
-export function pickRandomQuestions(count: number, locale: QuestionLocale = 'en'): Question[] {
-  const lib = getQuestionLibrary(locale);
-  if (count <= 0 || lib.length === 0) return [];
-  if (count >= lib.length) return lib.map((q) => ({ ...q }));
-
-  // Fisher–Yates on a copy, then slice.
-  const pool = lib.slice();
-  for (let i = pool.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j]!, pool[i]!];
-  }
-  return pool.slice(0, count).map((q) => ({ ...q }));
+export function pickRandomQuestions(
+  count: number,
+  locale: QuestionLocale = 'en',
+  seenQuestionIds: Set<string> = new Set()
+): Question[] {
+  return pickUnseen(getQuestionLibrary(locale), count, seenQuestionIds, (q) => q.id).map((q) => ({
+    ...q,
+  }));
 }
 
 /** Test-only: clear the in-memory cache so the next getQuestionLibrary()

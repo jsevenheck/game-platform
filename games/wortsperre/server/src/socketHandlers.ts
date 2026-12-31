@@ -1,7 +1,7 @@
 import type { Namespace, Server, Socket } from 'socket.io';
 import type { Logger } from 'pino';
 import { getPartyByActiveMatch } from '../../../../apps/platform/server/party/partyStore';
-import type { PartySession } from '../../../../apps/platform/server/party/types';
+import { createPartyMemory } from '../../../../apps/platform/server/party/partyMemory';
 import {
   authorizePartyJoin,
   normalizeJoinToken,
@@ -74,16 +74,7 @@ const gameplayRateLimit = createSocketRateLimiter({ windowMs: 1_000, max: 20 });
  * Cards each party has already played, so a replay does not repeat them.
  * Entries disappear together with the party.
  */
-const seenCardsByParty = new WeakMap<PartySession, Set<string>>();
-
-function getSeenCards(party: PartySession): Set<string> {
-  let seen = seenCardsByParty.get(party);
-  if (!seen) {
-    seen = new Set();
-    seenCardsByParty.set(party, seen);
-  }
-  return seen;
-}
+const getSeenCards = createPartyMemory();
 
 function isObjectPayload(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

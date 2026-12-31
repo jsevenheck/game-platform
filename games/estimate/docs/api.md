@@ -87,6 +87,22 @@ Response: `{ ok: true } | { ok: false, error: string }`. Errors:
 - `'Cannot change rounds in phase …'`
 - `'Rounds must be a whole number between 1 and …'`
 
+### `setScoring`
+
+Host-only, lobby only. `closest` (default) gives the closest guess 1 point, `podium` gives the
+three closest guesses 3, 2 and 1 point. Tied players share the better place and use up the next.
+
+Payload:
+
+```ts
+{
+  roomCode: string;
+  scoring: 'closest' | 'podium';
+}
+```
+
+Errors: `'Invalid scoring'`, `'Only host can change scoring'`, `'Cannot change settings in phase …'`
+
 ### `syncAuthority`
 
 Refreshes the game-room host state from the active platform party. The client
@@ -122,6 +138,25 @@ Response: `{ ok: true } | { ok: false, error: string }`. Errors:
 - `'Invalid guess'` — NaN, Infinity, or out-of-range
 - `'Not in room'` — socket is not bound to any player in the room
 - `'Cannot submit guess in phase …'` — room is not in `guessing`
+
+### `skipWaiting`
+
+Host-only, in `guessing`. Closes the round without the players who have not guessed yet, so a
+connected but idle player cannot block it. `round` must be the current round (a late click after
+the game moved on is rejected), and at least one guess must be in. A player who returns after the
+skip does not reopen the round.
+
+Payload:
+
+```ts
+{
+  roomCode: string;
+  round: number;
+}
+```
+
+Errors: `'Only host can skip waiting'`, `'The game has already moved on'`,
+`'At least 1 player must have guessed first'`
 
 ### `revealSolution`
 
@@ -231,6 +266,8 @@ interface RoomView {
   guesses: GuessEntry[];
   scores: ScoreEntry[];
   winners: WinnerEntry[];
+  scoring: 'closest' | 'podium';
+  roundPoints: Record<string, number>; // empty until the solution is out
   question: Question | null;
   solution: number | null;
   displayRange: DisplayRange | null;

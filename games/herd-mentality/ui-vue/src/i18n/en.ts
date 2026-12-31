@@ -32,6 +32,7 @@ export const en = {
     saved: 'Answer saved',
     connectedAnswered: 'connected players have answered',
     secret: 'Your answer stays secret. Waiting for the herd…',
+    skipHelp: 'Anyone who has not answered yet is not part of the herd this round.',
   },
   reveal: {
     progress: 'Question {round} of {total} · Goal: {cows} cows',
@@ -68,6 +69,7 @@ export const en = {
     only_host_can_advance: 'Only the host can advance to the next question.',
     invalid_answer: 'Invalid answer.',
     please_enter_a_valid_answer: 'Please enter a valid answer.',
+    at_least_n_players_must_have_answered_first: 'At least {0} players must have answered first.',
     answer_already_submitted: 'You have already submitted an answer.',
     player_is_not_connected_to_this_room: 'You are not connected to this room.',
     not_enough_unique_prompts: 'Not enough unique prompts.',

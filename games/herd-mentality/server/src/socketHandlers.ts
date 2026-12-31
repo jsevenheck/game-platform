@@ -11,6 +11,7 @@ import {
   syncRoomHostAfterJoin,
   type GameRoomLike,
 } from '../../../../apps/platform/server/party/gameAuth';
+import { createPartyMemory } from '../../../../apps/platform/server/party/partyMemory';
 import {
   attachSocketEventDebugLogging,
   createSocketLogger,
@@ -40,6 +41,7 @@ import {
   revealAnswers,
   startGame as startRound,
   updateSettings,
+  skipWaiting,
   submitAnswer,
   allConnectedPlayersSubmitted,
   HerdMentalityError,
@@ -53,6 +55,9 @@ type HerdMentalitySocket = Socket<ClientToServerEvents, ServerToClientEvents>;
 type HerdMentalityNamespace = Namespace<ClientToServerEvents, ServerToClientEvents>;
 
 const GAME_ID = 'herd-mentality';
+
+/** Prompts each party has already played; entries disappear together with the party. */
+const getSeenPrompts = createPartyMemory();
 const INVALID_REQUEST_ERROR = 'Invalid request';
 
 function isObjectPayload(value: unknown): value is Record<string, unknown> {
@@ -320,6 +325,7 @@ function registerGameHandlers(
               matchKey: sessionId,
               hostPlayerId: authorizedPlayerId,
               locale: authorization.locale,
+              seenPromptIds: getSeenPrompts(authorization.party),
             });
           } catch (err) {
             instrumentation.finishError();
@@ -356,7 +362,11 @@ function registerGameHandlers(
         if (existing) {
           bindPlayerToSocket(nsp, socket, room, existing.id);
           syncHostAfterJoin(room, authorization.hostPlayerId, !authorization.hostConnected);
-          if (room.phase === 'allSubmitted' && !room.answers.has(existing.id)) {
+          if (
+            room.phase === 'allSubmitted' &&
+            !room.waitingSkipped &&
+            !room.answers.has(existing.id)
+          ) {
             room.phase = 'answering';
           }
           broadcastRoom(nsp, room);
@@ -544,6 +554,45 @@ function registerGameHandlers(
         socketLogger.info(
           { roomCode: room.roomCode, playerId: authorization.playerId, phase: room.phase },
           'herd-mentality answer submitted'
+        );
+        return respond({ ok: true });
+      } catch (err) {
+        if (err instanceof HerdMentalityError) return respond({ ok: false, error: err.message });
+        instrumentation.finishError();
+        socketLogger.error({ err }, 'unexpected herd-mentality action failure');
+        return respond({ ok: false, error: 'Action failed' });
+      }
+    });
+
+    socket.on('skipWaiting', (data: unknown, cb: unknown) => {
+      const instrumentation = startSocketHandlerInstrumentation(namespace, 'skipWaiting', gameId);
+      const respond = createInstrumentedResponder<{ ok: true } | { ok: false; error: string }>(
+        instrumentation,
+        cb
+      );
+      try {
+        if (!isObjectPayload(data)) return respond({ ok: false, error: INVALID_REQUEST_ERROR });
+        const roomCode = normalizeRequiredString(data.roomCode);
+        const round = readFiniteNumber(data.round);
+        if (!roomCode || round === undefined)
+          return respond({ ok: false, error: INVALID_REQUEST_ERROR });
+        const room = getRoomByCode(roomCode);
+        if (!room) return respond({ ok: false, error: 'Room not found' });
+        const authorization = authorizeHost(nsp, socket, room);
+        if (!authorization.ok) {
+          return respond({
+            ok: false,
+            error:
+              authorization.error === 'Only host'
+                ? 'Only host can skip waiting'
+                : authorization.error,
+          });
+        }
+        skipWaiting(room, round);
+        broadcastRoom(nsp, room);
+        socketLogger.info(
+          { roomCode: room.roomCode, currentRound: round },
+          'herd-mentality host moved on without waiting'
         );
         return respond({ ok: true });
       } catch (err) {

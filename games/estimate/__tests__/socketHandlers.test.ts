@@ -914,4 +914,38 @@ describe('registerEstimate', () => {
       expect(cb).toHaveBeenCalledWith({ ok: false, error: 'Room not found' });
     });
   });
+
+  it('lets the host skip idle players and keeps the phase when one of them reconnects', () => {
+    const ns = setupServer();
+    const { tokens } = setupParty();
+    const host = makeSocket('game-host-socket');
+    const guest = makeSocket('game-guest-socket');
+    ns.connect(host);
+    ns.connect(guest);
+    autoJoin(host, 'host', tokens.host!);
+    autoJoin(guest, 'guest', tokens.guest!);
+    const roomCode = firstRoom()!.roomCode;
+    const send = (socket: TestSocket, event: string, extra = {}) => {
+      const cb = vi.fn();
+      socket.handlers[event]!({ roomCode, ...extra }, cb);
+      return cb.mock.calls[0]![0];
+    };
+    send(host, 'startGame');
+    send(host, 'submitGuess', { guess: 5 });
+    expect(send(guest, 'skipWaiting', { round: 1 })).toEqual({
+      ok: false,
+      error: 'Only host can skip waiting',
+    });
+    expect(send(host, 'skipWaiting', { round: 'x' })).toEqual({
+      ok: false,
+      error: 'Invalid request',
+    });
+    expect(send(host, 'skipWaiting', { round: 1 })).toEqual({ ok: true });
+
+    guest.handlers.disconnect!();
+    const back = makeSocket('game-guest-back');
+    ns.connect(back);
+    autoJoin(back, 'guest', tokens.guest!);
+    expect(firstRoom()!.phase).toBe('allSubmitted');
+  });
 });

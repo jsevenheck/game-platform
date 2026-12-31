@@ -12,6 +12,7 @@ import {
   HerdMentalityError,
   nextRound,
   revealAnswers,
+  skipWaiting,
   restartGame,
   startGame,
   submitAnswer,
@@ -208,4 +209,35 @@ describe('round lifecycle', () => {
     expect(room.roundResult?.winnerIds).toEqual([]);
     expect(room.phase).toBe('reveal');
   });
+});
+
+describe('skipWaiting', () => {
+  it('goes on with two answers; the missing players get no cow', () => {
+    const { room, ids } = roomWithFour();
+    submitAnswer(room, ids[0]!, 'Dog');
+    expect(() => skipWaiting(room, 1)).toThrow('At least 2 players must have answered first');
+    submitAnswer(room, ids[1]!, 'dog');
+    expect(() => skipWaiting(room, 2)).toThrow('The game has already moved on');
+    skipWaiting(room, 1);
+    expect(room.phase).toBe('allSubmitted');
+    revealAnswers(room);
+    expect(ids.map((id) => room.cows.get(id))).toEqual([1, 1, 0, 0]);
+    expect(() => skipWaiting(room, 1)).toThrow('The game has already moved on');
+  });
+});
+
+it('does not repeat prompts in the next match of the same party', () => {
+  const seenPromptIds = new Set<string>();
+  const texts = ['one', 'two'].map((matchKey) => {
+    const room = createRoom('Host', {
+      matchKey,
+      totalRounds: 1,
+      hostPlayerId: 'host',
+      seenPromptIds,
+    });
+    for (const name of ['B', 'C', 'D']) attachPlayerToRoom(room, name);
+    startGame(room);
+    return room.prompt!.text;
+  });
+  expect(texts.sort()).toEqual(['Q1', 'Q2']);
 });

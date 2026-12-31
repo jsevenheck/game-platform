@@ -5,7 +5,8 @@ import { localizeError } from '@platform/i18n/serverError';
 import './i18n';
 import { useGameStore } from './stores/game';
 import { useSocket } from './composables/useSocket';
-import type { RoomView } from '@shared/types';
+import { MIN_GUESSES_TO_SKIP } from '@shared/constants';
+import type { RoomView, Scoring } from '@shared/types';
 import Lobby from './components/Lobby.vue';
 import QuestionView from './components/QuestionView.vue';
 import WaitingView from './components/WaitingView.vue';
@@ -48,7 +49,7 @@ const { socket, connected } = useSocket({
 });
 
 type JoinState = 'connecting' | 'joining' | 'ready' | 'error';
-type ActionName = 'start' | 'rounds' | 'guess' | 'reveal' | 'next';
+type ActionName = 'start' | 'rounds' | 'scoring' | 'guess' | 'skip' | 'reveal' | 'next';
 
 const joinState = ref<JoinState>('connecting');
 const pendingAction = ref<ActionName | null>(null);
@@ -154,6 +155,7 @@ function resolvePendingActionFromRoom(room: RoomView) {
   const resolved =
     (pendingAction.value === 'start' && room.phase !== 'lobby') ||
     (pendingAction.value === 'guess' && player?.hasSubmitted === true) ||
+    (pendingAction.value === 'skip' && room.phase !== 'guessing') ||
     (pendingAction.value === 'reveal' && room.solution !== null) ||
     (pendingAction.value === 'next' &&
       (room.currentRound > pendingActionRound || room.phase === 'ended'));
@@ -197,6 +199,12 @@ function setRounds(totalRounds: number) {
   );
 }
 
+function setScoring(scoring: Scoring) {
+  runAction('scoring', (done) =>
+    socket.emit('setScoring', { roomCode: store.roomCode, scoring }, done)
+  );
+}
+
 function submitGuess(guess: number) {
   runAction('guess', (done) =>
     socket.emit(
@@ -207,6 +215,14 @@ function submitGuess(guess: number) {
         done(res);
       }
     )
+  );
+}
+
+function skipWaiting() {
+  const round = store.room?.currentRound;
+  if (round === undefined) return;
+  runAction('skip', (done) =>
+    socket.emit('skipWaiting', { roomCode: store.roomCode, round }, done)
   );
 }
 
@@ -352,8 +368,10 @@ onBeforeUnmount(() => {
       :can-start="store.canStart"
       :pending="pendingAction !== null"
       :total-rounds="store.room?.totalRounds ?? 5"
+      :scoring="store.room?.scoring ?? 'closest'"
       @start="startGame"
       @set-rounds="setRounds"
+      @set-scoring="setScoring"
     />
 
     <QuestionView
@@ -370,6 +388,10 @@ onBeforeUnmount(() => {
       :submitted="store.submittedCount"
       :total="store.totalPlayers"
       :my-guess="store.myGuess"
+      :missing-names="store.missingNames"
+      :can-skip="store.isHost && store.submittedCount >= MIN_GUESSES_TO_SKIP"
+      :pending="pendingAction !== null"
+      @skip="skipWaiting"
     />
 
     <RevealView

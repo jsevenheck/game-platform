@@ -21,6 +21,8 @@ Vertrauensquelle.
 - `startGame({ roomCode })` — nur der autoritative Host, nur in `lobby`.
 - `submitAnswer({ roomCode, answer })` — eine nichtleere Antwort mit maximal
   80 Zeichen, nur einmal pro Spieler und Runde.
+- `skipWaiting({ roomCode, round })` — nur der Host, nur in `answering`: weiter ohne fehlende
+  Antworten. Braucht mindestens zwei Antworten; `round` muss die laufende Runde sein.
 - `revealAnswers({ roomCode })` — nur der Host, nur in `allSubmitted`.
 - `nextRound({ roomCode })` — nur der Host, nur in `reveal`.
 - `restartGame({ roomCode })` — nur der Host, nur in `ended`.

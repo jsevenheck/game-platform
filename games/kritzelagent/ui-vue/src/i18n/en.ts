@@ -10,6 +10,8 @@ export const en = {
   waiting: {
     title: 'Waiting for the reveal…',
     hint: 'The Kritzelagent is making a final guess.',
+    skip: 'Reveal without a guess',
+    skipHelp: 'The missing guess counts as wrong.',
   },
   lobby: {
     subtitle: '{min}–{max} players · Drawing and deduction',
@@ -43,6 +45,8 @@ export const en = {
     activeTurn: 'Up next: {name}',
     nobody: 'nobody',
     canvas: 'Shared doodle canvas',
+    skip: 'Skip this turn',
+    skipHelp: '{name} loses this stroke and may draw again on the next pass.',
   },
   voting: {
     done: 'The sketch is finished.',
@@ -52,6 +56,7 @@ export const en = {
     submit: 'Cast vote',
     sending: 'Sending…',
     progress: '{voted} of {total} votes cast',
+    skipHelp: 'Missing votes do not count.',
   },
   agentGuess: {
     done: 'The vote is decided.',
@@ -90,6 +95,7 @@ export const en = {
       'The number of rounds must be a whole number between {0} and {1}.',
     not_in_room: 'You are not in this room.',
     only_host: 'Only the host can do that.',
+    at_least_n_player_must_have_voted_first: 'At least {0} player must have voted first.',
     invalid_stroke: 'Invalid stroke.',
     invalid_topic_guess: 'Invalid motif guess.',
     it_is_not_your_drawing_turn: 'It is not your turn to draw.',

@@ -11,6 +11,7 @@ import {
   syncRoomHostAfterJoin,
   type GameRoomLike,
 } from '../../../../apps/platform/server/party/gameAuth';
+import { createPartyMemory } from '../../../../apps/platform/server/party/partyMemory';
 import {
   attachSocketEventDebugLogging,
   createSocketLogger,
@@ -38,8 +39,10 @@ import {
   nextRound,
   restartGame,
   revealSolution,
+  setScoring,
   setTotalRounds,
   startGame as startRound,
+  skipWaiting,
   submitGuess,
   allConnectedPlayersSubmitted,
   isFiniteGuess,
@@ -53,6 +56,9 @@ type EstimateSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
 type EstimateNamespace = Namespace<ClientToServerEvents, ServerToClientEvents>;
 
 const GAME_ID = 'estimate';
+
+/** Questions each party has already played; entries disappear together with the party. */
+const getSeenQuestions = createPartyMemory();
 const INVALID_REQUEST_ERROR = 'Invalid request';
 
 function isObjectPayload(value: unknown): value is Record<string, unknown> {
@@ -320,6 +326,7 @@ function registerGameHandlers(
               matchKey: sessionId,
               hostPlayerId: authorizedPlayerId,
               locale: authorization.locale,
+              seenQuestionIds: getSeenQuestions(authorization.party),
             });
           } catch (err) {
             instrumentation.finishError();
@@ -356,7 +363,11 @@ function registerGameHandlers(
         if (existing) {
           bindPlayerToSocket(nsp, socket, room, existing.id);
           syncHostAfterJoin(room, authorization.hostPlayerId, !authorization.hostConnected);
-          if (room.phase === 'allSubmitted' && !room.guesses.has(existing.id)) {
+          if (
+            room.phase === 'allSubmitted' &&
+            !room.waitingSkipped &&
+            !room.guesses.has(existing.id)
+          ) {
             room.phase = 'guessing';
           }
           broadcastRoom(nsp, room);
@@ -537,6 +548,82 @@ function registerGameHandlers(
         socketLogger.info(
           { roomCode: room.roomCode, playerId: authorization.playerId, phase: room.phase },
           'estimate guess submitted'
+        );
+        return respond({ ok: true });
+      } catch (err) {
+        if (err instanceof EstimateError) return respond({ ok: false, error: err.message });
+        instrumentation.finishError();
+        socketLogger.error({ err }, 'unexpected estimate action failure');
+        return respond({ ok: false, error: 'Action failed' });
+      }
+    });
+
+    socket.on('setScoring', (data: unknown, cb: unknown) => {
+      const instrumentation = startSocketHandlerInstrumentation(namespace, 'setScoring', gameId);
+      const respond = createInstrumentedResponder<{ ok: true } | { ok: false; error: string }>(
+        instrumentation,
+        cb
+      );
+      try {
+        if (!isObjectPayload(data)) return respond({ ok: false, error: INVALID_REQUEST_ERROR });
+        const roomCode = normalizeRequiredString(data.roomCode);
+        if (!roomCode) return respond({ ok: false, error: INVALID_REQUEST_ERROR });
+        const room = getRoomByCode(roomCode);
+        if (!room) return respond({ ok: false, error: 'Room not found' });
+        const authorization = authorizeHost(nsp, socket, room);
+        if (!authorization.ok) {
+          return respond({
+            ok: false,
+            error:
+              authorization.error === 'Only host'
+                ? 'Only host can change scoring'
+                : authorization.error,
+          });
+        }
+        setScoring(room, data.scoring);
+        broadcastRoom(nsp, room);
+        socketLogger.info(
+          { roomCode: room.roomCode, scoring: room.scoring },
+          'estimate scoring changed'
+        );
+        return respond({ ok: true });
+      } catch (err) {
+        if (err instanceof EstimateError) return respond({ ok: false, error: err.message });
+        instrumentation.finishError();
+        socketLogger.error({ err }, 'unexpected estimate action failure');
+        return respond({ ok: false, error: 'Action failed' });
+      }
+    });
+
+    socket.on('skipWaiting', (data: unknown, cb: unknown) => {
+      const instrumentation = startSocketHandlerInstrumentation(namespace, 'skipWaiting', gameId);
+      const respond = createInstrumentedResponder<{ ok: true } | { ok: false; error: string }>(
+        instrumentation,
+        cb
+      );
+      try {
+        if (!isObjectPayload(data)) return respond({ ok: false, error: INVALID_REQUEST_ERROR });
+        const roomCode = normalizeRequiredString(data.roomCode);
+        const round = readFiniteNumber(data.round);
+        if (!roomCode || round === undefined)
+          return respond({ ok: false, error: INVALID_REQUEST_ERROR });
+        const room = getRoomByCode(roomCode);
+        if (!room) return respond({ ok: false, error: 'Room not found' });
+        const authorization = authorizeHost(nsp, socket, room);
+        if (!authorization.ok) {
+          return respond({
+            ok: false,
+            error:
+              authorization.error === 'Only host'
+                ? 'Only host can skip waiting'
+                : authorization.error,
+          });
+        }
+        skipWaiting(room, round);
+        broadcastRoom(nsp, room);
+        socketLogger.info(
+          { roomCode: room.roomCode, currentRound: round },
+          'estimate host moved on without waiting'
         );
         return respond({ ok: true });
       } catch (err) {

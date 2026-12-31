@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import SettingStepper from '@platform/components/SettingStepper.vue';
 import { MAX_TOTAL_ROUNDS, MIN_TOTAL_ROUNDS } from '@shared/constants';
-import type { PlayerView } from '@shared/types';
+import type { PlayerView, Scoring } from '@shared/types';
 
 const props = defineProps<{
   players: PlayerView[];
@@ -11,10 +11,16 @@ const props = defineProps<{
   canStart: boolean;
   pending: boolean;
   totalRounds: number;
+  scoring: Scoring;
 }>();
 
 const { t } = useI18n();
-const emit = defineEmits<{ start: []; setRounds: [rounds: number] }>();
+const emit = defineEmits<{
+  start: [];
+  setRounds: [rounds: number];
+  setScoring: [scoring: Scoring];
+}>();
+const SCORINGS: Scoring[] = ['closest', 'podium'];
 const connectedCount = computed(() => props.players.filter((player) => player.connected).length);
 </script>
 
@@ -57,6 +63,30 @@ const connectedCount = computed(() => props.players.filter((player) => player.co
       test-id="estimate-rounds"
       @change="emit('setRounds', $event)"
     />
+    <fieldset v-if="isHost" class="mt-4" :disabled="pending">
+      <legend class="ui-section-label">{{ t('estimate.lobby.scoring') }}</legend>
+      <div class="scorings mt-2">
+        <button
+          v-for="option in SCORINGS"
+          :key="option"
+          class="scoring"
+          :class="{ 'scoring--active': option === scoring }"
+          type="button"
+          :aria-pressed="option === scoring"
+          :data-testid="`estimate-scoring-${option}`"
+          @click="option !== scoring && emit('setScoring', option)"
+        >
+          <strong>{{ t(`estimate.scoring.${option}`) }}</strong>
+          <span class="text-sm text-muted-foreground">{{
+            t(`estimate.scoring.${option}Text`)
+          }}</span>
+        </button>
+      </div>
+    </fieldset>
+    <p v-else class="mt-4" data-testid="estimate-scoring">
+      <strong>{{ t(`estimate.scoring.${scoring}`) }}</strong> ·
+      {{ t(`estimate.scoring.${scoring}Text`) }}
+    </p>
     <div v-if="isHost" class="mt-4">
       <button
         class="ui-btn-primary ui-btn-lg"
@@ -78,6 +108,34 @@ const connectedCount = computed(() => props.players.filter((player) => player.co
 </template>
 
 <style scoped>
+/* Fieldsets refuse to shrink below their longest word by default. */
+fieldset {
+  min-width: 0;
+}
+.scorings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.625rem;
+}
+.scoring {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.75rem min(1rem, 16px);
+  overflow-wrap: anywhere;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md, 0.5rem);
+  background: var(--color-card);
+  text-align: left;
+  cursor: pointer;
+}
+.scoring:focus-visible {
+  outline: 2px solid var(--color-estimate);
+  outline-offset: 2px;
+}
+.scoring--active {
+  border-color: var(--color-estimate);
+  background: var(--color-estimate-muted);
+}
 .disconnected-badge {
   color: var(--color-muted-foreground);
   border-color: currentColor;

@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n';
 import { localizeError } from '@platform/i18n/serverError';
 import type { RoomView } from '@shared/types';
+import { MIN_ANSWERS_TO_SKIP } from '@shared/constants';
 import './i18n';
 import { useGameStore } from './stores/game';
 import { useSocket } from './composables/useSocket';
@@ -43,7 +44,7 @@ const { socket, connected } = useSocket({
   wsNamespace: props.wsNamespace,
 });
 const joinState = ref<'connecting' | 'joining' | 'ready' | 'error'>('connecting');
-const pending = ref<'start' | 'settings' | 'answer' | 'reveal' | 'next' | null>(null);
+const pending = ref<'start' | 'settings' | 'answer' | 'skip' | 'reveal' | 'next' | null>(null);
 const phaseRegion = ref<HTMLElement | null>(null);
 const joinAck = ref(false);
 const roomSnapshot = ref(false);
@@ -128,6 +129,11 @@ function submitAnswer(answer: string) {
       done(response);
     })
   );
+}
+function skipWaiting() {
+  const round = store.room?.currentRound;
+  if (round === undefined) return;
+  action('skip', (done) => socket.emit('skipWaiting', { roomCode: store.roomCode, round }, done));
 }
 function revealAnswers() {
   action('reveal', (done) => socket.emit('revealAnswers', { roomCode: store.roomCode }, done));
@@ -249,6 +255,10 @@ onBeforeUnmount(() => {
       :submitted="store.submittedCount"
       :total="store.connectedCount"
       :my-answer="store.myAnswer"
+      :missing-names="store.missingNames"
+      :can-skip="store.isHost && store.submittedCount >= MIN_ANSWERS_TO_SKIP"
+      :pending="pending === 'skip'"
+      @skip="skipWaiting"
     />
     <RevealView
       v-else-if="view === 'reveal' && store.room"

@@ -31,6 +31,8 @@ export interface CreateRoomOptions {
   hostPlayerId?: string;
   /** Content language for the topic deck (defaults to English). */
   locale?: 'en' | 'de';
+  /** Topic ids the party has already played; shared across its matches. */
+  seenTopicIds?: Set<string>;
 }
 
 export function createRoom(hostName: string, options: CreateRoomOptions): ServerRoom {
@@ -49,6 +51,7 @@ export function createRoom(hostName: string, options: CreateRoomOptions): Server
     topic: null,
     topicDeck: [],
     locale: options.locale ?? 'en',
+    seenTopicIds: options.seenTopicIds ?? new Set(),
     agentId: null,
     players: [host],
     strokes: [],

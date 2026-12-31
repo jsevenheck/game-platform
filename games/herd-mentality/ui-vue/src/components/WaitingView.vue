@@ -1,7 +1,16 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
+import SkipWaiting from '@platform/components/SkipWaiting.vue';
 
-defineProps<{ submitted: number; total: number; myAnswer: string | null }>();
+defineProps<{
+  submitted: number;
+  total: number;
+  myAnswer: string | null;
+  missingNames: string[];
+  canSkip: boolean;
+  pending: boolean;
+}>();
+const emit = defineEmits<{ skip: [] }>();
 const { t } = useI18n();
 </script>
 <template>
@@ -25,5 +34,14 @@ const { t } = useI18n();
     <p class="mt-4 text-muted-foreground">
       {{ t('herd-mentality.waiting.secret') }}
     </p>
+    <SkipWaiting
+      class="mt-3"
+      :names="missingNames"
+      :can-skip="canSkip"
+      :help="t('herd-mentality.waiting.skipHelp')"
+      :pending="pending"
+      test-id="herd-mentality-skip"
+      @skip="emit('skip')"
+    />
   </section>
 </template>

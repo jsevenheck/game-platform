@@ -128,6 +128,10 @@ export const en = {
     decrease: 'Decrease: {label}',
     increase: 'Increase: {label}',
   },
+  skipWaiting: {
+    waitingFor: 'Still missing: {names}',
+    button: 'Continue without the others',
+  },
   standings: {
     title: 'Standings',
     gain: '+{n} this round',
@@ -205,6 +209,8 @@ export const en = {
     },
   },
   errors: {
+    only_host_can_skip_waiting: 'Only the host can continue without the others.',
+    the_game_has_already_moved_on: 'The game has already moved on.',
     only_the_host_can_remove_players: 'Only the host can remove players.',
     you_cannot_remove_yourself: 'You cannot remove yourself.',
     request_timed_out: 'The server did not respond. Check your connection and try again.',

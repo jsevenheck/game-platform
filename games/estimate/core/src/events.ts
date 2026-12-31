@@ -1,4 +1,4 @@
-import type { RoomView } from './types';
+import type { RoomView, Scoring } from './types';
 
 export interface ClientToServerEvents {
   startGame: (
@@ -28,6 +28,15 @@ export interface ClientToServerEvents {
   ) => void;
   submitGuess: (
     data: { roomCode: string; playerId?: string; guess: number },
+    cb: (res: { ok: true } | { ok: false; error: string }) => void
+  ) => void;
+  setScoring: (
+    data: { roomCode: string; scoring: Scoring },
+    cb: (res: { ok: true } | { ok: false; error: string }) => void
+  ) => void;
+  /** Host goes on without the players who have not answered yet. */
+  skipWaiting: (
+    data: { roomCode: string; round: number },
     cb: (res: { ok: true } | { ok: false; error: string }) => void
   ) => void;
   revealSolution: (

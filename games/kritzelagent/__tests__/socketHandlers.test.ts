@@ -381,4 +381,32 @@ describe('kritzelagent socket security and lifecycle', () => {
     expect(responses.slice(0, 10).every((r) => r.error === 'Room not found')).toBe(true);
     expect(responses[10]).toEqual({ ok: false, error: 'Too many strokes — slow down' });
   });
+
+  it('lets only the host skip the active turn', () => {
+    const namespace = makeNamespace();
+    registerKritzelagent({ of: vi.fn(() => namespace.nsp) } as never, '/g/kritzelagent');
+    const { tokens } = setupParty();
+    const sockets: Record<string, TestSocket> = {};
+    let roomCode = '';
+    for (const id of Object.keys(tokens)) {
+      sockets[id] = makeSocket(`${id}-game`);
+      namespace.connect(sockets[id]!);
+      roomCode = autoJoin(sockets[id]!, id, tokens[id]!, 'match-kritzelagent').roomCode as string;
+    }
+    const send = (id: string, event: string, extra = {}) => {
+      const callback = vi.fn();
+      sockets[id]!.handlers[event]!({ roomCode, ...extra }, callback);
+      return callback.mock.calls[0]![0];
+    };
+    expect(send('host', 'startGame')).toEqual({ ok: true });
+    const step = { phase: 'drawing', round: 1, turn: 0 };
+    const guest = Object.keys(tokens).find((id) => id !== 'host')!;
+    expect(send(guest, 'skipWaiting', step)).toEqual({ ok: false, error: 'Only host can act' });
+    expect(send('host', 'skipWaiting', { ...step, turn: '0' })).toEqual({
+      ok: false,
+      error: 'Invalid request',
+    });
+    expect(send('host', 'skipWaiting', step)).toEqual({ ok: true });
+    expect(getRoomByCode(roomCode)!.drawingTurn).toBe(1);
+  });
 });

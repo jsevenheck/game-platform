@@ -9,10 +9,14 @@ const props = defineProps<{
   room: RoomView;
   assignment: PrivateAssignment | null;
   canDraw: boolean;
+  isHost: boolean;
   pending: boolean;
 }>();
 const { t } = useI18n();
-const emit = defineEmits<{ stroke: [points: { x: number; y: number }[]] }>();
+const emit = defineEmits<{ stroke: [points: { x: number; y: number }[]]; skip: [] }>();
+const activePlayer = computed(() =>
+  props.room.players.find((player) => player.id === props.room.activePlayerId)
+);
 const notifiedTurn = ref<string | null>(null);
 const turnKey = computed(() => `${props.room.currentRound}:${props.room.drawingTurn}`);
 const showTurnNotice = computed(() => props.canDraw && notifiedTurn.value !== turnKey.value);
@@ -75,12 +79,25 @@ function submitStroke(points: { x: number; y: number }[]) {
       <template v-if="canDraw">{{ t('kritzelagent.drawing.yourTurn') }}</template>
       <template v-else>{{
         t('kritzelagent.drawing.activeTurn', {
-          name:
-            room.players.find((player) => player.id === room.activePlayerId)?.name ??
-            t('kritzelagent.drawing.nobody'),
+          name: activePlayer?.name ?? t('kritzelagent.drawing.nobody'),
         })
       }}</template>
     </p>
+    <div v-if="isHost && !canDraw && activePlayer">
+      <button
+        class="ui-btn-secondary"
+        type="button"
+        :disabled="pending"
+        aria-describedby="kritzelagent-skip-turn-help"
+        data-testid="kritzelagent-skip"
+        @click="emit('skip')"
+      >
+        {{ t('kritzelagent.drawing.skip') }}
+      </button>
+      <p id="kritzelagent-skip-turn-help" class="mt-2 text-sm text-muted-foreground">
+        {{ t('kritzelagent.drawing.skipHelp', { name: activePlayer.name }) }}
+      </p>
+    </div>
   </section>
   <Teleport to="body">
     <div v-if="showTurnNotice" class="ui-overlay">

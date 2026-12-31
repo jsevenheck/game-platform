@@ -25,6 +25,11 @@ export interface ClientToServerEvents {
     data: { roomCode: string; answer: string },
     cb: (res: { ok: true } | { ok: false; error: string }) => void
   ) => void;
+  /** Host goes on without the players who have not answered yet. */
+  skipWaiting: (
+    data: { roomCode: string; round: number },
+    cb: (res: { ok: true } | { ok: false; error: string }) => void
+  ) => void;
   revealAnswers: (
     data: { roomCode: string },
     cb: (res: { ok: true } | { ok: false; error: string }) => void

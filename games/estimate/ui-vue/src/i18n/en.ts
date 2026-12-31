@@ -14,11 +14,18 @@ export const en = {
     disconnected: 'Offline',
     disconnectedLabel: '{name} is disconnected',
     summary: '{connected} of {total} connected · {rounds} rounds planned',
+    scoring: 'Scoring',
     rounds: 'Rounds:',
     start: 'Start game',
     starting: 'Starting game…',
     needPlayers: 'At least two players must be connected to start.',
     waitingForHost: 'Waiting for the host to start.',
+  },
+  scoring: {
+    closest: 'Best guess only',
+    closestText: '1 point for the closest guess',
+    podium: 'Podium',
+    podiumText: '3, 2 and 1 point for the three closest guesses',
   },
   question: {
     round: 'Round {round} of {total}',
@@ -35,7 +42,7 @@ export const en = {
     saved: 'Estimate saved',
     yourGuess: 'Your estimate:',
     connectedGuessed: 'connected players have guessed',
-    waiting: 'Waiting for the other players…',
+    skipHelp: 'Anyone who has not guessed yet scores nothing this round.',
   },
   reveal: {
     solution: 'Solution:',
@@ -75,6 +82,9 @@ export const en = {
     only_host_can_change_rounds: 'Only the host can change the number of rounds.',
     rounds_must_be_a_whole_number_between_n_and_n:
       'The number of rounds must be a whole number between {0} and {1}.',
+    at_least_n_player_must_have_guessed_first: 'At least {0} player must have guessed first.',
+    only_host_can_change_scoring: 'Only the host can change the scoring.',
+    invalid_scoring: 'Unknown scoring.',
     invalid_guess: 'Invalid estimate.',
     no_question_to_reveal: 'There is no question to reveal.',
     need_n_unique_questions_library_has_n: 'Not enough unique questions (need {0}, have {1}).',

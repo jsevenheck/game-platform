@@ -19,6 +19,9 @@ export interface GuessEntry {
   guess: number;
 }
 
+/** `closest`: 1 point for the closest guess. `podium`: 3 / 2 / 1 for the three closest. */
+export type Scoring = 'closest' | 'podium';
+
 export interface WinnerEntry {
   playerId: string;
   name: string;
@@ -45,6 +48,9 @@ export interface RoomView {
   guesses: GuessEntry[];
   solution: number | null;
   winners: WinnerEntry[];
+  scoring: Scoring;
+  /** Points each player earned this round; empty until the solution is out. */
+  roundPoints: Record<string, number>;
   scores: ScoreEntry[];
   displayRange: DisplayRange | null;
 }
@@ -65,10 +71,16 @@ export interface ServerRoom {
   phase: Phase;
   currentRound: number;
   totalRounds: number;
+  /** How a round is scored; the host chooses it in the lobby. */
+  scoring: Scoring;
   question: Question | null;
   questionDeck: Question[];
   /** Content language of the match (question texts). */
   locale: 'en' | 'de';
+  /** Question ids this party has already played, so replays do not repeat them. */
+  seenQuestionIds: Set<string>;
+  /** The host moved on without the missing players: a late return must not reopen the phase. */
+  waitingSkipped: boolean;
   players: ServerPlayer[];
   guesses: Map<string, number>;
   scores: Map<string, number>;
