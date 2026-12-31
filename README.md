@@ -193,3 +193,4 @@ See [docs/adding-a-new-game.md](docs/adding-a-new-game.md) for the full integrat
 - [docs/observability-metrics.md](docs/observability-metrics.md) - metrics contract, scrape config, and alert/dashboard seeds
 - [docs/rules-audit.md](docs/rules-audit.md) - current rule compatibility and deliberate variants
 - [docs/known-issues.md](docs/known-issues.md) - current limitations, open work, and workarounds
+- [docs/game-ideas.md](docs/game-ideas.md) - evaluated game ideas with priority, feasibility and integration notes (German)
