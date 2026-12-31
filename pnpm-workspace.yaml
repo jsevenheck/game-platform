@@ -13,7 +13,7 @@ overrides:
   'minimatch@>=7.0.0 <11.0.10': 11.0.10
   'cross-spawn@^7': ^7.1.1
   'engine.io@^6': ^6.6.13
-  'ws@^8': ^8.23.0
+  'ws@^8': ^8.23.4
 
 allowBuilds:
   # v13 ships prebuilt N-API binaries (incl. linuxmusl), so no node-gyp build is needed.
