@@ -3,7 +3,7 @@ title: Live drawing steps must survive a burst and name the stroke they belong t
 author: Claude
 date: 2026-12-29
 branch: claude/keen-edison-k5s0sw
-cost: { minutes: 86, tokens: 1762228 }
+cost: { minutes: 113, tokens: 2087532 }
 id: l-9382c606
 scope: repo
 status: active
@@ -27,12 +27,16 @@ The lobby's QR code comes from a small encoder of our own, limited to short link
 When the host continues without missing players, that step stays closed even if one of them returns. A plain disconnect still reopens it.
 Words bundled with a new release are merged into a word store that an older release created, because that store lives on a volume and would otherwise never grow.
 In undercover mode the server never tells the imposter that they are the imposter before the vote is resolved; both views differ only in the word.
+The host may act for a connected but idle player. In Flip 7 the player stays and keeps their points; in Scout they take one card (with two players they show if they can, because taking a card does not end the turn there). The user approved these defaults. The button appears only after 15 seconds without progress: it sits where the host's own buttons were, and an immediate one would be hit by a double tap or rush people.
+
+In the code: `SkipIdleTurn.vue` on the client, `skipWaiting` and `getTurnKey` in both games' managers. The turn key comes from the server view and makes late clicks harmless.
 
 ## Tried and ruled out
 A limit per second (40/s): fine in normal play, but a three second stall lost strokes or joined them to the wrong one.
 Judging it with OpenCV's reader: it failed on 10 of 318 correct codes, which looked like an encoder bug. The Python package segno also produces a different matrix for most texts, so it is no reference either.
 Reopening the step on every return: the host's decision was undone by a phone that reconnected a second later.
 Letting players submit words for undercover: a single word has no similar partner.
+A counter raised on every room update as the turn key: rejected actions also trigger an update, so any player could keep invalidating the host's click. The key is derived from the state instead.
 
 ## Watch out
 Letter hints get fixed times when drawing starts. Deriving them from the deadline hid letters again after the clock was extended for returning players.
@@ -44,3 +48,4 @@ In the code: apps/platform/src/composables/qrCode.ts, __tests__/qrCode.test.ts.
 Number questions must not ask for years, because every number gets thousands separators.
 
 In the code: `waitingSkipped` in Estimate and Herd Mentality, `loadFromFile` in Imposter's `wordLibrary.ts`, `broadcastManager.ts`, `numbers.<locale>.csv` in Bluff Quiz.
+If the host skipped everybody in Scout with three or five players forever, cards circulate and the round never ends. That is accepted, since the host plays too.

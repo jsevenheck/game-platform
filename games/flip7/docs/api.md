@@ -114,6 +114,24 @@ Freeze and Flip Three may target any active player, including the drawer. Second
 
 ---
 
+### `skipWaiting(data, cb)`
+
+Host only. Acts for a connected but idle player. The player on turn stays; with an empty hand they
+draw one card. An open Freeze or Flip Three hits the drawer, a passed-on Second Chance goes to the
+first eligible player, and all forced draws are taken.
+
+```ts
+// request
+{ roomCode: string; turnKey: string } // turnKey from currentRound
+
+// response
+{ ok: true } | { ok: false; error: string }
+```
+
+Errors: `'Invalid request'`, `'Room not found'`, `'Only host can skip waiting'`, `'The game has already moved on'` (the step named by `turnKey` is over).
+
+---
+
 ### `playAgain(data)`
 
 Host only. Phase `ended` only. Resets the room to `lobby` with zeroed scores.
@@ -168,6 +186,7 @@ interface RoundView {
   roundNumber: number;
   phase: 'initialDeal' | 'playing';
   currentTurnPlayerId: string | null;
+  turnKey: string; // names the current step, for skipWaiting
   deckSize: number; // draw pile card count (order NOT revealed)
   discardSize: number; // discard pile count
   players: RoundPlayerView[];

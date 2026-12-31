@@ -131,6 +131,17 @@ function handleScout(payload: {
   });
 }
 
+const skipPending = ref(false);
+
+function handleSkip(turnKey: string) {
+  if (skipPending.value) return;
+  skipPending.value = true;
+  socket.emit('skipWaiting', { roomCode: store.roomCode, turnKey }, (res) => {
+    skipPending.value = false;
+    if (!res.ok) embeddedError.value = res.error;
+  });
+}
+
 function handlePlayAgain() {
   socket.emit('playAgain', { roomCode: store.roomCode }, (res) => {
     if (!res.ok) embeddedError.value = res.error;
@@ -204,12 +215,16 @@ onBeforeUnmount(() => {
     <Lobby v-else-if="store.phase === 'lobby'" @start-game="handleStartGame" />
     <SetupFlip
       v-else-if="store.phase === 'playing' && !store.setupComplete"
+      :skip-pending="skipPending"
       @choose="handleSetupChoice"
+      @skip="handleSkip"
     />
     <GameTable
       v-else-if="store.phase === 'playing'"
+      :skip-pending="skipPending"
       @play-cards="handlePlayCards"
       @scout="handleScout"
+      @skip="handleSkip"
     />
     <GameOver v-else-if="store.phase === 'ended'" @play-again="handlePlayAgain" />
 

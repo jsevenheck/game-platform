@@ -274,6 +274,17 @@ function handleChooseTarget(targetPlayerId: string) {
   socket.emit('chooseActionTarget', { roomCode: store.roomCode, targetPlayerId });
 }
 
+const skipPending = ref(false);
+
+function handleSkip(turnKey: string) {
+  if (skipPending.value) return;
+  skipPending.value = true;
+  socket.emit('skipWaiting', { roomCode: store.roomCode, turnKey }, (res) => {
+    skipPending.value = false;
+    if (!res.ok) embeddedError.value = res.error;
+  });
+}
+
 function handlePlayAgain() {
   socket.emit('playAgain', { roomCode: store.roomCode });
 }
@@ -375,9 +386,11 @@ onBeforeUnmount(() => {
     <!-- Active game -->
     <GameTable
       v-else-if="store.phase === 'playing'"
+      :skip-pending="skipPending"
       @hit="handleHit"
       @stay="handleStay"
       @choose-target="handleChooseTarget"
+      @skip="handleSkip"
     />
 
     <!-- Round summary -->

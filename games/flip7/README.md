@@ -17,6 +17,7 @@ uses `autoJoinRoom` with the platform join token for join and reconnect behavior
 - **Min / max players:** 3 – 18
 - **Rounds:** until a player reaches the target score (200 by default; host-configurable in the lobby from 100 to 500 in steps of 50)
 - **Scoring:** sum of number cards (×2 if you drew the modifier) + flat modifiers + a 15-point Flip 7 bonus; busted players score 0 for the round
+- **Idle players:** after 15 seconds the host can end the turn; the player stays and keeps their points
 - **Socket namespace:** `/g/flip7`
 
 ## Development

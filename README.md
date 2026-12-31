@@ -34,7 +34,6 @@ Every game folder has its own `README.md` and `docs/` (`api.md`, `architecture.m
 - **No repeats:** questions, words and topics do not come back in a party until all were played
   (except Blackout, Krakelpost and Secret Signals)
 - **No dead ends:** where a match waits for everyone's input, the host can go on without idle players
-  (Flip 7 and Scout: [not yet](docs/known-issues.md))
 - The **screen stays on** during a match, where the browser supports it
 - The host can **remove players** in the lobby; guests can **ask for another round** after a match
 

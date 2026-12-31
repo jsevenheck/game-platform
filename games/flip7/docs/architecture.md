@@ -69,6 +69,8 @@ On disconnect, the host role is transferred to the next connected player. If all
 
 A round waits at most 10 seconds for a disconnected player, so a page reload does not cost them their turn. After that `autoPlayDisconnectedPlayers` (in `roundManager.ts`) stays for a disconnected current player (or keeps drawing while they owe Flip Three draws or still have an empty hand) and resolves a disconnected drawer's pending Freeze / Flip Three on themselves (a passed-on Second Chance goes to the first eligible player). It runs after every round mutation and when the grace period ends, and does nothing while nobody is connected.
 
+For a connected but idle player the host has `skipWaiting`, which plays the same way and finishes a Flip Three in one go. The client offers it after 15 seconds without progress (`SkipIdleTurn.vue`). `getTurnKey` names the step, so a late click cannot hit the next player.
+
 ## Logging
 
 All lifecycle events (room create, join, resume, start, round end, match end, cleanup) are emitted via `createComponentLogger('game-server', { gameId: 'flip7' })`. Sensitive fields (`resumeToken`, `inviteCode`) are never logged.

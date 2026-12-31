@@ -109,6 +109,8 @@ export interface RoundView {
   roundNumber: number;
   phase: RoundPhase;
   currentTurnPlayerId: string | null;
+  /** Names the current step; send it with `skipWaiting`. */
+  turnKey: string;
   deckSize: number;
   discardSize: number;
   players: RoundPlayerView[];

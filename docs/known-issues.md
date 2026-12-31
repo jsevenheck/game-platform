@@ -30,19 +30,6 @@ umgehen würde.
 **Workaround:** Zurück zur Lobby und dort entfernen. Kommt die Person wieder, eine neue Party
 mit neuem Code eröffnen.
 
-## Untätige Person hält Flip 7 und Scout auf
-
-**Betroffen:** Flip 7 und Scout
-
-**Aktuelles Verhalten:** Ist eine Person am Zug, verbunden, aber untätig, wartet das Match
-unbegrenzt. Erst wenn sie länger als zehn Sekunden getrennt ist, geht es ohne sie weiter.
-
-**Grund:** Beide Spiele haben keine Host-Aktion zum Überspringen. Dafür fehlt eine Regel, was
-statt des Zuges passiert, etwa in Flip 7 automatisch aufhören oder in Scout automatisch eine
-Karte nehmen.
-
-**Workaround:** Die Person verlässt das Match oder schließt den Tab.
-
 ## Neustart und Deployment beenden laufende Partys
 
 **Betroffen:** alle Partys und Matches

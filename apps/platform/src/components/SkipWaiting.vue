@@ -32,7 +32,11 @@ const helpId = useId();
         :data-testid="testId"
         @click="emit('skip')"
       >
-        {{ t('skipWaiting.button') }}
+        {{
+          names.length === 1
+            ? t('skipWaiting.buttonOne', { name: names[0] })
+            : t('skipWaiting.button')
+        }}
       </button>
       <p :id="helpId" class="mt-2 text-sm text-muted-foreground">{{ help }}</p>
     </template>

@@ -13,6 +13,7 @@ import type {
 } from '../../../core/src/events';
 
 import { discardPileSize } from './deckManager';
+import { getTurnKey } from './roundManager';
 
 type Flip7Namespace = Namespace<ClientToServerEvents, ServerToClientEvents>;
 
@@ -53,6 +54,7 @@ function toRoundView(room: Room): RoundView | null {
     roundNumber: round.roundNumber,
     phase: round.phase,
     currentTurnPlayerId,
+    turnKey: getTurnKey(round),
     deckSize: round.deck.length,
     discardSize: discardPileSize(round),
     players: playerViews,

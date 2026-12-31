@@ -132,6 +132,8 @@ export interface RoomView {
   playerOrder: string[];
   showPile: ScoutCard[];
   setupComplete: boolean;
+  /** Names the current step; send it with `skipWaiting`. */
+  turnKey: string;
   trick: TrickView | null;
   trickHistory: TrickHistoryEntry[];
   roundHistory: RoundHistoryEntry[];

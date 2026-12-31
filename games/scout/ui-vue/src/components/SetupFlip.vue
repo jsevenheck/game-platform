@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import SkipIdleTurn from '@platform/components/SkipIdleTurn.vue';
 import { useGameStore } from '../stores/game';
 import Card from './Card.vue';
 
-const emit = defineEmits<{ choose: [flip: boolean] }>();
+defineProps<{ skipPending?: boolean }>();
+const emit = defineEmits<{ choose: [flip: boolean]; skip: [turnKey: string] }>();
 const { t } = useI18n();
 const store = useGameStore();
-const waitingCount = computed(
-  () => store.room?.players.filter((p) => p.connected && !p.setupConfirmed).length ?? 0
+const waitingNames = computed(
+  () => store.room?.players.filter((p) => p.connected && !p.setupConfirmed).map((p) => p.name) ?? []
 );
+const waitingCount = computed(() => waitingNames.value.length);
 </script>
 
 <template>
@@ -47,6 +50,17 @@ const waitingCount = computed(
     <p v-else class="text-center text-muted">
       {{ t('scout.setup.locked', { count: waitingCount }, waitingCount) }}
     </p>
+    <!-- Only once the host has chosen, so nobody skips their own choice. -->
+    <SkipIdleTurn
+      v-if="store.isHost && store.room && store.self?.setupConfirmed"
+      class="text-center"
+      :turn-key="store.room.turnKey"
+      :names="waitingNames"
+      :help="t('scout.setup.skipHelp')"
+      :pending="skipPending"
+      test-id="scout-skip"
+      @skip="emit('skip', $event)"
+    />
   </main>
 </template>
 

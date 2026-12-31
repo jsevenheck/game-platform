@@ -343,18 +343,25 @@ export function handlePlayerDisconnected(room: Room): boolean {
   return skipDisconnectedCurrentTurn(room) || changed;
 }
 
-function canBeat(row: ScoutCard[], currentPlay: PlayedSet | null): boolean {
-  if (!currentPlay) return row.length > 0;
+/** The first, shortest part of the row that may be shown now, or null. */
+function findPlayable(
+  row: ScoutCard[],
+  currentPlay: PlayedSet | null
+): { startIndex: number; count: number } | null {
+  if (!currentPlay) return row.length > 0 ? { startIndex: 0, count: 1 } : null;
+  let best: { startIndex: number; count: number } | null = null;
   for (let start = 0; start < row.length; start++) {
-    for (let end = start + 1; end <= row.length; end++) {
+    for (let count = 1; start + count <= row.length && (!best || count < best.count); count++) {
       try {
-        if (comparePlays({ cards: row.slice(start, end) }, currentPlay) > 0) return true;
+        if (comparePlays({ cards: row.slice(start, start + count) }, currentPlay) > 0) {
+          best = { startIndex: start, count };
+        }
       } catch {
         break; // Not a set or run; adding more cards cannot repair it.
       }
     }
   }
-  return false;
+  return best;
 }
 
 /** 2-player rule: the round ends when the player to move can neither show nor pay for a scout. */
@@ -363,7 +370,7 @@ function finishTwoPlayerRoundIfStuck(room: Room): void {
   const player = room.players[currentTurnPlayerId(trick) ?? ''];
   if (room.playerOrder.length !== 2 || room.phase !== 'playing' || !trick || !player) return;
   if (!trick.priorSetOwnerId || trick.priorSetOwnerId === player.id) return;
-  if (player.scoutTokens > 0 || canBeat(player.row, trick.currentPlay)) return;
+  if (player.scoutTokens > 0 || findPlayable(player.row, trick.currentPlay)) return;
   finishRound(room, trick.priorSetOwnerId, 'allScouted');
 }
 
@@ -544,6 +551,69 @@ export function passAndScout(
 
   advanceTurn(room, trick);
   skipDisconnectedCurrentTurn(room);
+}
+
+/** Names the current step, so a late click on "skip" cannot hit the next one. */
+export function getTurnKey(room: Room): string {
+  const trick = room.trick;
+  if (!trick) return `${room.roundNumber}|setup`;
+  return [
+    room.roundNumber,
+    trick.trickNumber,
+    currentTurnPlayerId(trick) ?? '',
+    trick.scoutedPlayerIds.length,
+    trick.currentPlay?.count ?? 0,
+  ].join('|');
+}
+
+/**
+ * Take the turn of an idle player: scout the left card of the set to the end of
+ * their row, or show the leftmost card when there is nothing to scout. With two
+ * players a scout does not end the turn, so there they show as soon as they can.
+ */
+function playForIdlePlayer(room: Room, playerId: string): void {
+  const { roundNumber } = room;
+  const player = room.players[playerId];
+  const isTwoPlayer = room.playerOrder.length === 2;
+
+  while (
+    room.phase === 'playing' &&
+    room.roundNumber === roundNumber &&
+    room.trick &&
+    currentTurnPlayerId(room.trick) === playerId
+  ) {
+    const { currentPlay } = room.trick;
+    const playable =
+      !currentPlay || isTwoPlayer ? findPlayable(player.row, currentPlay) : undefined;
+    if (playable) {
+      commitPlay(room, playerId, playable.startIndex, playable.count);
+      return;
+    }
+    if (!currentPlay) return;
+    passAndScout(room, playerId, currentPlay.cards[0].id, player.row.length);
+    if (!isTwoPlayer) return;
+  }
+}
+
+/**
+ * The host moves on without connected but idle players: open setup choices keep
+ * the row as dealt, and an open turn is played for its player.
+ * Returns an error message, or null on success.
+ */
+export function skipWaiting(room: Room, turnKey: string): string | null {
+  if (room.phase !== 'playing' || getTurnKey(room) !== turnKey) {
+    return 'The game has already moved on';
+  }
+  if (!room.trick) {
+    for (const player of Object.values(room.players)) {
+      if (!player.setupConfirmed && !isPlayerAbsent(player)) keepPlayerRow(player);
+    }
+    beginFirstTrickIfReady(room);
+    return null;
+  }
+  const playerId = currentTurnPlayerId(room.trick);
+  if (playerId) playForIdlePlayer(room, playerId);
+  return null;
 }
 
 export function resetToLobby(room: Room): void {

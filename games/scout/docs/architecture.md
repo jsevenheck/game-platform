@@ -25,6 +25,13 @@ the player on turn can neither show nor scout.
 Room broadcasts are personalized: only the receiving player gets their own `row`, everyone else
 sees `rowCount`. The cards on the table are public.
 
+## Idle players
+
+The host can play for a connected but idle player (`skipWaiting`, see `api.md`). The client offers it
+after 15 seconds without progress (`SkipIdleTurn.vue`). `getTurnKey` names the step, so a late click
+cannot hit the next player. The automatic turn is deliberately simple, not good play: if the host
+skipped everybody all the time, cards could circulate without the round ending.
+
 ## Reconnects
 
 A player who drops keeps their turn for ten seconds, so a page reload costs nothing. After that the

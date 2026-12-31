@@ -6,6 +6,8 @@ import { isPlayerAbsent } from '../../../../../apps/platform/server/party/gameAu
 import { shuffle, draw } from './deckManager';
 import { calculatePlayerRoundScore } from './scoreManager';
 
+const MAX_AUTO_STEPS = 500;
+
 // ─── Action-resolution side-channel ──────────────────────────────────────────
 // Socket handlers read this after each hit / chooseActionTarget call so they
 // can broadcast the outcome to every player without changing function signatures.
@@ -644,12 +646,56 @@ function isPresent(room: Room, playerId: string): boolean {
   return !isPlayerAbsent(room.players[playerId]);
 }
 
+/** Who has to act right now: the drawer of an open action, else the player on turn. */
+function awaitedPlayerId(round: RoundState): string | null {
+  if (round.roundEndReason !== null) return null;
+  if (round.pendingAction) return round.pendingAction.drawerId;
+  return round.phase === 'playing' ? getCurrentTurnPlayerId(round) : null;
+}
+
+/**
+ * Act once for the awaited player: they resolve their pending action on
+ * themselves (Second Chance goes to the first eligible recipient), draw while a
+ * Flip Three is pending or their hand is still empty, and otherwise stay.
+ * Returns whether state changed.
+ */
+function playForAwaitedPlayer(room: Room, round: RoundState): boolean {
+  const pending = round.pendingAction;
+  if (pending) {
+    const targetId =
+      pending.action !== 'secondChance' && pending.eligibleTargets.includes(pending.drawerId)
+        ? pending.drawerId
+        : pending.eligibleTargets.find((id) => round.players[id]?.status === 'active');
+    if (targetId) {
+      resolveAction(room, pending.drawerId, targetId, pending.action);
+    } else {
+      round.pendingAction = null;
+      advanceTurnOrFinalize(room);
+    }
+    if (round.phase === 'initialDeal' && !round.pendingAction && !round.roundEndReason) {
+      continueInitialDeal(room);
+    }
+    return true;
+  }
+
+  const currentId = awaitedPlayerId(round);
+  const rp = currentId ? round.players[currentId] : undefined;
+  if (!currentId || !rp || rp.status !== 'active') return false;
+
+  const before = `${round.currentTurnIndex}|${round.deck.length}|${round.discard.length}|${rp.status}`;
+  const handEmpty = rp.numberCards.length === 0 && rp.modifierAdds.length === 0 && !rp.hasX2;
+  if (rp.flipThreeRemaining > 0 || handEmpty) {
+    playerHit(room, currentId);
+  } else {
+    playerStay(room, currentId);
+  }
+  const after = `${round.currentTurnIndex}|${round.deck.length}|${round.discard.length}|${rp.status}`;
+  return before !== after || round.pendingAction !== null || round.roundEndReason !== null;
+}
+
 /**
  * Play for disconnected players so the round never waits on someone who is not
- * there: once their grace period is over, a disconnected drawer resolves their pending action on themselves
- * (Second Chance goes to the first eligible recipient), and a disconnected
- * current player stays — or keeps drawing while a Flip Three is pending, or
- * when their hand is still empty and staying is not allowed.
+ * there, once their grace period is over (see `playForAwaitedPlayer`).
  *
  * Does nothing while nobody is connected, so a room that everyone briefly
  * dropped out of is not played to completion. Returns whether state changed.
@@ -660,48 +706,44 @@ export function autoPlayDisconnectedPlayers(room: Room): boolean {
   let changed = false;
   // Each step draws a card or changes a status, so a round terminates well
   // within this bound; the guard only protects against a rules regression.
-  for (let step = 0; step < 500; step++) {
+  for (let step = 0; step < MAX_AUTO_STEPS; step++) {
     const round = room.currentRound;
-    if (!round || round.roundEndReason !== null) return changed;
-
-    const pending = round.pendingAction;
-    if (pending) {
-      if (isPresent(room, pending.drawerId)) return changed;
-      const targetId =
-        pending.action !== 'secondChance' && pending.eligibleTargets.includes(pending.drawerId)
-          ? pending.drawerId
-          : pending.eligibleTargets.find((id) => round.players[id]?.status === 'active');
-      if (targetId) {
-        resolveAction(room, pending.drawerId, targetId, pending.action);
-      } else {
-        round.pendingAction = null;
-        advanceTurnOrFinalize(room);
-      }
-      if (round.phase === 'initialDeal' && !round.pendingAction && !round.roundEndReason) {
-        continueInitialDeal(room);
-      }
-      changed = true;
-      continue;
-    }
-
-    if (round.phase !== 'playing') return changed;
-    const currentId = getCurrentTurnPlayerId(round);
-    if (!currentId || isPresent(room, currentId)) return changed;
-    const rp = round.players[currentId];
-    if (!rp || rp.status !== 'active') return changed;
-
-    const before = `${round.currentTurnIndex}|${round.deck.length}|${round.discard.length}|${rp.status}`;
-    const handEmpty = rp.numberCards.length === 0 && rp.modifierAdds.length === 0 && !rp.hasX2;
-    if (rp.flipThreeRemaining > 0 || handEmpty) {
-      playerHit(room, currentId);
-    } else {
-      playerStay(room, currentId);
-    }
-    const after = `${round.currentTurnIndex}|${round.deck.length}|${round.discard.length}|${rp.status}`;
-    if (before === after && !round.pendingAction && round.roundEndReason === null) return changed;
+    const playerId = round ? awaitedPlayerId(round) : null;
+    if (!round || !playerId || isPresent(room, playerId)) return changed;
+    if (!playForAwaitedPlayer(room, round)) return changed;
     changed = true;
   }
   return changed;
+}
+
+/** Names the current step, so a late click on "skip" cannot hit the next one. */
+export function getTurnKey(round: RoundState): string {
+  return [
+    round.roundNumber,
+    awaitedPlayerId(round) ?? '',
+    round.pendingAction?.action ?? '',
+    round.deck.length,
+    getActivePlayers(round).length,
+  ].join('|');
+}
+
+/**
+ * The host ends the turn of a connected but idle player. An action and the
+ * forced draws of a Flip Three are played to the end for them.
+ * Returns an error message, or null on success.
+ */
+export function skipWaiting(room: Room, turnKey: string): string | null {
+  const round = room.currentRound;
+  const playerId = round ? awaitedPlayerId(round) : null;
+  if (room.phase !== 'playing' || !round || !playerId || getTurnKey(round) !== turnKey) {
+    return 'The game has already moved on';
+  }
+  for (let step = 0; step < MAX_AUTO_STEPS; step++) {
+    if (!playForAwaitedPlayer(room, round)) break;
+    if (awaitedPlayerId(round) !== playerId) break;
+    if (!round.pendingAction && round.players[playerId].flipThreeRemaining === 0) break;
+  }
+  return null;
 }
 
 export function getCurrentTurnPlayer(room: Room): string | null {

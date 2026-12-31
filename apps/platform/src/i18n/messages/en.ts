@@ -131,6 +131,7 @@ export const en = {
   skipWaiting: {
     waitingFor: 'Still missing: {names}',
     button: 'Continue without the others',
+    buttonOne: 'Continue without {name}',
   },
   standings: {
     title: 'Standings',

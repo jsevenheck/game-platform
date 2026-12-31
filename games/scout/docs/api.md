@@ -127,6 +127,32 @@ Response:
 { ok: true } | { ok: false; error: string }
 ```
 
+### `skipWaiting`
+
+Host-only. Moves on without connected but idle players.
+
+- Before the first turn: everyone who has not chosen keeps their row as dealt.
+- 3–5 players: the player on turn scouts the left card of the set to the end of their row.
+- 2 players: they show the shortest set that beats the table; otherwise they scout until the turn ends.
+- Nothing to scout: they show their leftmost card.
+
+Payload:
+
+```ts
+{
+  roomCode: string;
+  turnKey: string; // from RoomView; an outdated one is rejected
+}
+```
+
+Response:
+
+```ts
+{ ok: true } | { ok: false; error: string }
+```
+
+Errors: `'Only host can skip waiting'`, `'The game has already moved on'`.
+
 ### `playAgain`
 
 Host-only. Resets an ended game back to the lobby.
@@ -238,6 +264,7 @@ interface RoomView {
   playerOrder: string[];
   showPile: ScoutCard[];
   setupComplete: boolean;
+  turnKey: string; // names the current step, for skipWaiting
   trick: TrickView | null;
   trickHistory: TrickHistoryEntry[];
   roundHistory: RoundHistoryEntry[];

@@ -134,6 +134,7 @@ export const de: MessageSchema = {
   skipWaiting: {
     waitingFor: 'Es fehlen noch: {names}',
     button: 'Ohne die anderen weiter',
+    buttonOne: 'Ohne {name} weiter',
   },
   standings: {
     title: 'Zwischenstand',

@@ -8,6 +8,7 @@ import App from '../src/App.vue';
 import ReplayWish from '../src/components/ReplayWish.vue';
 import RulesButton from '../src/components/RulesButton.vue';
 import ScoreStandings from '../src/components/ScoreStandings.vue';
+import SkipIdleTurn from '../src/components/SkipIdleTurn.vue';
 import SkipWaiting from '../src/components/SkipWaiting.vue';
 import { partyConnectionLost, partyServerRestarting } from '../src/composables/usePartySocket';
 import { clientGameRegistry } from '../src/games';
@@ -102,9 +103,22 @@ describe('SkipWaiting', () => {
     );
   });
 
+  it('names a single missing player on the button', async () => {
+    expect(text(await render(SkipWaiting, { ...props, names: ['Bob'] }))).toContain(
+      'Continue without Bob'
+    );
+  });
+
   it('only informs players who may not skip and disappears when nobody is missing', async () => {
     expect(await render(SkipWaiting, { ...props, canSkip: false })).not.toContain('<button');
     expect(text(await render(SkipWaiting, { ...props, names: [] }))).toBe('');
+  });
+});
+
+describe('SkipIdleTurn', () => {
+  it('stays hidden at first, so nobody is rushed', async () => {
+    const props = { turnKey: '1|a', names: ['Bob'], help: 'Bob stays.' };
+    expect(text(await render(SkipIdleTurn, props))).toBe('');
   });
 });
 

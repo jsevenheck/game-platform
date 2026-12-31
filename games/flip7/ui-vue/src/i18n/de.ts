@@ -54,6 +54,8 @@ export const de: Flip7Messages = {
     scores: 'Punkte',
     flipThreePrompt:
       'Drei ziehen! Ziehe noch {count} Karte. | Drei ziehen! Ziehe noch {count} Karten.',
+    skipHelp:
+      'Die Person hält und behält ihre Punkte. Offene Aktionen treffen sie selbst; Pflichtkarten werden für sie gezogen.',
     drawCard: 'Karte ziehen',
   },
   board: {
