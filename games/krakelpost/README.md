@@ -32,7 +32,8 @@ Sonderfälle:
 
 Die Vorschläge liegen in `server/data/ideas.<en|de>.txt`, ein Satz pro Zeile, höchstens 100
 Zeichen. Pro Sprache sind mindestens 60 nötig, damit in einer vollen Runde alle fünf
-verschiedene bekommen. Nach Änderungen muss der Server neu gestartet bzw. neu gebaut werden.
+verschiedene bekommen. Eine Party bekommt beim nächsten Spiel zuerst Sätze, die sie noch
+nicht gesehen hat. Nach Änderungen muss der Server neu gestartet bzw. neu gebaut werden.
 
 ## Entwicklung
 

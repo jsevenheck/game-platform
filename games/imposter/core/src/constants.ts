@@ -80,7 +80,7 @@ export const DEFAULT_WORD_LIBRARY: string[] = [
   'Apfel',
   'Strand',
   'Schloss',
-  'Drachen',
+  'Drache',
   'Elefant',
   'Wald',
   'Gitarre',

@@ -236,10 +236,10 @@ it('shows the target only to the clue giver and guesses only to their owner', ()
 describe('scale library', () => {
   it('bundles the same number of unique scales in both languages', () => {
     const [en, de] = [getScaleLibrary('en'), getScaleLibrary('de')];
-    expect(en).toHaveLength(70);
+    expect(en).toHaveLength(110);
     expect(en.map((scale) => scale.id)).toEqual(de.map((scale) => scale.id));
     for (const library of [en, de])
-      expect(new Set(library.map(({ left, right }) => `${left}|${right}`)).size).toBe(70);
+      expect(new Set(library.map(({ left, right }) => `${left}|${right}`)).size).toBe(110);
   });
 
   it('skips invalid lines and starts over once all scales were seen', () => {

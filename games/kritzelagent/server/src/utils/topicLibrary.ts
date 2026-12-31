@@ -1,6 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { createComponentLogger } from '../../../../../apps/platform/server/logging/logger';
+import { isOneTypoAway, toComparable } from '../../../../../apps/platform/server/party/guessMatch';
 import { pickUnseen } from '../../../../../apps/platform/server/party/partyMemory';
 import { DEFAULT_TOPICS } from '../../../core/src/constants';
 import type { Topic } from '../../../core/src/types';
@@ -107,8 +108,16 @@ export function normalizeTopicGuess(value: string): string {
     .replace(/\p{Diacritic}/gu, '');
 }
 
+/** Shorter topics must be spelled exactly: one letter often makes another word. */
+const MIN_TYPO_LENGTH = 6;
+
+/** Articles, hyphens, spaces, umlaut spelling and one typo in a longer word do not matter. */
 export function topicMatchesGuess(topic: string, guess: string): boolean {
-  return normalizeTopicGuess(topic) === normalizeTopicGuess(guess);
+  if (normalizeTopicGuess(topic) === normalizeTopicGuess(guess)) return true;
+  const secret = toComparable(topic);
+  const typed = toComparable(guess);
+  if (!secret || !typed) return false;
+  return secret === typed || (secret.length >= MIN_TYPO_LENGTH && isOneTypoAway(typed, secret));
 }
 
 export function __resetTopicLibraryCacheForTests(): void {

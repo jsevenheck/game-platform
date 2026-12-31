@@ -36,7 +36,7 @@ Most points after all questions wins.`,
   kritzelagent: `Everyone knows the topic, except the Kritzelagent, who only sees the category.
 In turn, each player adds one single stroke to the shared picture, for two passes.
 Then everyone votes: who drew without a clue?
-An agent who gets caught may still guess the topic.
+An agent who gets caught may still guess the topic. A small typo does not matter.
 The agent gets 2 points for staying hidden or guessing right, otherwise everyone else gets 1 point.`,
   'herd-mentality': `Everyone secretly answers the same question. The aim is to think like the others.
 Whoever gave the most common answer gets one cow each. In a tie, nobody gets one.

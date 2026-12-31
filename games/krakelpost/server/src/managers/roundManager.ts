@@ -1,4 +1,5 @@
 import { ABSENT_PLAYER_GRACE_MS } from '../../../../../apps/platform/server/party/gameAuth';
+import { pickUnseen } from '../../../../../apps/platform/server/party/partyMemory';
 import {
   DEADLINE_GRACE_MS,
   DRAW_SECONDS_STEP,
@@ -72,7 +73,13 @@ export function startGame(room: ServerRoom, now: number = Date.now()): void {
   room.order = shuffle(participants.map((player) => player.id));
   room.chains = room.order.map(() => []);
   room.totalSteps = Math.min(room.settings.chainLength, room.order.length);
-  const ideas = shuffle(getIdeas(room.locale));
+  const ideas = pickUnseen(
+    getIdeas(room.locale),
+    room.order.length * IDEAS_PER_PLAYER,
+    room.seenIdeas,
+    (idea) => idea
+  );
+  for (const idea of ideas) room.seenIdeas.add(idea);
   for (const [index, playerId] of room.order.entries())
     room.ideas.set(playerId, ideas.slice(index * IDEAS_PER_PLAYER, (index + 1) * IDEAS_PER_PLAYER));
   room.phase = 'playing';

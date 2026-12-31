@@ -87,6 +87,8 @@ export interface ServerRoom {
   order: string[];
   chains: Sheet[][];
   ideas: Map<string, string[]>;
+  /** Ideas this party was already offered; shared across replays. */
+  seenIdeas: Set<string>;
   /** Zero-based. */
   step: number;
   totalSteps: number;

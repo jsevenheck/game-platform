@@ -19,7 +19,7 @@ Starts with a consonant,Beginnt mit einem Konsonanten,0
 Contains exactly two vowels,Enthält genau zwei Vokale,0
 Contains at least one double letter,Enthält mindestens einen Doppelbuchstaben,0
 Contains the letter {letter} as first or last letter,Hat den Buchstaben {letter} am Anfang oder am Ende,1
-Contains the letter {letter} but not at the beginning,Enthält den Buchstaben {letter} aber nicht am Anfang,1
+"Contains the letter {letter}, but not at the beginning","Enthält den Buchstaben {letter}, aber nicht am Anfang",1
 Has between six and eight letters,Hat zwischen sechs und acht Buchstaben,0
 Has at least ten letters,Hat mindestens zehn Buchstaben,0
 Has exactly four syllables,Hat genau vier Silben,0

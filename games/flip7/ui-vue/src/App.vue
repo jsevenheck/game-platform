@@ -285,6 +285,11 @@ function handleSkip(turnKey: string) {
   });
 }
 
+/** The ack of a skip sent just before the drop never arrives. */
+function handleDisconnect() {
+  skipPending.value = false;
+}
+
 function handlePlayAgain() {
   socket.emit('playAgain', { roomCode: store.roomCode });
 }
@@ -303,6 +308,7 @@ onMounted(() => {
   socket.on('roomUpdate', handleRoomUpdate);
   socket.on('actionResolved', handleActionResolved);
   socket.on('connect', handleConnect);
+  socket.on('disconnect', handleDisconnect);
   socket.on('connect_error', handleConnectError);
 
   if (!props.sessionId) {
@@ -350,6 +356,7 @@ onBeforeUnmount(() => {
   socket?.off('roomUpdate', handleRoomUpdate);
   socket?.off('actionResolved', handleActionResolved);
   socket?.off('connect', handleConnect);
+  socket?.off('disconnect', handleDisconnect);
   socket?.off('connect_error', handleConnectError);
 });
 </script>

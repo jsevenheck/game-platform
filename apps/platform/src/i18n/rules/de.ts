@@ -34,7 +34,7 @@ Nach allen Fragen gewinnen die meisten Punkte.`,
   kritzelagent: `Alle kennen das Thema, nur der Kritzelagent sieht bloß die Kategorie.
 Reihum fügt jede Person dem gemeinsamen Bild einen einzigen Strich hinzu, zwei Durchgänge lang.
 Dann stimmen alle ab: Wer hat ahnungslos gezeichnet?
-Ein ertappter Agent darf das Thema noch raten.
+Ein ertappter Agent darf das Thema noch raten. Ein kleiner Tippfehler schadet dabei nicht.
 Der Agent bekommt 2 Punkte, wenn er unentdeckt bleibt oder richtig rät, sonst alle anderen je 1 Punkt.`,
   'herd-mentality': `Alle beantworten geheim dieselbe Frage. Ziel ist, so zu denken wie die anderen.
 Wer die häufigste Antwort gegeben hat, bekommt je eine Kuh. Bei Gleichstand gibt es keine.
