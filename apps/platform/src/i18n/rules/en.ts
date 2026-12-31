@@ -7,11 +7,12 @@ export const rulesEn = {
 Everyone else calls out a fitting answer. The first correct one wins the round and 1 point.
 The reader decides who was first and marks that player.
 The winner reads the next task. Most points after all rounds wins.`,
-  imposter: `Everyone sees the same secret word, except the infiltrator. Depending on the setting there may be none.
+  imposter: `Everyone sees the same secret word, except the imposter. Depending on the setting there may be none.
+In Undercover mode the imposter gets a similar word and does not know it.
 In turn, each player gives a short clue that shows they know the word without giving it away.
 After a discussion, everyone votes for a suspect.
-A caught infiltrator may still guess the word. If it is right, the infiltrator wins the round.
-The infiltrator gets 2 points for a win, otherwise everyone else gets 1 point. The first to reach the target score wins.`,
+A caught imposter may still guess the word. If it is right, the imposter wins the round.
+The imposter gets 2 points for a win, otherwise everyone else gets 1 point. The first to reach the target score wins.`,
   'secret-signals': `The game is played in teams. Each team has one Director, the others are Agents.
 Only Directors see which words on the board belong to which team.
 On their turn, the Director gives one word and a number: how many of the team’s words it fits.

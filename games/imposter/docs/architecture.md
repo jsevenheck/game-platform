@@ -203,6 +203,8 @@ Behavior:
 
 - loaded lazily on first use
 - copied into each room as `room.wordLibrary`
+- `server/data/pairs.<en|de>.csv` holds the similar word pairs of the Undercover mode, one pair per line
+- the stored list is merged with the bundled words on load, so words added in an update also reach existing volumes
 - custom lobby words are appended to the global file when writable, unless `IMPOSTER_PERSIST_WORDS=false`
 - an empty `IMPOSTER_WORDS_DIR` starts with the bundled list; if no file can be read, the built-in
   `DEFAULT_WORD_LIBRARY` (German) or `DEFAULT_WORD_LIBRARY_EN` is used

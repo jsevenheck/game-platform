@@ -5,6 +5,7 @@ import { localizeError } from '@platform/i18n/serverError';
 import './i18n';
 import { useGameStore } from './stores/game';
 import { useSocket } from './composables/useSocket';
+import type { GameMode } from '@shared/types';
 import type { HubIntegrationProps } from './types/config';
 import Lobby from './components/Lobby.vue';
 import DescriptionPhase from './components/DescriptionPhase.vue';
@@ -112,6 +113,7 @@ function handleConfigureLobby(config: {
   infiltratorCount: number;
   discussionDurationMs: number;
   targetScore: number;
+  mode: GameMode;
 }) {
   if (!store.roomCode || !store.playerId) return;
 
@@ -169,6 +171,15 @@ function handleSubmitVote(targetId: string) {
   socket.emit(
     'submitVote',
     { roomCode: store.roomCode, playerId: store.playerId, targetId },
+    () => {}
+  );
+}
+
+function handleSkipVoting() {
+  if (!store.roomCode || !store.playerId || !store.room) return;
+  socket.emit(
+    'skipVoting',
+    { roomCode: store.roomCode, playerId: store.playerId, round: store.room.roundNumber },
     () => {}
   );
 }
@@ -277,6 +288,7 @@ onBeforeUnmount(() => {
     <VotingPhase
       v-else-if="store.phase === 'discussion' || store.phase === 'voting'"
       @submit-vote="handleSubmitVote"
+      @skip="handleSkipVoting"
     />
     <RevealPhase
       v-else-if="store.phase === 'reveal'"

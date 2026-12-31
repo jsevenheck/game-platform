@@ -1,5 +1,8 @@
 export type Phase = 'lobby' | 'description' | 'discussion' | 'voting' | 'reveal' | 'ended';
 
+/** `undercover`: the imposter gets a similar word and is not told who they are. */
+export type GameMode = 'classic' | 'undercover';
+
 export interface Player {
   id: string;
   name: string;
@@ -22,6 +25,8 @@ export interface PlayerView {
 
 export interface RoundResult {
   secretWord: string;
+  /** The similar word the imposter had in undercover mode. */
+  decoyWord: string | null;
   infiltratorIds: string[];
   votedOutIds: string[];
   infiltratorsCaught: boolean;
@@ -37,11 +42,13 @@ export interface Room {
   phase: Phase;
   players: Record<string, Player>;
 
+  mode: GameMode;
   infiltratorCount: number;
   discussionDurationMs: number;
   targetScore: number;
 
   secretWord: string | null;
+  decoyWord: string | null;
   infiltratorIds: string[];
   descriptionOrder: string[];
   descriptions: Record<string, string>;
@@ -49,6 +56,8 @@ export interface Room {
   votes: Record<string, string>;
   roundNumber: number;
   wordLibrary: string[];
+  /** Words and pairs this party has already played, so matches do not repeat them. */
+  seenWords: Set<string>;
   /** Content language of the match (secret words). */
   locale: 'en' | 'de';
   discussionEndsAt: number | null;
@@ -68,6 +77,7 @@ export interface RoomView {
   phase: Phase;
   players: PlayerView[];
 
+  mode: GameMode;
   infiltratorCount: number;
   discussionDurationMs: number;
   targetScore: number;
@@ -90,6 +100,7 @@ export interface RoomView {
   revealedInfiltrators: string[];
   infiltratorIds: string[] | null;
   secretWord: string | null;
+  decoyWord: string | null;
   waitingForGuess: boolean;
   infiltratorGuess: string | null;
   lastRoundResult: RoundResult | null;

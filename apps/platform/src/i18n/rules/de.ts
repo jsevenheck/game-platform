@@ -5,11 +5,12 @@ export const rulesDe: RulesMessages = {
 Alle anderen rufen eine passende Antwort. Die erste richtige gewinnt die Runde und 1 Punkt.
 Wer vorliest, entscheidet, wer zuerst war, und markiert diese Person.
 Wer gewonnen hat, liest die nächste Aufgabe vor. Nach allen Runden gewinnen die meisten Punkte.`,
-  imposter: `Alle sehen dasselbe geheime Wort, nur der Infiltrator nicht. Je nach Einstellung gibt es auch keinen.
+  imposter: `Alle sehen dasselbe geheime Wort, nur der Hochstapler nicht. Je nach Einstellung gibt es auch keinen.
+Im Undercover-Modus bekommt der Hochstapler ein ähnliches Wort und weiß nicht, dass er es ist.
 Reihum gibt jede Person einen kurzen Hinweis, der zeigt, dass sie das Wort kennt, ohne es zu verraten.
 Nach einer Diskussion stimmen alle ab, wen sie verdächtigen.
-Ein ertappter Infiltrator darf das Wort noch raten. Stimmt es, gewinnt er die Runde.
-Der Infiltrator bekommt für einen Sieg 2 Punkte, sonst alle anderen je 1 Punkt. Wer zuerst das Punkteziel erreicht, gewinnt.`,
+Ein ertappter Hochstapler darf das Wort noch raten. Stimmt es, gewinnt er die Runde.
+Der Hochstapler bekommt für einen Sieg 2 Punkte, sonst alle anderen je 1 Punkt. Wer zuerst das Punkteziel erreicht, gewinnt.`,
   'secret-signals': `Gespielt wird in Teams. Jedes Team hat einen Spielleiter, alle anderen sind Agenten.
 Nur die Spielleiter sehen, welche Wörter auf dem Feld zu welchem Team gehören.
 Wer als Spielleiter dran ist, nennt ein Wort und eine Zahl: Auf so viele eigene Wörter passt der Hinweis.

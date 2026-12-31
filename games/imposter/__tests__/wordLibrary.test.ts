@@ -1,3 +1,7 @@
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
+
 // Persistence disabled for this suite: process.cwd() during a monorepo-root
 // test run doesn't resolve to the game's own data directory, and these
 // tests only care about in-memory cache behavior, not the on-disk file.
@@ -42,5 +46,21 @@ describe('wordLibrary', () => {
       persistWord(`FillerWord-${i}`, 'de');
     }
     expect(getGlobalWordLibrary('de').length).toBe(bundledCount + WORD_LIBRARY_MAX_SIZE);
+  });
+
+  it('adds newly bundled words to a word store seeded by an older version', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'imposter-words-'));
+    fs.writeFileSync(path.join(dir, 'words.en.txt'), 'apple\nOur Own Word');
+    process.env.IMPOSTER_WORDS_DIR = dir;
+    vi.resetModules();
+    try {
+      const words = (await import('../server/src/utils/wordLibrary')).getGlobalWordLibrary('en');
+      expect(words).toContain('Our Own Word');
+      expect(words).toContain('Toothbrush');
+      expect(words.filter((word) => word.toLowerCase() === 'apple')).toEqual(['apple']);
+    } finally {
+      delete process.env.IMPOSTER_WORDS_DIR;
+      fs.rmSync(dir, { recursive: true });
+    }
   });
 });

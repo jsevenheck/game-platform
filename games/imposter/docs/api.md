@@ -123,6 +123,7 @@ configureLobby(
     infiltratorCount: number;
     discussionDurationMs: number;
     targetScore: number;
+    mode?: 'classic' | 'undercover'; // omitted = unchanged
   },
   cb
 )
@@ -130,6 +131,9 @@ configureLobby(
 
 Notes:
 
+- `undercover`: the imposter gets the similar word of a bundled pair as `yourWord`. Nothing in
+  `roomState` tells them apart from the others before the reveal; `decoyWord` follows with the
+  secret word. Words from the shared library are not used in this mode.
 - `infiltratorCount` may be `0` for paranoia mode, otherwise capped at
   `MAX_INFILTRATOR_COUNT` (currently `1`). Vote resolution can only ever
   mark one player per round as "caught," with no mechanism to accumulate
@@ -244,6 +248,11 @@ Rules:
 - rate-limited to 20 requests/second per socket (shared with `submitDescription`)
 
 ### Reveal Phase
+
+#### `skipVoting`
+
+Host-only: `skipVoting(data: { roomCode; playerId; round }, cb)`. Closes the vote without players who
+have not voted yet. Needs at least one vote; `round` must be the current round.
 
 #### `guessWord`
 

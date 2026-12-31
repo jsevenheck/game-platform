@@ -45,7 +45,8 @@ export function createRoom(
   hostName: string,
   socketId: string,
   hostPlayerId?: string,
-  locale: 'en' | 'de' = 'en'
+  locale: 'en' | 'de' = 'en',
+  seenWords: Set<string> = new Set()
 ): { room: Room; hostId: string; resumeToken: string } {
   const code = generateRoomCode();
   const host = createPlayer(hostName, true, hostPlayerId);
@@ -58,10 +59,12 @@ export function createRoom(
     phase: 'lobby',
     players: { [host.id]: host },
     // Game-specific state initialized below
+    mode: 'classic',
     infiltratorCount: 1,
     discussionDurationMs: 90_000,
     targetScore: 5,
     secretWord: null,
+    decoyWord: null,
     infiltratorIds: [],
     descriptionOrder: [],
     descriptions: {},
@@ -69,6 +72,7 @@ export function createRoom(
     votes: {},
     roundNumber: 0,
     wordLibrary: [],
+    seenWords,
     locale,
     discussionEndsAt: null,
     revealedInfiltrators: [],

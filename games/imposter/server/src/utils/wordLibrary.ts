@@ -77,16 +77,19 @@ function readWordFile(file: string): string[] {
 }
 
 function loadFromFile(locale: WordLocale): string[] {
-  // The configured store wins; the bundled list seeds a fresh (empty) volume.
-  for (const file of [wordsFile(locale), bundledWordsFile(locale)]) {
+  // The stored list keeps the submitted words, but it was seeded by an older
+  // version: words bundled since then must still show up.
+  const words = new Map<string, string>();
+  for (const file of new Set([wordsFile(locale), bundledWordsFile(locale)])) {
     try {
-      const words = readWordFile(file);
-      if (words.length > 0) return words;
+      for (const word of readWordFile(file)) {
+        if (!words.has(word.toLowerCase())) words.set(word.toLowerCase(), word);
+      }
     } catch {
       // try the next candidate
     }
   }
-  return defaultWords(locale);
+  return words.size > 0 ? [...words.values()] : defaultWords(locale);
 }
 
 function library(locale: WordLocale): string[] {

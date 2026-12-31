@@ -101,7 +101,7 @@ const rank = (score: number) =>
       >
         <span class="text-muted-foreground text-xs font-bold min-w-8">R{{ index + 1 }}</span>
         <span class="min-w-0 flex-[1_1_5rem] wrap-anywhere text-foreground text-sm">{{
-          round.secretWord
+          round.decoyWord ? `${round.secretWord} / ${round.decoyWord}` : round.secretWord
         }}</span>
         <span
           class="text-xs font-semibold"

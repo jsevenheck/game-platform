@@ -29,6 +29,7 @@ import {
   readString,
   syncRoomHostAfterJoin,
 } from '../../../../../apps/platform/server/party/gameAuth';
+import { createPartyMemory } from '../../../../../apps/platform/server/party/partyMemory';
 import { MIN_PLAYERS } from '../../../core/src/constants';
 import { GUESS_TIMEOUT_MS } from '../config/constants';
 import {
@@ -55,6 +56,8 @@ import {
   allVotesSubmitted,
   startVoting,
   resolveVotes,
+  checkSkipVoting,
+  isGameMode,
   handleInfiltratorGuess,
   skipGuess as doSkipGuess,
   skipCurrentDescription,
@@ -64,6 +67,9 @@ import {
 } from '../managers/gameManager';
 
 const GAME_ID = 'imposter';
+
+/** Words each party has already played; entries disappear together with the party. */
+const getSeenWords = createPartyMemory();
 
 // Per-socket rate limit shared by the in-match gameplay actions
 // (submitDescription, submitVote) — each is otherwise unbounded once a
@@ -222,7 +228,11 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
     if (room.phase !== 'voting') return false;
     if (!Object.values(room.players).some((player) => player.connected)) return false;
     if (!allVotesSubmitted(room)) return false;
+    closeVoting(room);
+    return true;
+  }
 
+  function closeVoting(room: Room): void {
     resolveVotes(room);
 
     if (room.waitingForGuess) {
@@ -236,7 +246,6 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
       }, GUESS_TIMEOUT_MS);
       guessTimers.set(room.code, timer);
     }
-    return true;
   }
 
   /**
@@ -303,7 +312,8 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
             name,
             socket.id,
             authorizedPlayerId,
-            authorization.locale
+            authorization.locale,
+            getSeenWords(authorization.party)
           );
           setSessionToRoom(sessionId, room.code);
           socket.join(room.code);
@@ -633,7 +643,8 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
         if (
           infiltratorCount === undefined ||
           discussionDurationMs === undefined ||
-          targetScore === undefined
+          targetScore === undefined ||
+          (data.mode !== undefined && !isGameMode(data.mode))
         ) {
           return respond({ ok: false, error: 'Invalid request' });
         }
@@ -665,6 +676,8 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
             return respond({ ok: false, error: targetError });
           }
         }
+
+        if (isGameMode(data.mode)) room.mode = data.mode;
 
         broadcastRoom(nsp, room);
         respond({ ok: true });
@@ -852,6 +865,38 @@ export function registerGame(io: Server, namespace = `/g/${GAME_ID}`): void {
       } catch (err) {
         instrumentation.finishError();
         socketLogger.error({ err: toLoggableError(err) }, 'submitVote failed unexpectedly');
+        respond({ ok: false, error: 'Internal error' });
+      }
+    });
+
+    socket.on('skipVoting', (data, cb) => {
+      const instrumentation = startSocketHandlerInstrumentation(namespace, 'skipVoting', GAME_ID);
+      const respond = instrumentation.wrapCallback(cb);
+      try {
+        if (!verifyPlayer(socket, data.roomCode, data.playerId)) {
+          return respond({ ok: false, error: 'Unauthorized' });
+        }
+        const room = getRoom(data.roomCode);
+        if (!room) return respond({ ok: false, error: 'Room not found' });
+        if (room.hostId !== data.playerId) {
+          return respond({ ok: false, error: 'Only host can skip waiting' });
+        }
+        const round = readFiniteNumber(data.round);
+        if (round === undefined) return respond({ ok: false, error: 'Invalid request' });
+
+        const err = checkSkipVoting(room, round);
+        if (err) return respond({ ok: false, error: err });
+
+        closeVoting(room);
+        broadcastRoom(nsp, room);
+        socketLogger.info(
+          { roomCode: room.code, currentRound: round },
+          'imposter host moved on without waiting'
+        );
+        respond({ ok: true });
+      } catch (err) {
+        instrumentation.finishError();
+        socketLogger.error({ err: toLoggableError(err) }, 'skipVoting failed unexpectedly');
         respond({ ok: false, error: 'Internal error' });
       }
     });

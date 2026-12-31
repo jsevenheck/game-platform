@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { PlayerView } from '@shared/types';
+import type { GameMode, PlayerView } from '@shared/types';
 import {
   MIN_DISCUSSION_DURATION_MS,
   MAX_DISCUSSION_DURATION_MS,
@@ -27,7 +27,12 @@ const store = useGameStore();
 const emit = defineEmits<{
   startGame: [];
   configureLobby: [
-    config: { infiltratorCount: number; discussionDurationMs: number; targetScore: number },
+    config: {
+      infiltratorCount: number;
+      discussionDurationMs: number;
+      targetScore: number;
+      mode: GameMode;
+    },
   ];
   submitWord: [word: string];
   kickPlayer: [playerId: string];
@@ -42,8 +47,10 @@ const connectedCount = computed(
 );
 
 const MIN_PLAYERS = 3;
+const MODES: GameMode[] = ['classic', 'undercover'];
 
 const newWord = ref('');
+const mode = computed<GameMode>(() => store.room?.mode ?? 'classic');
 const infiltratorCount = computed(() => store.room?.infiltratorCount ?? 1);
 const discussionDurationMs = computed(
   () => store.room?.discussionDurationMs ?? MIN_DISCUSSION_DURATION_MS
@@ -55,12 +62,14 @@ function handleConfigChange(
     infiltratorCount: number;
     discussionDurationMs: number;
     targetScore: number;
+    mode: GameMode;
   }>
 ) {
   emit('configureLobby', {
     infiltratorCount: nextConfig?.infiltratorCount ?? infiltratorCount.value,
     discussionDurationMs: nextConfig?.discussionDurationMs ?? discussionDurationMs.value,
     targetScore: nextConfig?.targetScore ?? targetScore.value,
+    mode: nextConfig?.mode ?? mode.value,
   });
 }
 
@@ -115,6 +124,27 @@ function handleSubmitWord() {
     <div v-if="isHost" class="flex flex-col items-center gap-6 w-full max-w-85">
       <div class="w-full p-[min(1.25rem,20px)] bg-white/4 border border-white/8 rounded-lg">
         <h3 class="text-foreground text-base mb-4">{{ t('imposter.lobby.settings') }}</h3>
+
+        <fieldset class="mode-group mb-4">
+          <legend class="text-muted text-sm font-medium mb-2">
+            {{ t('imposter.lobby.mode') }}
+          </legend>
+          <button
+            v-for="option in MODES"
+            :key="option"
+            class="mode"
+            :class="{ 'mode--active': option === mode }"
+            type="button"
+            :aria-pressed="option === mode"
+            :data-testid="`imposter-mode-${option}`"
+            @click="option !== mode && handleConfigChange({ mode: option })"
+          >
+            <strong>{{ t(`imposter.mode.${option}`) }}</strong>
+            <span class="text-sm text-muted-foreground">{{
+              t(`imposter.mode.${option}Text`)
+            }}</span>
+          </button>
+        </fieldset>
 
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <label class="text-muted text-sm font-medium">
@@ -206,7 +236,7 @@ function handleSubmitWord() {
           {{ t('imposter.lobby.targetHint', { score: targetScore }) }}
         </p>
 
-        <div class="mt-2">
+        <div v-if="mode === 'classic'" class="mt-2">
           <label for="imposter-custom-word" class="text-muted text-sm font-medium block mb-2">{{
             t('imposter.lobby.addWord')
           }}</label>
@@ -248,7 +278,10 @@ function handleSubmitWord() {
 
     <!-- Non-host: also allow word submission -->
     <div v-else class="w-full max-w-85 flex flex-col gap-4">
-      <div>
+      <p class="text-foreground text-sm" data-testid="imposter-mode">
+        <strong>{{ t(`imposter.mode.${mode}`) }}</strong> · {{ t(`imposter.mode.${mode}Text`) }}
+      </p>
+      <div v-if="mode === 'classic'">
         <label for="imposter-custom-word" class="text-muted text-sm font-medium block mb-2">{{
           t('imposter.lobby.suggestWord')
         }}</label>
@@ -281,6 +314,30 @@ function handleSubmitWord() {
 </template>
 
 <style scoped>
+.mode-group {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.mode {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.75rem min(1rem, 16px);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.mode:focus-visible {
+  outline: 2px solid var(--color-imposter);
+  outline-offset: 2px;
+}
+.mode--active {
+  border-color: var(--color-imposter);
+  background: var(--color-imposter-muted);
+}
 .btn-imposter {
   background: var(--color-imposter);
   color: white;

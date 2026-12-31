@@ -18,6 +18,10 @@ game uses `autoJoinRoom` plus `resumePlayer` for join and reconnect behavior.
 - **Scoring:** every civilian earns 1 point when the Infiltrator is caught and misses the word (or
   there was none); the Infiltrator earns 2 points for staying uncaught or guessing the word. A tie
   at the top of the vote does not catch anyone
+- **Modes:** _Classic_ (the Infiltrator sees no word) or _Undercover_ (the Infiltrator gets a similar
+  word from `server/data/pairs.<en|de>.csv` and is not told who they are).
+- **Guessing:** case, articles, umlaut spelling and one typo in longer words are forgiven.
+- **Repeats:** a party does not get the same word again until all were played.
 - **Words:** any player can add words in the lobby. They are kept in a shared library, see
   `IMPOSTER_PERSIST_WORDS` and `IMPOSTER_WORDS_DIR` in
   [docs/deployment.md](../../docs/deployment.md#optional-game-flags)
