@@ -44,7 +44,8 @@ Wer zuerst das Kuhziel ohne Pink Cow erreicht, gewinnt.`,
 Dann erscheinen alle Bluffs gemischt mit der echten Antwort. Wähle die, der du glaubst.
 Echte Antwort gefunden: 2 Punkte.
 Jede Person, die auf deinen Bluff hereinfällt: 1 Punkt.
-Echte Antwort selbst geschrieben: 3 Punkte, dafür setzt du bei der Abstimmung aus.`,
+Echte Antwort selbst geschrieben: 3 Punkte, dafür setzt du bei der Abstimmung aus.
+Im Zahlenbluff ist jede Antwort eine ganze Zahl, und beim Abstimmen stehen sie der Größe nach.`,
   krakelpost: `Alle schreiben einen Satz und geben ihn weiter.
 Wer einen Text bekommt, zeichnet ihn. Wer eine Zeichnung bekommt, beschreibt sie.
 Du siehst immer nur das letzte Blatt, nie, was davor war.

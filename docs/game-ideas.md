@@ -1,6 +1,7 @@
 # Spielideen: Priorität, Machbarkeit und Integration
 
-Stand: 31.12.2026. Planungsgrundlage, noch nichts davon ist gebaut.
+Stand: 31.12.2026. Planungsgrundlage. **Gebaut sind** Zahlenbluff, Undercover-Modus und das
+Podium in Estimate, alles andere noch nicht.
 
 Bewertet sind 19 Spiele einer verglichenen Partyspiel-Seite anhand ihrer dort veröffentlichten
 Kurzregeln (gespielt wurden sie nicht) und vier Kandidaten aus der früheren Recherche. Alle Titel
@@ -10,8 +11,8 @@ Fragenlisten.
 ## Ergebnis auf einen Blick
 
 **Empfohlene Reihenfolge:** Tierlist → Zeitstrahl → Wie gut kennst du mich? → Ein-Wort-Hinweise →
-Kritzel-Galerie. Zahlenbluff und der Undercover-Modus sind kleine Erweiterungen vorhandener Spiele
-und passen jederzeit dazwischen.
+Kritzel-Galerie. Zahlenbluff und der Undercover-Modus waren kleine Erweiterungen vorhandener Spiele
+und sind umgesetzt.
 
 - **Nutzen:** Wie viel bringt es der Sammlung neu? (5 = echte Lücke, 1 = haben wir schon)
 - **Machbarkeit:** Wie gut geht es mit unserer Technik und unseren Inhalten? (5 = problemlos)
@@ -28,8 +29,8 @@ Die Punkte sind Einschätzungen, keine Messwerte.
 |    3 | Wie gut kennst du mich?                          |   5    |      5      |    M    | neues Spiel           |
 |    4 | Ein-Wort-Hinweise                                |   5    |      5      |    M    | neues Spiel           |
 |    5 | Kritzel-Galerie                                  |   4    |      4      |    M    | neues Spiel           |
-|    6 | Zahlenbluff                                      |   3    |      5      |    S    | Modus in Bluff Quiz   |
-|    7 | Undercover-Modus                                 |   3    |      5      |    S    | Modus in Imposter     |
+|    6 | Zahlenbluff                                      |   3    |      5      |    S    | gebaut (Bluff Quiz)   |
+|    7 | Undercover-Modus                                 |   3    |      5      |    S    | gebaut (Imposter)     |
 |    8 | Pointen-Duell                                    |   4    |      4      |    M    | neues Spiel           |
 |    9 | Buchstabe für Buchstabe                          |   3    |      5      |    M    | neues Spiel           |
 |   10 | Schnapp die Gruppe                               |   4    |      3      |    L    | neues Spiel           |
@@ -146,30 +147,21 @@ Bild ab und vergeben Sticker wie „am lustigsten“.
 
 ## Kleine Erweiterungen vorhandener Spiele
 
-### 6. Zahlenbluff (Modus in Bluff Quiz)
+### 6. Zahlenbluff (Modus in Bluff Quiz) – gebaut
 
-Alle erfinden eine glaubwürdige falsche Zahl und suchen danach die echte.
+Alle erfinden eine glaubwürdige falsche Zahl und suchen danach die echte. 70 eigene Fragen, keine aus
+Estimate. Ähnliche Zahlen bleiben getrennte Antworten, als gewusst zählt nur die exakte Zahl. Eigene
+Bluffs des Spiels für zwei Personen gibt es nicht, das Minimum bleibt bei drei.
 
-- **Integration:** Bluff Quiz kann diesen Ablauf schon. Neu sind Zahleneingabe, Sortierung nach Größe
-  und ein Schalter in der Lobby.
-- **Inhalte:** eigene Fragen mit überraschenden Zahlen. Teile von Estimate passen, bekannte Jahre
-  nicht.
-- **Offen:** Zu ähnliche Zahlen brauchen eine Regel, und bei zwei bis drei Personen müsste das Spiel
-  eigene Bluffs ergänzen.
+### 7. Undercover-Modus (Imposter) – gebaut
 
-### 7. Undercover-Modus (Imposter)
+Der Hochstapler bekommt statt nichts ein ähnliches Wort und weiß nicht, dass er es ist. 149 Wortpaare
+je Sprache. Von Personen eingereichte Wörter haben keinen Partner und fallen in diesem Modus weg.
 
-Der Infiltrator bekommt statt nichts ein ähnliches Wort und weiß nicht, dass er es ist.
+### Estimate: Nähe belohnen – gebaut
 
-- **Integration:** neuer Lobby-Schalter und geänderte Rollenanzeige. Vor der Auflösung darf die
-  Oberfläche keinen Hinweis auf die Rolle geben.
-- **Inhalte:** rund 150 Wortpaare. Die gemeinsame Wortliste hat keine Paare, von Personen
-  eingereichte Wörter fallen in diesem Modus also weg.
-
-### Estimate: Nähe belohnen
-
-Kein eigenes Spiel, aber eine brauchbare Idee: Heute bekommt nur der nächste Tipp einen Punkt.
-Optional könnten alle nach Nähe punkten, dann lohnt sich auch ein guter zweiter Platz.
+Neben „nur der nächste Tipp zählt“ gibt es das Podium mit 3, 2 und 1 Punkt für die drei nächsten
+Tipps. Ein Zeitlimit gibt es weiterhin nicht, der Host kann aber ohne Fehlende weitermachen.
 
 ## Zweite Reihe
 
@@ -202,17 +194,16 @@ Optional könnten alle nach Nähe punkten, dann lohnt sich auch ein guter zweite
 
 ## Bereits vorhanden
 
-| Vorbild     | Bei uns  | Unterschied                                                                          |
-| ----------- | -------- | ------------------------------------------------------------------------------------ |
-| Näher dran  | Estimate | Dort Punkte nach Nähe und 30 Sekunden Zeit, bei uns ein Punkt für den nächsten Tipp. |
-| Wellenlänge | Peilung  | Gleiches Prinzip. Bei uns zusätzlich gemeinsam als Team.                             |
-| Schwindler  | Imposter | Dort zusätzliche Modi, siehe Undercover-Modus.                                       |
+| Vorbild     | Bei uns  | Unterschied                                                                 |
+| ----------- | -------- | --------------------------------------------------------------------------- |
+| Näher dran  | Estimate | Dort Punkte nach Nähe und 30 Sekunden Zeit, bei uns wahlweise 1 oder 3/2/1. |
+| Wellenlänge | Peilung  | Gleiches Prinzip. Bei uns zusätzlich gemeinsam als Team.                    |
+| Schwindler  | Imposter | Dort weitere Modi. Undercover gibt es jetzt auch bei uns.                   |
 
 ## Vorschlag für die Umsetzung
 
 1. **Tierlist** bauen und in einer echten Runde ausprobieren.
 2. **Zeitstrahl**, parallel dazu die Ereignisliste prüfen.
 3. **Wie gut kennst du mich?** und **Ein-Wort-Hinweise**. Beide teilen sich den Ablauf mit Peilung.
-4. **Zahlenbluff** und **Undercover-Modus** als kleine Ergänzungen.
-5. Danach neu bewerten: Was wurde wirklich gespielt? Erst dann über das vierte Zeichenspiel und die
+4. Danach neu bewerten: Was wurde wirklich gespielt? Erst dann über das vierte Zeichenspiel und die
    zweite Reihe entscheiden.

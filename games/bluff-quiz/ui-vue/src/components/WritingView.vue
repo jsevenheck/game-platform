@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { RoomView } from '@shared/types';
 import { MAX_BLUFF_LENGTH } from '@shared/constants';
+import { parseWholeNumber } from '@shared/rules';
 
 const props = defineProps<{ room: RoomView; pending: boolean }>();
 const { t } = useI18n();
 const emit = defineEmits<{ submit: [bluff: string] }>();
+const isNumbers = computed(() => props.room.mode === 'numbers');
 const bluff = ref('');
 const validationError = ref('');
 
@@ -18,7 +20,9 @@ function submit() {
       ? t('bluff-quiz.writing.errorEmpty')
       : value.length > MAX_BLUFF_LENGTH
         ? t('bluff-quiz.writing.errorLength', { max: MAX_BLUFF_LENGTH })
-        : '';
+        : isNumbers.value && parseWholeNumber(value) === null
+          ? t('bluff-quiz.writing.errorNumber')
+          : '';
   if (!validationError.value) emit('submit', value);
 }
 </script>
@@ -48,17 +52,20 @@ function submit() {
         v-model="bluff"
         class="ui-input"
         type="text"
+        :inputmode="isNumbers ? 'numeric' : 'text'"
         :maxlength="MAX_BLUFF_LENGTH"
         autocomplete="off"
         enterkeyhint="done"
         :disabled="pending"
         :aria-invalid="validationError ? 'true' : 'false'"
         aria-describedby="bluff-quiz-bluff-help bluff-quiz-bluff-error"
-        :placeholder="t('bluff-quiz.writing.placeholder')"
+        :placeholder="
+          t(isNumbers ? 'bluff-quiz.writing.placeholderNumber' : 'bluff-quiz.writing.placeholder')
+        "
         data-testid="bluff-quiz-bluff-input"
       />
       <p id="bluff-quiz-bluff-help" class="mt-2 text-sm text-muted-foreground">
-        {{ t('bluff-quiz.writing.help') }}
+        {{ t(isNumbers ? 'bluff-quiz.writing.helpNumber' : 'bluff-quiz.writing.help') }}
       </p>
       <p
         v-if="validationError"

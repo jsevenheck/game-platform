@@ -46,7 +46,8 @@ The first to reach the cow target without the Pink Cow wins.`,
 Then all bluffs appear, mixed with the real answer. Choose the one you believe.
 Finding the real answer: 2 points.
 Every player who falls for your bluff: 1 point.
-Writing the real answer yourself: 3 points, and you sit out the vote.`,
+Writing the real answer yourself: 3 points, and you sit out the vote.
+In number bluff every answer is a whole number, and they are listed by size for the vote.`,
   krakelpost: `Everyone writes a sentence and passes it on.
 Whoever gets a text draws it. Whoever gets a drawing describes it.
 You only ever see the last sheet, never what came before.

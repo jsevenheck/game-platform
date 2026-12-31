@@ -43,6 +43,7 @@ export function createRoom(hostName: string, options: CreateRoomOptions): Server
     phase: 'lobby',
     currentRound: 0,
     totalRounds: options.totalRounds ?? DEFAULT_TOTAL_ROUNDS,
+    mode: 'words',
     question: null,
     questionDeck: [],
     seenQuestionIds: options.seenQuestionIds ?? new Set(),

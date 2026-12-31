@@ -39,6 +39,7 @@ import {
   settleRoom,
   skipWaiting,
   startGame,
+  isGameMode,
   submitBluff,
   submitVote,
   updateSettings,
@@ -334,8 +335,9 @@ function registerGameHandlers(
         cb,
         (room, _playerId, payload) => {
           const totalRounds = readFiniteNumber(payload.totalRounds);
-          if (totalRounds === undefined) return INVALID_REQUEST;
-          updateSettings(room, totalRounds);
+          const mode = payload.mode ?? room.mode;
+          if (totalRounds === undefined || !isGameMode(mode)) return INVALID_REQUEST;
+          updateSettings(room, totalRounds, mode);
           broadcastRoom(nsp, room);
           return { ok: true };
         },

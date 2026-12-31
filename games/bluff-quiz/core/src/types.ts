@@ -1,5 +1,8 @@
 export type Phase = 'lobby' | 'writing' | 'voting' | 'reveal' | 'ended';
 
+/** `numbers` asks for a number and lists the answers by size. */
+export type GameMode = 'words' | 'numbers';
+
 export interface Question {
   id: string;
   text: string;
@@ -55,6 +58,7 @@ export interface RoomView {
   phase: Phase;
   currentRound: number;
   totalRounds: number;
+  mode: GameMode;
   question: string | null;
   players: PlayerView[];
   options: OptionView[];
@@ -88,6 +92,7 @@ export interface ServerRoom {
   phase: Phase;
   currentRound: number;
   totalRounds: number;
+  mode: GameMode;
   question: Question | null;
   questionDeck: Question[];
   /** Question ids this party has already played; shared by all of its matches. */

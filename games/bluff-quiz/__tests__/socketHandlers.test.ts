@@ -174,6 +174,10 @@ describe('actions', () => {
         expect(() => bound.anna.handlers[event](payload)).not.toThrow();
       }
     }
+    for (const mode of [5, {}, 'constructor']) {
+      const res = act('anna', 'updateSettings', { totalRounds: 3, mode });
+      expect(res).toEqual({ ok: false, error: 'Invalid request' });
+    }
     for (const bluff of [undefined, null, 5, {}, ['a']]) {
       expect(act('ben', 'submitBluff', { bluff })).toMatchObject({ ok: false });
     }

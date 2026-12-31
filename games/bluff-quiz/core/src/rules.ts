@@ -1,5 +1,6 @@
 import {
   MAX_BLUFF_LENGTH,
+  MAX_NUMBER_DIGITS,
   POINTS_KNEW_ANSWER,
   POINTS_PER_FOOLED_PLAYER,
   POINTS_TRUTH_VOTE,
@@ -58,6 +59,24 @@ export function normalizeBluff(value: unknown, locale: Locale): string | null {
   if (typeof value !== 'string' || value.length > MAX_BLUFF_LENGTH) return null;
   const text = formatAnswer(value, locale);
   return text.length <= MAX_BLUFF_LENGTH && answerKey(text).length > 0 ? text : null;
+}
+
+/** Reads a whole number with or without thousands separators; null for anything else. */
+export function parseWholeNumber(value: unknown): number | null {
+  if (typeof value !== 'string' || value.length > MAX_BLUFF_LENGTH) return null;
+  const text = tidy(value);
+  if (!/^(?:\d+|\d{1,3}(?:([.,' ])\d{3})(?:\1\d{3})*)$/u.test(text)) return null;
+  const digits = text.replace(/\D/gu, '').replace(/^0+(?=\d)/u, '');
+  return digits.length <= MAX_NUMBER_DIGITS ? Number(digits) : null;
+}
+
+/** One notation for every option, so that the way of typing never gives an answer away. */
+export function formatNumber(value: number, locale: Locale): string {
+  return value.toLocaleString(locale === 'de' ? 'de-DE' : 'en-US');
+}
+
+export function compareNumberOptions(a: { text: string }, b: { text: string }): number {
+  return (parseWholeNumber(a.text) ?? 0) - (parseWholeNumber(b.text) ?? 0);
 }
 
 export function isRealAnswer(question: Question, text: string): boolean {

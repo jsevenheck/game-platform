@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { localizeError } from '@platform/i18n/serverError';
-import type { RoomView } from '@shared/types';
+import type { GameMode, RoomView } from '@shared/types';
 import './i18n';
 import { useGameStore } from './stores/game';
 import { useSocket } from './composables/useSocket';
@@ -118,9 +118,9 @@ function action(
 function startGame() {
   action('start', (done) => socket.emit('startGame', { roomCode: store.roomCode }, done));
 }
-function updateSettings(totalRounds: number) {
+function updateSettings(totalRounds: number, mode: GameMode) {
   action('settings', (done) =>
-    socket.emit('updateSettings', { roomCode: store.roomCode, totalRounds }, done)
+    socket.emit('updateSettings', { roomCode: store.roomCode, totalRounds, mode }, done)
   );
 }
 function submitBluff(bluff: string) {
@@ -241,6 +241,7 @@ onBeforeUnmount(() => {
       :pending="pending === 'start'"
       :settings-pending="pending === 'settings'"
       :total-rounds="store.room?.totalRounds ?? DEFAULT_TOTAL_ROUNDS"
+      :mode="store.room?.mode ?? 'words'"
       @start="startGame"
       @update-settings="updateSettings"
     />

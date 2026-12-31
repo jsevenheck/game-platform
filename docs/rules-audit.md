@@ -15,7 +15,7 @@ Abweichungen ausdrücklich. Das ist keine juristische Marken- oder Copyright-Bew
 | Herd Mentality | Regelnahe Adaption von Big Potato            | Gleichstand und Tiebreaker implementiert            |
 | Secret Signals | Eigenständige Codenames-inspirierte Variante | Bewusste Plattformvariante                          |
 | Blackout       | Eigenständiges Plattformspiel                | Keine externe Regelvorlage                          |
-| Imposter       | Eigenständige Social-Deduction-Variante      | Maximal ein Infiltrator unterstützt                 |
+| Imposter       | Eigenständige Social-Deduction-Variante      | Maximal ein Hochstapler unterstützt                 |
 | Estimate       | Eigenständiges Schätzspiel                   | Keine externe Regelvorlage                          |
 | Kritzelagent   | Eigenständiges Zeichen-/Deduktionsspiel      | Keine externe Regelvorlage                          |
 | Bluff Quiz     | Eigenständiges Bluff-Quiz                    | Keine externe Regelvorlage                          |
@@ -94,9 +94,10 @@ unbeabsichtigten Regelabweichungen.
 ### Imposter
 
 Imposter ist eine eigenständige Social-Deduction-Variante. Das Spiel unterstützt aktuell
-null oder einen Infiltrator. Mehrere Infiltratoren sind absichtlich deaktiviert, weil die
-aktuelle Rundenauflösung nur einen gefangenen Infiltrator pro Runde verfolgt und sonst kein
-verlässlicher ziviler Sieg garantiert werden kann.
+null oder einen Hochstapler. Mehrere Hochstapler sind absichtlich deaktiviert, weil die
+aktuelle Rundenauflösung nur einen gefangenen Hochstapler pro Runde verfolgt und sonst kein
+verlässlicher ziviler Sieg garantiert werden kann. Im Undercover-Modus bekommt der Hochstapler ein
+ähnliches Wort; bis zur Auflösung verrät die Ansicht niemandem, wer es hat.
 
 ### Blackout, Estimate, Kritzelagent, Bluff Quiz, Krakelpost, Fingerzeig, Peilung, Wortsperre und Pinselblitz
 
