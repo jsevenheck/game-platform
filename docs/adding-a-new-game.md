@@ -802,6 +802,7 @@ The Playwright config passes `E2E_TESTS=1` to the server automatically.
 - [ ] `Dockerfile` — `COPY games/{id}/package.json games/{id}/` added to both manifest layers
 - [ ] `apps/platform/scripts/typecheck-games.cjs` — game id added
 - [ ] Content files (if any) — copied by the root `build` script and checked in `.github/workflows/ci.yml`
+- [ ] Translated content files added to `PARALLEL_FILES` in `gameContent.test.ts`
 - [ ] `i18nParity.test.ts`, `gameReconnect.test.ts`, `gameContracts.test.ts` and `home-library.spec.ts` — game added
 - [ ] `apps/platform/src/i18n/rules/{en,de}.ts` — rules added
 - [ ] Shared docs listed in Step 7 — game added

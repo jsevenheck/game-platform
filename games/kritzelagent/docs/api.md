@@ -98,6 +98,8 @@ ballots without inventing a self/spectator vote.
 ```
 
 Only the caught agent may submit a non-empty topic guess during `agentGuess`.
+Articles, hyphens, spaces and umlaut spelling do not matter, and topics of six or more letters
+allow one typo (`topicMatchesGuess`, built on the shared `guessMatch.ts`).
 The server normalizes case and diacritics for matching.
 
 ### `skipWaiting`
