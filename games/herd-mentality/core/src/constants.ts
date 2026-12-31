@@ -1,6 +1,8 @@
 import type { Prompt } from './types';
 
 export const MIN_PLAYERS = 4;
+/** Answers needed before the host may go on: one alone cannot form a herd. */
+export const MIN_ANSWERS_TO_SKIP = 2;
 export const MAX_PLAYERS = 20;
 export const DEFAULT_TOTAL_ROUNDS = 8;
 export const TARGET_COWS = 8;

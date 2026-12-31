@@ -55,6 +55,12 @@ export interface ClientToServerEvents {
 
   pass: (data: ScoutActionPayload, cb: (res: BasicResponse) => void) => void;
 
+  /** Host moves on without idle players; `turnKey` comes from the room view. */
+  skipWaiting: (
+    data: { roomCode: string; turnKey: string },
+    cb: (res: BasicResponse) => void
+  ) => void;
+
   playAgain: (data: { roomCode: string }, cb: (res: BasicResponse) => void) => void;
 
   requestState: (data: { roomCode: string }, cb?: (res: BasicResponse) => void) => void;

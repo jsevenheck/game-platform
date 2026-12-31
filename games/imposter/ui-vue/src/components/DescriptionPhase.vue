@@ -6,6 +6,7 @@ import { useGameStore } from '../stores/game';
 
 const { t } = useI18n();
 const store = useGameStore();
+const isUndercover = computed(() => store.room?.mode === 'undercover');
 
 const emit = defineEmits<{
   submitDescription: [description: string];
@@ -76,10 +77,16 @@ function handleSubmit() {
     <div class="w-full max-w-90 p-5 bg-white/4 border border-white/8 rounded-xl text-center">
       <template v-if="store.myWord">
         <p class="text-muted-foreground text-sm uppercase tracking-[0.15em] mb-2">
-          {{ t('imposter.description.secretWord') }}
+          {{
+            isUndercover ? t('imposter.description.yourWord') : t('imposter.description.secretWord')
+          }}
         </p>
         <h1 class="text-4xl font-black text-success mb-3">{{ store.myWord }}</h1>
+        <p v-if="isUndercover" class="text-muted text-sm" data-testid="imposter-undercover-hint">
+          {{ t('imposter.description.undercoverHint') }}
+        </p>
         <p
+          v-else
           class="role-badge civilian inline-block px-3 py-1 rounded-lg text-sm font-semibold bg-success-muted text-success border border-success/30"
         >
           {{ t('imposter.description.civilian') }}

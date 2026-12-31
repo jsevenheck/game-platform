@@ -29,7 +29,7 @@ lobby ──► drawing ──► voting ──► agentGuess ──► reveal �
 | `managers/roundManager.ts`     | authoritative phases, turn order, quorum, mutations   |
 | `managers/broadcastManager.ts` | sanitized public view and private assignment delivery |
 | `managers/scoreManager.ts`     | pure vote-leader and score calculation                |
-| `utils/topicLibrary.ts`        | CSV parsing, caching, fallback, no-repeat selection   |
+| `utils/topicLibrary.ts`        | CSV parsing, caching, fallback, unseen topics first   |
 | `socketHandlers.ts`            | authorization, host gating, metrics, lifecycle logs   |
 
 All public serialization passes through `broadcastManager`. Secret topic and
@@ -59,6 +59,14 @@ any votes already cast; no synthetic vote is added. This is checked both after
 disconnects and when drawing enters voting. A caught agent who stays
 disconnected during `agentGuess` is treated as a missed guess. When all game
 sockets disconnect, a 30-minute cleanup timer is scheduled.
+
+## Skipping and repeats
+
+The host event `skipWaiting` carries phase, round and drawing turn, so a late click cannot
+hit the next step. In `drawing` it forfeits the current slot, in `voting` it needs
+`MIN_VOTES_TO_SKIP` (1) vote and resolves with the votes cast, in `agentGuess` it counts as
+a miss. `seenTopicIds` comes from the platform's `createPartyMemory()`; a replay in the same
+party prefers topics it has not shown yet.
 
 ## Drawing validation
 

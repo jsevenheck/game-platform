@@ -90,6 +90,18 @@
   --color-wortsperre-hover: #10b981;
   --color-wortsperre-muted: rgba(52, 211, 153, 0.12);
 
+  --color-pinselblitz: #fde047;
+  --color-pinselblitz-hover: #facc15;
+  --color-pinselblitz-muted: rgba(253, 224, 71, 0.12);
+
+  --color-tierlist: #a5b4fc;
+  --color-tierlist-hover: #818cf8;
+  --color-tierlist-muted: rgba(165, 180, 252, 0.14);
+
+  --color-zeitstrahl: #dcae7c;
+  --color-zeitstrahl-hover: #c8935a;
+  --color-zeitstrahl-muted: rgba(220, 174, 124, 0.14);
+
   /* Semantic */
   --color-danger: #ef4444;
   --color-danger-muted: rgba(239, 68, 68, 0.12);
@@ -270,7 +282,10 @@
   .ui-btn-primary[class*='bg-krakelpost'],
   .ui-btn-primary[class*='bg-fingerzeig'],
   .ui-btn-primary[class*='bg-peilung'],
-  .ui-btn-primary[class*='bg-wortsperre'] {
+  .ui-btn-primary[class*='bg-wortsperre'],
+  .ui-btn-primary[class*='bg-pinselblitz'],
+  .ui-btn-primary[class*='bg-tierlist'],
+  .ui-btn-primary[class*='bg-zeitstrahl'] {
     background-image: none !important;
   }
 

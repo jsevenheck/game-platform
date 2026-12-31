@@ -14,6 +14,9 @@ const expectedGames = [
   'Fingerzeig',
   'Peilung',
   'Wortsperre',
+  'Pinselblitz',
+  'Tierlist',
+  'Zeitstrahl',
 ];
 
 test.describe('home library', () => {
@@ -29,6 +32,20 @@ test.describe('home library', () => {
     for (const name of expectedGames) {
       await expect(page.getByTestId('game-library-card').filter({ hasText: name })).toBeVisible();
     }
+  });
+
+  test('filters the games by group size', async ({ page }) => {
+    await page.goto('/');
+    const cards = page.getByTestId('game-library-card');
+    await page.getByLabel('How many are you?').selectOption('2');
+    await expect(cards).toHaveCount(4);
+    await expect(cards.filter({ hasText: 'Scout' })).toBeVisible();
+    await expect(cards.filter({ hasText: 'Zeitstrahl' })).toBeVisible();
+    await expect(cards.filter({ hasText: 'Kritzelagent' })).toHaveCount(0);
+    await expect(page.getByText('4 games fit')).toBeVisible();
+
+    await page.getByLabel('How many are you?').selectOption('Any number');
+    await expect(cards).toHaveCount(expectedGames.length);
   });
 
   test('does not block creating a party', async ({ page }) => {

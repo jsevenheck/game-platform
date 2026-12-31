@@ -21,6 +21,8 @@ one, and the scouting player stays on turn until they show.
 - **Rounds:** one per player (a 4-player game plays 4 rounds), each player leading a round once
 - **Scoring:** cards in your taken pile + Scout tokens, minus cards left in hand at round end. With 3–5
   players you gain a token whenever someone scouts from your set; with two players your unspent tokens count
+- **Idle players:** after 15 seconds the host can go on; the player scouts a card (with two players they
+  show one if they can)
 - **Socket namespace:** `/g/scout`
 
 ## Development

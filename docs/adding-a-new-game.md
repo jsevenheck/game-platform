@@ -216,6 +216,12 @@ This is the critical integration point. The handler must:
 - Look up players by a client-supplied id with `getOwnPlayer(room.players, id)`, never `room.players[id]`: `'__proto__'` would resolve to `Object.prototype`.
 - Use `createSocketIndex()` from `gameAuth.ts` for the game's socket→{roomCode, playerId} index rather than hand-rolling a `Map` — call it once per game module; each call returns its own private, isolated index.
 
+### No Repeats and No Dead Ends
+
+- **Content must not repeat for a party.** Create one `createPartyMemory()` per game module (`apps/platform/server/party/partyMemory.ts`), pass `memory(authorization.party)` into the room and draw with `pickUnseen()`. Add an item to the set when it is shown, not when the deck is dealt.
+- **No step may wait forever for a connected but idle player.** Give the host a `skipWaiting` action that carries the phase and round it was meant for, so a late click cannot skip the next step. Use `SkipWaiting.vue` to name who is missing. For turns, use `SkipIdleTurn.vue`: it appears after 15 seconds and passes back the `turnKey` your server put into the view (see Flip 7 and Scout).
+- **Typed guesses** should forgive case, articles and umlaut spelling. Use `toComparable` and `isOneTypoAway` from `apps/platform/server/party/guessMatch.ts` instead of comparing strings yourself.
+
 ### Rate Limiting
 
 Once a socket is authorized into a room, its in-match gameplay events are otherwise unbounded — turn/phase checks stop a legitimate player from acting out of turn, but nothing stops a scripted client from calling the same event at an arbitrary rate. Rate-limit any event that is high-frequency or otherwise attacker-shaped (real-time input like drawing strokes, or any mutating action a client can call directly without waiting on a server round-trip).
@@ -796,6 +802,7 @@ The Playwright config passes `E2E_TESTS=1` to the server automatically.
 - [ ] `Dockerfile` — `COPY games/{id}/package.json games/{id}/` added to both manifest layers
 - [ ] `apps/platform/scripts/typecheck-games.cjs` — game id added
 - [ ] Content files (if any) — copied by the root `build` script and checked in `.github/workflows/ci.yml`
+- [ ] Translated content files added to `PARALLEL_FILES` in `gameContent.test.ts`
 - [ ] `i18nParity.test.ts`, `gameReconnect.test.ts`, `gameContracts.test.ts` and `home-library.spec.ts` — game added
 - [ ] `apps/platform/src/i18n/rules/{en,de}.ts` — rules added
 - [ ] Shared docs listed in Step 7 — game added

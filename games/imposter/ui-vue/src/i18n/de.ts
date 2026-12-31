@@ -15,6 +15,7 @@ export const de: ImposterMessages = {
     kick: 'Entfernen',
     kickPlayer: '{name} entfernen',
     settings: 'Spieleinstellungen',
+    mode: 'Spielmodus',
     infiltrators: 'Hochstapler',
     paranoia: '(Paranoia-Modus!)',
     timer: 'Diskussionszeit',
@@ -31,7 +32,15 @@ export const de: ImposterMessages = {
     decrease: 'Verringern',
     increase: 'Erhöhen',
   },
+  mode: {
+    classic: 'Klassisch',
+    classicText: 'Der Hochstapler sieht kein Wort und muss bluffen.',
+    undercover: 'Undercover',
+    undercoverText: 'Der Hochstapler bekommt ein ähnliches Wort und weiß nicht, dass er es ist.',
+  },
   description: {
+    yourWord: 'Dein Wort',
+    undercoverHint: 'Höchstens eine Person hat ein ähnliches, aber anderes Wort. Vielleicht du?',
     secretWord: 'Das geheime Wort',
     civilian: 'Du bist ein Zivilist',
     yourRole: 'Deine Rolle',
@@ -58,6 +67,7 @@ export const de: ImposterMessages = {
     submittedCount: '{count} / {total} abgegeben',
   },
   voting: {
+    skipHelp: 'Fehlende Stimmen zählen nicht.',
     descriptions: 'Beschreibungen',
     discussion: 'Diskussionszeit',
     discuss: 'Diskutiert, wer der Hochstapler sein könnte!',
@@ -83,6 +93,9 @@ export const de: ImposterMessages = {
     caught: 'Erwischt!',
     escaped: 'Entkommen!',
     lastChance: 'Letzte Chance!',
+    decoyWas: 'Der Hochstapler hatte „{word}“',
+    caughtUndercoverHint:
+      'Du warst der Hochstapler, und dein Wort „{word}“ war nicht das der anderen. Rate ihres und stiehl den Sieg!',
     caughtHint: 'Du wurdest erwischt! Rate das geheime Wort und stiehl den Sieg!',
     guessLabel: 'Tipp für das geheime Wort',
     guessPlaceholder: 'Dein Tipp...',
@@ -114,6 +127,7 @@ export const de: ImposterMessages = {
     waiting: 'Warte darauf, dass der Host neu startet...',
   },
   errors: {
+    at_least_n_player_must_have_voted_first: 'Mindestens {0} Person muss vorher abgestimmt haben.',
     you_were_removed_from_the_lobby: 'Du wurdest aus der Lobby entfernt.',
     can_only_advance_from_reveal: 'Weiter geht es nur nach der Auflösung.',
     can_only_configure_in_lobby: 'Einstellungen lassen sich nur in der Lobby ändern.',

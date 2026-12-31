@@ -19,7 +19,9 @@ import {
   nextRound,
   revealSolution,
   restartGame,
+  setScoring,
   setTotalRounds,
+  skipWaiting,
   startGame,
   submitGuess,
 } from '../server/src/managers/roundManager';
@@ -392,4 +394,69 @@ describe('findPlayer / getRoomByCode smoke', () => {
     const { room } = setupRoomWithPlayers(2);
     expect(getRoomByCode(room.roomCode)).toBe(room);
   });
+});
+
+describe('skipWaiting', () => {
+  it('goes on with the guesses that are in; missing players score nothing', () => {
+    const { room, players } = setupRoomWithPlayers(3);
+    startGame(room);
+    submitGuess(room, players[0]!.id, 1);
+    skipWaiting(room, 1);
+    expect(room.phase).toBe('allSubmitted');
+    revealSolution(room);
+    expect(room.scores.get(players[0]!.id)).toBe(1);
+    expect(room.scores.get(players[1]!.id)).toBe(0);
+    nextRound(room);
+    expect(room.waitingSkipped).toBe(false);
+  });
+
+  it('needs a guess and rejects a stale click', () => {
+    const { room, players } = setupRoomWithPlayers(3);
+    startGame(room);
+    expect(() => skipWaiting(room, 1)).toThrow('At least 1 player must have guessed first');
+    submitGuess(room, players[0]!.id, 1);
+    expect(() => skipWaiting(room, 2)).toThrow('The game has already moved on');
+    skipWaiting(room, 1);
+    expect(() => skipWaiting(room, 1)).toThrow('The game has already moved on');
+  });
+});
+
+it('does not repeat questions in the next match of the same party', () => {
+  const seenQuestionIds = new Set<string>();
+  const shown: string[] = [];
+  for (const [matchKey, totalRounds] of [
+    ['first', 3],
+    ['second', 2],
+  ] as const) {
+    const room = createRoom('Host', { matchKey, totalRounds, seenQuestionIds });
+    const guest = attachPlayerToRoom(room, 'Guest').playerId;
+    startGame(room);
+    while (room.phase !== 'ended') {
+      shown.push(room.question!.text);
+      submitGuess(room, room.hostPlayerId, 1);
+      submitGuess(room, guest, 2);
+      revealSolution(room);
+      nextRound(room);
+    }
+  }
+  expect(shown.sort()).toEqual(['Q1', 'Q2', 'Q3', 'Q4', 'Q5']);
+});
+
+it('scores with the podium the host chose and keeps it on restart', () => {
+  const { room, players } = setupRoomWithPlayers(3);
+  expect(() => setScoring(room, 'nope')).toThrow('Invalid scoring');
+  setScoring(room, 'podium');
+  startGame(room);
+  expect(() => setScoring(room, 'closest')).toThrow('Cannot change settings in phase guessing');
+  const answer = room.question!.answer;
+  submitGuess(room, players[0]!.id, answer + 5);
+  submitGuess(room, players[1]!.id, answer);
+  submitGuess(room, room.hostPlayerId, answer + 9);
+  expect(buildRoomView(room).roundPoints).toEqual({});
+  revealSolution(room);
+  const expected = { [players[1]!.id]: 3, [players[0]!.id]: 2, [room.hostPlayerId]: 1 };
+  expect(buildRoomView(room).roundPoints).toEqual(expected);
+  expect(Object.fromEntries(room.scores)).toEqual(expected);
+  restartGame(room);
+  expect(room.scoring).toBe('podium');
 });

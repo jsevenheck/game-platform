@@ -583,6 +583,32 @@ describe('socketHandlers autoJoinRoom', () => {
     beforeEach(() => vi.useFakeTimers());
     afterEach(() => vi.useRealTimers());
 
+    it('lets only the host close a vote that waits for others', () => {
+      const { room, sockets } = startThreePlayerRound('session-skip');
+      room.phase = 'voting';
+      const call = (playerId: string, event: string, data: object) => {
+        const cb = vi.fn();
+        sockets[playerId]!.handlers[event]({ roomCode: room.code, playerId, ...data }, cb);
+        return cb.mock.calls[0]![0];
+      };
+      const round = room.roundNumber;
+      expect(call('p2', 'skipVoting', { round })).toEqual({
+        ok: false,
+        error: 'Only host can skip waiting',
+      });
+      expect(call('p1', 'skipVoting', { round: '1' })).toEqual({
+        ok: false,
+        error: 'Invalid request',
+      });
+      expect(call('p1', 'skipVoting', { round }).ok).toBe(false);
+      expect(call('p2', 'submitVote', { targetId: 'p1' }).ok).toBe(true);
+      expect(call('p1', 'skipVoting', { round })).toEqual({ ok: true });
+      expect(room.phase).not.toBe('voting');
+      // A second tap must not touch the reveal.
+      expect(call('p1', 'skipVoting', { round }).ok).toBe(false);
+      deleteRoom(room.code);
+    });
+
     it('advances to voting when the last pending describer disconnects', () => {
       const { room, sockets, lastDescriber } = startThreePlayerRound('session-disc-1');
 
@@ -626,6 +652,42 @@ describe('socketHandlers autoJoinRoom', () => {
       expect(room.phase).toBe('voting');
       deleteRoom(room.code);
     });
+  });
+});
+
+describe('configureLobby mode', () => {
+  it('accepts known modes only', () => {
+    const namespace = createNamespace();
+    registerGame({ of: vi.fn(() => namespace) } as unknown as Server);
+    const socket = createSocket('socket-mode');
+    namespace.sockets.set(socket.id, socket);
+    namespace.getConnectionHandler()!(socket);
+    const joined = autoJoin(socket, { sessionId: 'session-mode', playerId: 'p1', name: 'Host' });
+    const room = getRoom(joined.mock.calls[0]![0].roomCode)!;
+    const configure = (mode: unknown) => {
+      const cb = vi.fn();
+      socket.handlers.configureLobby(
+        {
+          roomCode: room.code,
+          playerId: 'p1',
+          infiltratorCount: 0,
+          discussionDurationMs: room.discussionDurationMs,
+          targetScore: room.targetScore,
+          mode,
+        },
+        cb
+      );
+      return cb.mock.calls[0]![0].ok;
+    };
+    expect(configure('undercover')).toBe(true);
+    expect(room.mode).toBe('undercover');
+    expect(configure('__proto__')).toBe(false);
+    expect(configure(['classic'])).toBe(false);
+    expect(room.mode).toBe('undercover');
+    deleteRoom(room.code);
+    deleteSocketIndex('socket-mode');
+    clearAllParties();
+    partyTokensBySession.clear();
   });
 });
 

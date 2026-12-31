@@ -2,6 +2,7 @@ import {
   MAX_PLAYERS,
   MAX_TARGET_COWS,
   MAX_TOTAL_ROUNDS,
+  MIN_ANSWERS_TO_SKIP,
   MIN_PLAYERS,
   MIN_TARGET_COWS,
   MIN_TOTAL_ROUNDS,
@@ -63,7 +64,7 @@ export function startGame(room: ServerRoom): void {
     throw new HerdMentalityError(`Need at least ${MIN_PLAYERS} connected players to start`);
   if (room.players.length > MAX_PLAYERS)
     throw new HerdMentalityError(`Too many players (max ${MAX_PLAYERS})`);
-  room.promptDeck = pickRandomPrompts(room.totalRounds, room.locale);
+  room.promptDeck = pickRandomPrompts(room.totalRounds, room.locale, room.seenPromptIds);
   if (room.promptDeck.length < room.totalRounds)
     throw new HerdMentalityError('Not enough unique prompts');
   for (const player of room.players) room.cows.set(player.id, 0);
@@ -77,7 +78,9 @@ function advanceRound(room: ServerRoom): void {
   room.currentRound += 1;
   room.prompt = room.promptDeck[room.currentRound - 1] ?? null;
   if (!room.prompt) throw new HerdMentalityError('Prompt deck exhausted');
+  room.seenPromptIds.add(room.prompt.id);
   room.answers.clear();
+  room.waitingSkipped = false;
   room.roundResult = null;
   room.phase = 'answering';
 }
@@ -92,6 +95,18 @@ export function submitAnswer(room: ServerRoom, playerId: string, rawAnswer: unkn
   if (!normalizeAnswer(rawAnswer)) throw new HerdMentalityError('Please enter a valid answer');
   room.answers.set(playerId, rawAnswer as string);
   if (allConnectedPlayersSubmitted(room)) room.phase = 'allSubmitted';
+}
+
+/** Host goes on without the players who have not answered yet. */
+export function skipWaiting(room: ServerRoom, round: number): void {
+  if (room.phase !== 'answering' || room.currentRound !== round)
+    throw new HerdMentalityError('The game has already moved on');
+  if (room.answers.size < MIN_ANSWERS_TO_SKIP)
+    throw new HerdMentalityError(
+      `At least ${MIN_ANSWERS_TO_SKIP} players must have answered first`
+    );
+  room.waitingSkipped = true;
+  room.phase = 'allSubmitted';
 }
 
 function leadersWithoutPinkCow(room: ServerRoom): string[] {

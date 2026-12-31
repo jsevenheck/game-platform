@@ -133,6 +133,22 @@ function submitVote(targetPlayerId: string) {
 function submitAgentGuess(guess: string) {
   runAction((done) => socket.emit('submitAgentGuess', { roomCode: store.roomCode, guess }, done));
 }
+function skipWaiting() {
+  const room = store.room;
+  if (!room) return;
+  runAction((done) =>
+    socket.emit(
+      'skipWaiting',
+      {
+        roomCode: store.roomCode,
+        phase: room.phase,
+        round: room.currentRound,
+        turn: room.drawingTurn,
+      },
+      done
+    )
+  );
+}
 function nextRound() {
   runAction((done) => socket.emit('nextRound', { roomCode: store.roomCode }, done));
 }
@@ -253,14 +269,18 @@ onBeforeUnmount(() => {
       :assignment="store.assignment"
       :can-draw="store.canDraw"
       :pending="pending"
+      :is-host="store.isHost"
       @stroke="submitStroke"
+      @skip="skipWaiting"
     />
     <VotingView
       v-else-if="view === 'voting' && store.room"
       :room="store.room"
       :my-id="store.playerId"
       :pending="pending"
+      :is-host="store.isHost"
       @vote="submitVote"
+      @skip="skipWaiting"
     />
     <AgentGuessView
       v-else-if="view === 'agentGuess' && store.assignment"
@@ -271,6 +291,21 @@ onBeforeUnmount(() => {
     <section v-else-if="view === 'waiting'" class="ui-panel" aria-live="polite">
       <h2 data-phase-focus tabindex="-1">{{ t('kritzelagent.waiting.title') }}</h2>
       <p class="mt-2 text-muted-foreground">{{ t('kritzelagent.waiting.hint') }}</p>
+      <div v-if="store.isHost" class="mt-4">
+        <button
+          class="ui-btn-secondary"
+          type="button"
+          :disabled="pending"
+          aria-describedby="kritzelagent-skip-guess-help"
+          data-testid="kritzelagent-skip"
+          @click="skipWaiting"
+        >
+          {{ t('kritzelagent.waiting.skip') }}
+        </button>
+        <p id="kritzelagent-skip-guess-help" class="mt-2 text-sm text-muted-foreground">
+          {{ t('kritzelagent.waiting.skipHelp') }}
+        </p>
+      </div>
     </section>
     <RevealView
       v-else-if="view === 'reveal' && store.room"

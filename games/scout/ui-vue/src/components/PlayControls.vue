@@ -92,7 +92,7 @@ watch(
 <template>
   <section class="ui-panel">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <div>
+      <div class="min-w-0 max-w-full wrap-anywhere hyphens-auto">
         <h2 class="text-lg font-bold">{{ t('scout.controls.yourRow') }}</h2>
         <p class="text-sm text-muted">{{ t('scout.controls.selectAdjacent') }}</p>
       </div>

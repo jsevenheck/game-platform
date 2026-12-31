@@ -131,6 +131,22 @@ function handleScout(payload: {
   });
 }
 
+const skipPending = ref(false);
+
+function handleSkip(turnKey: string) {
+  if (skipPending.value) return;
+  skipPending.value = true;
+  socket.emit('skipWaiting', { roomCode: store.roomCode, turnKey }, (res) => {
+    skipPending.value = false;
+    if (!res.ok) embeddedError.value = res.error;
+  });
+}
+
+/** The ack of a skip sent just before the drop never arrives. */
+function handleDisconnect() {
+  skipPending.value = false;
+}
+
 function handlePlayAgain() {
   socket.emit('playAgain', { roomCode: store.roomCode }, (res) => {
     if (!res.ok) embeddedError.value = res.error;
@@ -148,6 +164,7 @@ onMounted(() => {
   socket = s;
   socket.on('roomUpdate', commitRoomUpdate);
   socket.on('connect', handleConnect);
+  socket.on('disconnect', handleDisconnect);
   socket.on('connect_error', handleConnectError);
 
   if (!props.sessionId) {
@@ -176,6 +193,7 @@ onBeforeUnmount(() => {
   if (phaseChangeTimer) clearTimeout(phaseChangeTimer);
   socket?.off('roomUpdate', commitRoomUpdate);
   socket?.off('connect', handleConnect);
+  socket?.off('disconnect', handleDisconnect);
   socket?.off('connect_error', handleConnectError);
   socket?.disconnect();
 });
@@ -204,12 +222,16 @@ onBeforeUnmount(() => {
     <Lobby v-else-if="store.phase === 'lobby'" @start-game="handleStartGame" />
     <SetupFlip
       v-else-if="store.phase === 'playing' && !store.setupComplete"
+      :skip-pending="skipPending"
       @choose="handleSetupChoice"
+      @skip="handleSkip"
     />
     <GameTable
       v-else-if="store.phase === 'playing'"
+      :skip-pending="skipPending"
       @play-cards="handlePlayCards"
       @scout="handleScout"
+      @skip="handleSkip"
     />
     <GameOver v-else-if="store.phase === 'ended'" @play-again="handlePlayAgain" />
 

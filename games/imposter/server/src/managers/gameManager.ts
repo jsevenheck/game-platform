@@ -1,4 +1,4 @@
-import type { Room, RoundResult } from '../../../core/src/types';
+import type { GameMode, Room, RoundResult } from '../../../core/src/types';
 import {
   DEFAULT_INFILTRATOR_COUNT,
   MAX_INFILTRATOR_COUNT,
@@ -11,16 +11,21 @@ import {
   DEFAULT_TARGET_SCORE,
   MIN_TARGET_SCORE,
   MAX_TARGET_SCORE,
+  MIN_VOTES_TO_SKIP,
 } from '../../../core/src/constants';
 import { getOwnPlayer, isPlayerAbsent } from '../../../../../apps/platform/server/party/gameAuth';
+import { isOneTypoAway, toComparable } from '../../../../../apps/platform/server/party/guessMatch';
 import { getRandomInt, shuffle } from '../utils/helpers';
+import { getWordPairs, type WordPair } from '../utils/pairLibrary';
 import { getGlobalWordLibrary } from '../utils/wordLibrary';
 
 export function initGameState(room: Room): void {
+  room.mode = 'classic';
   room.infiltratorCount = DEFAULT_INFILTRATOR_COUNT;
   room.discussionDurationMs = DEFAULT_DISCUSSION_DURATION_MS;
   room.targetScore = DEFAULT_TARGET_SCORE;
   room.secretWord = null;
+  room.decoyWord = null;
   room.infiltratorIds = [];
   room.descriptionOrder = [];
   room.descriptions = {};
@@ -77,6 +82,10 @@ export function setTargetScore(room: Room, targetScore: number): string | null {
   return null;
 }
 
+export function isGameMode(value: unknown): value is GameMode {
+  return value === 'classic' || value === 'undercover';
+}
+
 export function addWordToLibrary(room: Room, word: string): string | null {
   const trimmed = word.trim();
   if (!trimmed || trimmed.length > WORD_MAX_LENGTH) {
@@ -98,9 +107,33 @@ export function addWordToLibrary(room: Room, word: string): string | null {
   return null;
 }
 
+/** A random entry this party has not played yet; starts over once all were used. */
+function drawUnseen<T>(library: readonly T[], seen: Set<string>, keyOf: (entry: T) => string): T {
+  let fresh = library.filter((entry) => !seen.has(keyOf(entry)));
+  if (fresh.length === 0) {
+    for (const entry of library) seen.delete(keyOf(entry));
+    fresh = [...library];
+  }
+  const picked = fresh[getRandomInt(fresh.length)]!;
+  seen.add(keyOf(picked));
+  return picked;
+}
+
+function drawWords(room: Room): void {
+  if (room.mode === 'undercover') {
+    const keyOf = (pair: WordPair) => `pair:${pair.join('|')}`;
+    const pair = drawUnseen(getWordPairs(room.locale), room.seenWords, keyOf);
+    const secretIndex = getRandomInt(2) === 0 ? 0 : 1;
+    room.secretWord = pair[secretIndex];
+    room.decoyWord = pair[1 - secretIndex]!;
+    return;
+  }
+  room.secretWord = drawUnseen(room.wordLibrary, room.seenWords, (word) => word.toLowerCase());
+  room.decoyWord = null;
+}
+
 export function startRound(room: Room): void {
-  const wordIndex = getRandomInt(room.wordLibrary.length);
-  room.secretWord = room.wordLibrary[wordIndex]!;
+  drawWords(room);
 
   const connectedIds = getConnectedPlayerOrder(room);
   room.descriptionOrder = getRandomDescriptionOrder(connectedIds);
@@ -243,6 +276,17 @@ export function allVotesSubmitted(room: Room): boolean {
   );
 }
 
+/** Whether the host may close the vote now; returns the reason if not. */
+export function checkSkipVoting(room: Room, round: number): string | null {
+  if (room.phase !== 'voting' || room.roundNumber !== round) {
+    return 'The game has already moved on';
+  }
+  if (Object.keys(room.votes).length < MIN_VOTES_TO_SKIP) {
+    return `At least ${MIN_VOTES_TO_SKIP} player must have voted first`;
+  }
+  return null;
+}
+
 export function resolveVotes(room: Room): void {
   const tally: Record<string, number> = {};
   for (const targetId of Object.values(room.votes)) {
@@ -312,6 +356,7 @@ export function isMatchOver(room: Room): boolean {
 
 export function resetForNewRound(room: Room): void {
   room.secretWord = null;
+  room.decoyWord = null;
   room.infiltratorIds = [];
   room.descriptionOrder = [];
   room.descriptions = {};
@@ -327,6 +372,7 @@ export function resetForNewRound(room: Room): void {
 export function resetForLobby(room: Room): void {
   room.phase = 'lobby';
   room.secretWord = null;
+  room.decoyWord = null;
   room.infiltratorIds = [];
   room.descriptionOrder = [];
   room.descriptions = {};
@@ -401,8 +447,21 @@ function getVotedOutIds(room: Room): string[] {
   return Object.keys(tally).filter((id) => tally[id] === maxVotes);
 }
 
+/** Too short for a typo: "Hund" and "Hand" are different words. */
+const MIN_TYPO_LENGTH = 6;
+
+/** Spelling, articles and one typo are forgiven, but the own similar word never counts. */
+export function isGuessCorrect(room: Room, guess: string): boolean {
+  const typed = toComparable(guess);
+  const secret = toComparable(room.secretWord ?? '');
+  if (!typed) return guess.trim().toLowerCase() === room.secretWord?.toLowerCase();
+  if (typed === secret) return true;
+  if (room.decoyWord && typed === toComparable(room.decoyWord)) return false;
+  return secret.length >= MIN_TYPO_LENGTH && isOneTypoAway(typed, secret);
+}
+
 function finalizeRound(room: Room, votedOutIds: string[], guess: string | null): void {
-  const guessCorrect = guess ? guess.toLowerCase() === room.secretWord?.toLowerCase() : false;
+  const guessCorrect = guess ? isGuessCorrect(room, guess) : false;
   const allInfiltratorsCaught =
     room.infiltratorIds.length > 0 &&
     room.revealedInfiltrators.length === room.infiltratorIds.length;
@@ -434,6 +493,7 @@ function finalizeRound(room: Room, votedOutIds: string[], guess: string | null):
 
   const result: RoundResult = {
     secretWord: room.secretWord!,
+    decoyWord: room.infiltratorIds.length > 0 ? room.decoyWord : null,
     infiltratorIds: [...room.infiltratorIds],
     votedOutIds,
     infiltratorsCaught: allInfiltratorsCaught,

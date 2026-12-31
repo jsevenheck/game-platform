@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { parseNumber } from '../lib/numberFormat';
 
 const props = defineProps<{
   question: string;
@@ -9,20 +10,27 @@ const props = defineProps<{
   pending: boolean;
 }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const emit = defineEmits<{ submit: [guess: number] }>();
 const input = ref('');
+const field = ref<HTMLInputElement | null>(null);
 const validationError = ref('');
+
+/** The number pad of the iPhone has no minus key. */
+function toggleSign() {
+  const text = input.value.trim();
+  input.value = /^[-−–]/u.test(text) ? text.slice(1) : `-${text}`;
+  field.value?.focus();
+}
 
 function parseAndSubmit() {
   if (props.pending) return;
   validationError.value = '';
-  const trimmed = String(input.value).trim().replace(',', '.');
-  if (trimmed === '') {
+  if (input.value.trim() === '') {
     validationError.value = t('estimate.question.errorEmpty');
     return;
   }
-  const num = Number(trimmed);
+  const num = parseNumber(input.value, locale.value);
   if (!Number.isFinite(num) || Math.abs(num) > 1e9) {
     validationError.value = t('estimate.question.errorRange');
     return;
@@ -52,20 +60,35 @@ function parseAndSubmit() {
       <label class="ui-section-label" for="estimate-guess">
         {{ t('estimate.question.yourGuess') }}
       </label>
-      <input
-        id="estimate-guess"
-        v-model="input"
-        class="ui-input"
-        type="number"
-        step="any"
-        inputmode="decimal"
-        autocomplete="off"
-        :disabled="pending"
-        :aria-invalid="validationError ? 'true' : 'false'"
-        aria-describedby="estimate-guess-help estimate-guess-error"
-        data-testid="estimate-guess-input"
-        :placeholder="t('estimate.question.placeholder')"
-      />
+      <div class="entry">
+        <button
+          class="ui-btn-secondary sign"
+          type="button"
+          :disabled="pending"
+          :aria-label="t('estimate.question.toggleSign')"
+          :title="t('estimate.question.toggleSign')"
+          data-testid="estimate-guess-sign"
+          @pointerdown.prevent
+          @click="toggleSign"
+        >
+          ±
+        </button>
+        <input
+          id="estimate-guess"
+          ref="field"
+          v-model="input"
+          class="ui-input"
+          type="text"
+          maxlength="24"
+          inputmode="decimal"
+          autocomplete="off"
+          :disabled="pending"
+          :aria-invalid="validationError ? 'true' : 'false'"
+          aria-describedby="estimate-guess-help estimate-guess-error"
+          data-testid="estimate-guess-input"
+          :placeholder="t('estimate.question.placeholder')"
+        />
+      </div>
       <p id="estimate-guess-help" class="text-sm text-muted-foreground mt-1">
         {{ t('estimate.question.help') }}
       </p>
@@ -88,3 +111,19 @@ function parseAndSubmit() {
     </form>
   </section>
 </template>
+
+<style scoped>
+.entry {
+  display: flex;
+  gap: 0.5rem;
+}
+.entry input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.sign {
+  flex: none;
+  padding-inline: 1rem;
+  font-size: 1.25rem;
+}
+</style>

@@ -5,6 +5,8 @@ export const MIN_TOTAL_ROUNDS = 1;
 /** Upper bound the host may pick; the question library can lower it further. */
 export const MAX_TOTAL_ROUNDS = 15;
 export const MAX_BLUFF_LENGTH = 60;
+/** Longest whole number accepted in the number mode, without separators. */
+export const MAX_NUMBER_DIGITS = 12;
 
 /** Picking the real answer among the bluffs. */
 export const POINTS_TRUTH_VOTE = 2;

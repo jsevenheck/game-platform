@@ -128,6 +128,12 @@ The platform applies several rate limits to protect against abuse:
 | Fingerzeig `submitVote` (per socket id)                                  | 20 requests / 1 s     | Hardcoded in `games/fingerzeig/server/src/socketHandlers.ts`                                                                    |
 | Peilung `swapScale` / `submitClue` / `submitGuess` (per socket id)       | 20 requests / 1 s     | Hardcoded in `games/peilung/server/src/socketHandlers.ts`                                                                       |
 | Wortsperre `switchTeam` / `startTurn` / `markCard` (per socket id)       | 20 requests / 1 s     | Hardcoded in `games/wortsperre/server/src/socketHandlers.ts`                                                                    |
+| Pinselblitz `chooseWord` (per socket id)                                 | 20 requests / 1 s     | Hardcoded in `games/pinselblitz/server/src/socketHandlers.ts`                                                                   |
+| Pinselblitz `draw` (per socket id)                                       | 400 requests / 10 s   | Hardcoded in `games/pinselblitz/server/src/socketHandlers.ts`                                                                   |
+| Pinselblitz `submitGuess` (per socket id)                                | 5 requests / 1 s      | Hardcoded in `games/pinselblitz/server/src/socketHandlers.ts`                                                                   |
+| Pinselblitz `getBoard` (per socket id)                                   | 5 requests / 1 s      | Hardcoded in `games/pinselblitz/server/src/socketHandlers.ts`                                                                   |
+| Tierlist `submitList` (per socket id)                                    | 20 requests / 1 s     | Hardcoded in `games/tierlist/server/src/socketHandlers.ts`                                                                      |
+| Zeitstrahl `placeEvent` (per socket id)                                  | 20 requests / 1 s     | Hardcoded in `games/zeitstrahl/server/src/socketHandlers.ts`                                                                    |
 | Socket.IO engine connections (per IP)                                    | 20 connections / 10 s | Hardcoded in `index.ts`; resolves the real client IP via `TRUST_PROXY_HOPS` reverse-proxy hops of `X-Forwarded-For` (see below) |
 | Admin API (per IP)                                                       | 20 requests / 60 s    | Hardcoded in `admin.ts`                                                                                                         |
 | Admin login (per IP)                                                     | 5 attempts / 60 s     | Hardcoded in `admin.ts`                                                                                                         |
@@ -148,11 +154,11 @@ All HTTP responses include `X-Content-Type-Options: nosniff`, `X-Frame-Options: 
 
 ### Optional game flags
 
-| Variable                 | Default                          | Purpose                                                                                                                                                 |
-| ------------------------ | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DB_PATH`                | `/data/blackout/blackout.sqlite` | SQLite database path; Compose mounts `blackout-db` at `/data/blackout` so the non-root app user can write the database and WAL files                    |
-| `IMPOSTER_PERSIST_WORDS` | `true`                           | When `false`, submitted Imposter words are kept in-memory only instead of being appended to the shared words file                                       |
-| `IMPOSTER_WORDS_DIR`     | `/data/imposter` in Compose      | Directory for `words.<locale>.txt` submitted by players. Compose mounts the `imposter-words` volume there so custom words survive container replacement |
+| Variable                 | Default                          | Purpose                                                                                                                                                                                                                                    |
+| ------------------------ | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `DB_PATH`                | `/data/blackout/blackout.sqlite` | SQLite database path; Compose mounts `blackout-db` at `/data/blackout` so the non-root app user can write the database and WAL files                                                                                                       |
+| `IMPOSTER_PERSIST_WORDS` | `true`                           | When `false`, submitted Imposter words are kept in-memory only instead of being appended to the shared words file                                                                                                                          |
+| `IMPOSTER_WORDS_DIR`     | `/data/imposter` in Compose      | Directory for `words.<locale>.txt` submitted by players. Compose mounts the `imposter-words` volume there so custom words survive container replacement. Bundled words are merged in on load, so an update also reaches an existing volume |
 
 ### Required GitHub secrets
 

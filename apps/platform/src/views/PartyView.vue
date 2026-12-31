@@ -9,6 +9,7 @@ import { clientGameRegistry, getClientGame, type PlatformGameMeta } from '../gam
 import { getCurrentLocale, SUPPORTED_LOCALES, type SupportedLocale } from '../i18n';
 import { localizeError } from '../i18n/serverError';
 import { joinRoute } from '../composables/inviteLink';
+import { playerCountGap } from '../composables/playerCount';
 import InviteButton from '../components/InviteButton.vue';
 import LanguageSwitcher from '../components/LanguageSwitcher.vue';
 import RulesButton from '../components/RulesButton.vue';
@@ -60,6 +61,20 @@ const launchHint = computed(() => {
     return t('party.launchHintTooMany', { game: name, connected, max: maxPlayers });
   }
   return name;
+});
+
+// Shown on the cards, so the host sees at a glance which games suit the group.
+// Not while the host is alone: every card would carry the same note.
+const fitNotes = computed(() => {
+  const connected = store.connectedMembers.length;
+  const notes: Record<string, string> = {};
+  if (connected < 2) return notes;
+  for (const { definition } of clientGameRegistry) {
+    const gap = playerCountGap(definition, connected);
+    if (gap < 0) notes[definition.id] = t('party.fitMissing', { n: -gap });
+    else if (gap > 0) notes[definition.id] = t('party.fitTooMany');
+  }
+  return notes;
 });
 
 /* Fallback metadata for games that have not yet defined platform visuals. */
@@ -342,6 +357,7 @@ onBeforeUnmount(() => {
           >
             <div
               class="ui-game-card-banner"
+              :class="{ 'game-card-banner-unfit': fitNotes[game.definition.id] }"
               :style="{
                 background: `linear-gradient(135deg, ${getGameConfig(game.definition.id).gradFrom} 0%, ${getGameConfig(game.definition.id).gradTo} 100%)`,
               }"
@@ -357,6 +373,9 @@ onBeforeUnmount(() => {
                     max: game.definition.maxPlayers,
                   })
                 }}
+              </p>
+              <p v-if="fitNotes[game.definition.id]" class="game-card-fit">
+                {{ fitNotes[game.definition.id] }}
               </p>
               <p v-if="gameDescription(game.definition.id)" class="game-card-desc">
                 {{ gameDescription(game.definition.id) }}
@@ -487,6 +506,13 @@ onBeforeUnmount(() => {
   .party-game-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+
+/* Buttons centre their content, which would shift the banners in rows of uneven cards. */
+.party-game-grid > .ui-game-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
 }
 
 /* ── Header ── */
@@ -658,6 +684,17 @@ onBeforeUnmount(() => {
   font-weight: 500;
   color: var(--color-muted-foreground);
   margin-bottom: 0.375rem;
+}
+
+.game-card-banner-unfit {
+  opacity: 0.45;
+}
+
+.game-card-fit {
+  margin-bottom: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-warning);
 }
 
 .game-card-desc {

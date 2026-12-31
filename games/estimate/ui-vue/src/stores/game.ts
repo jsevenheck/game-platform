@@ -34,6 +34,10 @@ export const useGameStore = defineStore('estimate-game', {
     submittedCount(): number {
       return this.room?.players.filter((p) => p.hasSubmitted).length ?? 0;
     },
+    missingNames: (state): string[] =>
+      state.room?.players
+        .filter((player) => player.connected && !player.hasSubmitted)
+        .map((player) => player.name) ?? [],
     totalPlayers(): number {
       return this.room?.players.filter((player) => player.connected).length ?? 0;
     },

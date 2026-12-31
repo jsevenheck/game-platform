@@ -15,6 +15,9 @@ import { getRoomSnapshot as getKrakelpostRoomSnapshot } from '../../../../games/
 import { getRoomSnapshot as getFingerzeigRoomSnapshot } from '../../../../games/fingerzeig/server/src/models/room';
 import { getRoomSnapshot as getPeilungRoomSnapshot } from '../../../../games/peilung/server/src/models/room';
 import { getRoomSnapshot as getWortsperreRoomSnapshot } from '../../../../games/wortsperre/server/src/models/room';
+import { getRoomSnapshot as getPinselblitzRoomSnapshot } from '../../../../games/pinselblitz/server/src/models/room';
+import { getRoomSnapshot as getTierlistRoomSnapshot } from '../../../../games/tierlist/server/src/models/room';
+import { getRoomSnapshot as getZeitstrahlRoomSnapshot } from '../../../../games/zeitstrahl/server/src/models/room';
 
 /**
  * Metrics in this file are process-local in-memory gauges.
@@ -37,6 +40,9 @@ const roomSnapshots: Record<string, () => { roomCount: number; connectedPlayers:
   fingerzeig: getFingerzeigRoomSnapshot,
   peilung: getPeilungRoomSnapshot,
   wortsperre: getWortsperreRoomSnapshot,
+  pinselblitz: getPinselblitzRoomSnapshot,
+  tierlist: getTierlistRoomSnapshot,
+  zeitstrahl: getZeitstrahlRoomSnapshot,
 };
 
 const partiesActiveGauge = new Gauge({

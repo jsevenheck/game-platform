@@ -51,12 +51,17 @@ jobs:
             test -s "$base/estimate/server/data/questions.$l.csv"
             test -s "$base/herd-mentality/server/data/prompts.$l.csv"
             test -s "$base/bluff-quiz/server/data/questions.$l.csv"
+            test -s "$base/bluff-quiz/server/data/numbers.$l.csv"
             test -s "$base/krakelpost/server/data/ideas.$l.txt"
             test -s "$base/kritzelagent/server/data/topics.$l.csv"
             test -s "$base/imposter/server/data/words.$l.txt"
+            test -s "$base/imposter/server/data/pairs.$l.csv"
             test -s "$base/fingerzeig/server/data/prompts.$l.txt"
             test -s "$base/peilung/server/data/scales.$l.csv"
             test -s "$base/wortsperre/server/data/cards.$l.csv"
+            test -s "$base/pinselblitz/server/data/words.$l.txt"
+            test -s "$base/tierlist/server/data/topics.$l.csv"
+            test -s "$base/zeitstrahl/server/data/events.$l.csv"
           done
 
       # E2E runs against the Vite dev server, so boot the compiled production

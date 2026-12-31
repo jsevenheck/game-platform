@@ -1,6 +1,10 @@
 import type { Question } from './types';
 
 export const MIN_PLAYERS = 2;
+/** Points for the closest, second and third closest guess with podium scoring. */
+export const PODIUM_POINTS = [3, 2, 1] as const;
+/** Guesses needed before the host may go on without the missing ones. */
+export const MIN_GUESSES_TO_SKIP = 1;
 export const MAX_PLAYERS = 12;
 export const DEFAULT_TOTAL_ROUNDS = 5;
 export const MIN_TOTAL_ROUNDS = 1;

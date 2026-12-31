@@ -1,7 +1,7 @@
 import type { Namespace } from 'socket.io';
 import type { ClientToServerEvents, ServerToClientEvents } from '../../../core/src/events';
 import type { PlayerView, Room, RoomView, TrickView } from '../../../core/src/types';
-import { currentTurnPlayerId, setupComplete } from './trickManager';
+import { currentTurnPlayerId, getTurnKey, setupComplete } from './trickManager';
 
 type ScoutNamespace = Namespace<ClientToServerEvents, ServerToClientEvents>;
 
@@ -54,6 +54,7 @@ export function toRoomView(room: Room, viewerId: string): RoomView {
     setupComplete:
       (room.trick !== null || setupComplete(room)) &&
       room.players[viewerId]?.setupConfirmed !== false,
+    turnKey: getTurnKey(room),
     trick: toTrickView(room),
     trickHistory: [...room.trickHistory],
     roundHistory: [...room.roundHistory],

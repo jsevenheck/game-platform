@@ -73,6 +73,17 @@ describe('settings and start', () => {
     expect(buildRoomView(room, 'p4', now)).toMatchObject({ isSpectator: true, task: null });
   });
 
+  it('offers a party new ideas in the next match', () => {
+    const seenIdeas = new Set<string>();
+    const offered = ['one', 'two'].map((matchKey) => {
+      const room = createRoom('P0', { matchKey, hostPlayerId: 'p0', locale: 'de', seenIdeas });
+      for (let i = 1; i < 4; i += 1) attachPlayerToRoom(room, `P${i}`, `p${i}`);
+      startGame(room, now);
+      return [...room.ideas.values()].flat();
+    });
+    expect(new Set(offered.flat()).size).toBe(2 * 4 * IDEAS_PER_PLAYER);
+  });
+
   it('gives every player different ideas, even in a full room', () => {
     const room = started(12);
     const ideas = [...room.ideas.values()];

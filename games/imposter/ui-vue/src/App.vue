@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { localizeError } from '@platform/i18n/serverError';
 import './i18n';
 import { useGameStore } from './stores/game';
 import { useSocket } from './composables/useSocket';
+import type { GameMode } from '@shared/types';
 import type { HubIntegrationProps } from './types/config';
 import Lobby from './components/Lobby.vue';
 import DescriptionPhase from './components/DescriptionPhase.vue';
@@ -49,6 +50,16 @@ socket.on('roomState', (state) => {
   lobbyError.value = '';
   if (state.phase) emit('phase-change', state.phase);
 });
+
+// Every phase starts with what matters most (e.g. the secret role), so a page
+// scrolled down in the previous phase must not hide it.
+watch(
+  () => store.room?.phase,
+  async () => {
+    await nextTick();
+    window.scrollTo(0, 0);
+  }
+);
 
 socket.on('disconnect', () => {
   autoJoinInFlight.value = false;
@@ -102,6 +113,7 @@ function handleConfigureLobby(config: {
   infiltratorCount: number;
   discussionDurationMs: number;
   targetScore: number;
+  mode: GameMode;
 }) {
   if (!store.roomCode || !store.playerId) return;
 
@@ -159,6 +171,15 @@ function handleSubmitVote(targetId: string) {
   socket.emit(
     'submitVote',
     { roomCode: store.roomCode, playerId: store.playerId, targetId },
+    () => {}
+  );
+}
+
+function handleSkipVoting() {
+  if (!store.roomCode || !store.playerId || !store.room) return;
+  socket.emit(
+    'skipVoting',
+    { roomCode: store.roomCode, playerId: store.playerId, round: store.room.roundNumber },
     () => {}
   );
 }
@@ -267,6 +288,7 @@ onBeforeUnmount(() => {
     <VotingPhase
       v-else-if="store.phase === 'discussion' || store.phase === 'voting'"
       @submit-vote="handleSubmitVote"
+      @skip="handleSkipVoting"
     />
     <RevealPhase
       v-else-if="store.phase === 'reveal'"

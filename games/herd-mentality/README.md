@@ -15,7 +15,8 @@ Ziel in derselben Runde, wird das Ziel gemäß dem offiziellen Tiebreaker um ein
 1. Der Host wählt 1–20 Fragen (Standard: 8) und das Kuhziel von 3–15 (Standard: 8) und
    startet das Spiel ab vier verbundenen Spielern.
 2. Alle schreiben gleichzeitig eine kurze Antwort auf die angezeigte Frage.
-3. Nach der letzten Antwort löst der Host die Runde auf.
+3. Nach der letzten Antwort löst der Host die Runde auf. Ab zwei Antworten kann er auch ohne
+   die fehlenden weitermachen.
 4. Alle mit der eindeutig häufigsten Antwort bekommen je eine Kuh; Gleichstände geben keine Kühe.
 5. Eine einzelne Antwort außerhalb einer eindeutigen Mehrheit erhält die Pink Cow.
 6. Wer das aktuelle Kuhziel ohne Pink Cow erreicht, gewinnt. Bei einem Gleichstand wird
@@ -23,6 +24,8 @@ Ziel in derselben Runde, wird das Ziel gemäß dem offiziellen Tiebreaker um ein
 7. Sind alle Fragen gespielt, ohne dass jemand das Ziel allein erreicht hat, gewinnt, wer die
    meisten Kühe und nicht die Pink Cow hat. Gleichstände werden geteilt. Das ist eine
    Plattformregel; das Original kennt kein Rundenlimit.
+
+Gespielte Fragen kommen in derselben Party erst wieder, wenn der Vorrat aufgebraucht ist.
 
 Antworten werden für die digitale Variante deterministisch verglichen: Unicode-NFKC,
 Trim, zusammengefasste Leerzeichen und Kleinschreibung. Synonyme und semantische

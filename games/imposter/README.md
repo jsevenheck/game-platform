@@ -3,9 +3,9 @@
 A real-time multiplayer social deduction party game built with Vue 3 + Socket.IO + TypeScript.
 
 Players take turns giving short clues about a secret word in a shared random order. Zero or one
-player is an **Infiltrator**; an Infiltrator does not know the word and must bluff their way through.
-Multiple infiltrators are intentionally not supported. After all
-clues are in, players discuss, vote for suspected Infiltrators, and caught Infiltrators get one
+player is the **Imposter** (`infiltrator` in the code), who does not know the word and must bluff.
+Multiple imposters are intentionally not supported. After all
+clues are in, players discuss, vote for a suspect, and a caught Imposter gets one
 last chance to guess the secret word and steal the round.
 
 Imposter runs only through the platform party flow. The platform launches the match and the
@@ -15,9 +15,14 @@ game uses `autoJoinRoom` plus `resumePlayer` for join and reconnect behavior.
 
 - **Players:** 3–16
 - **Match length:** first to 5 points (host can choose 3–15)
-- **Scoring:** every civilian earns 1 point when the Infiltrator is caught and misses the word (or
-  there was none); the Infiltrator earns 2 points for staying uncaught or guessing the word. A tie
+- **Scoring:** every civilian earns 1 point when the Imposter is caught and misses the word (or
+  there was none); the Imposter earns 2 points for staying uncaught or guessing the word. A tie
   at the top of the vote does not catch anyone
+- **Modes:** _Classic_ (the Imposter sees no word) or _Undercover_ (the Imposter gets a similar
+  word from `server/data/pairs.<en|de>.csv` and is not told who they are).
+- **Idle players:** the host can skip a clue turn, close the vote from one vote on, or skip the guess.
+- **Guessing:** case, articles, umlaut spelling and one typo in longer words are forgiven.
+- **Repeats:** a party does not get the same word again until all were played.
 - **Words:** any player can add words in the lobby. They are kept in a shared library, see
   `IMPOSTER_PERSIST_WORDS` and `IMPOSTER_WORDS_DIR` in
   [docs/deployment.md](../../docs/deployment.md#optional-game-flags)

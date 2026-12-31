@@ -27,6 +27,7 @@ export const en = {
     count: '{count} cards',
     keep: 'Keep Row',
     flip: 'Flip Row',
+    skipHelp: 'Whoever has not chosen yet keeps the row as dealt.',
     locked:
       'Choice locked. Waiting for {count} player… | Choice locked. Waiting for {count} players…',
   },
@@ -42,6 +43,10 @@ export const en = {
     priorSet: 'Prior set',
     beat: 'Beat {kind} · {count} · low {low} · high {high}',
     priorSetSummary: '{kind} / {count} / low {low}',
+    skipHelp:
+      'The player takes the left card of the set. If there is none, they play their first card.',
+    skipHelpTwoPlayer:
+      'The player shows cards if they can. Otherwise they scout while they have tokens.',
     setGone: 'The set is gone. Show any cards you like.',
     leaderOpens: 'Leader chooses the opening show.',
     roundScoring: 'Round scoring',

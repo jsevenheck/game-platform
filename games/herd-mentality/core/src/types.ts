@@ -84,6 +84,10 @@ export interface ServerRoom {
   promptDeck: Prompt[];
   /** Content language of the match (prompt texts). */
   locale: 'en' | 'de';
+  /** Prompt ids this party has already played, so replays do not repeat them. */
+  seenPromptIds: Set<string>;
+  /** The host moved on without the missing players: a late return must not reopen the phase. */
+  waitingSkipped: boolean;
   players: ServerPlayer[];
   answers: Map<string, string>;
   cows: Map<string, number>;

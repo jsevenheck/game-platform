@@ -1,6 +1,8 @@
 import type { Topic } from './types';
 
 export const MIN_PLAYERS = 5;
+/** Votes needed before the host may close the vote without the missing ones. */
+export const MIN_VOTES_TO_SKIP = 1;
 export const MAX_PLAYERS = 12;
 export const DEFAULT_TOTAL_ROUNDS = 5;
 export const MIN_TOTAL_ROUNDS = 1;

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
+import SkipWaiting from '@platform/components/SkipWaiting.vue';
+import { MIN_VOTES_TO_SKIP } from '@shared/constants';
 import type { PlayerView } from '@shared/types';
 import { useGameStore } from '../stores/game';
 
@@ -9,6 +11,7 @@ const store = useGameStore();
 
 const emit = defineEmits<{
   submitVote: [targetId: string];
+  skip: [];
 }>();
 
 const selectedTarget = ref<string | null>(null);
@@ -63,6 +66,13 @@ const expectedVoters = computed(
     store.room?.players.filter(
       (player: PlayerView) => player.connected || votedIds.value.includes(player.id)
     ).length ?? 0
+);
+
+const missingNames = computed(
+  () =>
+    store.room?.players
+      .filter((player: PlayerView) => player.connected && !votedIds.value.includes(player.id))
+      .map((player: PlayerView) => player.name) ?? []
 );
 
 function handleVote() {
@@ -203,6 +213,15 @@ function getDescriptionText(playerId: string): string {
             }"
           ></div>
         </div>
+        <SkipWaiting
+          v-if="store.hasVoted"
+          class="mt-3 text-sm"
+          :names="missingNames"
+          :can-skip="store.isHost && votedIds.length >= MIN_VOTES_TO_SKIP"
+          :help="t('imposter.voting.skipHelp')"
+          test-id="imposter-skip"
+          @skip="$emit('skip')"
+        />
       </div>
     </div>
   </div>

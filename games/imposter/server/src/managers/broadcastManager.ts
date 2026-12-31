@@ -28,6 +28,7 @@ function toRoomViewForPlayer(room: Room, playerId: string): RoomView {
     code: room.code,
     phase: room.phase,
     players,
+    mode: room.mode,
     infiltratorCount: room.infiltratorCount,
     discussionDurationMs: room.discussionDurationMs,
     targetScore: room.targetScore,
@@ -37,7 +38,8 @@ function toRoomViewForPlayer(room: Room, playerId: string): RoomView {
         : isSecretWordVisible
           ? room.secretWord
           : isInfiltrator
-            ? null
+            ? // Undercover: a similar word, and nothing in the view says it is not the real one.
+              room.decoyWord
             : room.secretWord,
     roundNumber: room.roundNumber,
     wordLibraryCount: room.wordLibrary.length,
@@ -60,6 +62,7 @@ function toRoomViewForPlayer(room: Room, playerId: string): RoomView {
     revealedInfiltrators: isRevealOrEnded ? room.revealedInfiltrators : [],
     infiltratorIds: isRevealOrEnded ? [...room.infiltratorIds] : null,
     secretWord: isSecretWordVisible ? room.secretWord : null,
+    decoyWord: isSecretWordVisible && room.infiltratorIds.length > 0 ? room.decoyWord : null,
     waitingForGuess: room.waitingForGuess,
     infiltratorGuess: isRevealOrEnded ? room.infiltratorGuess : null,
     lastRoundResult: isRevealOrEnded ? room.lastRoundResult : null,

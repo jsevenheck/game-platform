@@ -23,8 +23,10 @@ const gameLogger = createComponentLogger('game-server', { gameId: definition.id 
 
 export function register(io: Server, namespace = `/g/${definition.id}`): void {
   // Eagerly validate and cache the bundled question files during server startup.
-  getQuestionLibrary('en');
-  getQuestionLibrary('de');
+  for (const mode of ['words', 'numbers'] as const) {
+    getQuestionLibrary('en', mode);
+    getQuestionLibrary('de', mode);
+  }
   return registerBluffQuiz(io, namespace, gameLogger);
 }
 

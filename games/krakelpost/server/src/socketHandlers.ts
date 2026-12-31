@@ -12,6 +12,7 @@ import {
   syncRoomHostFromParty,
   type GameRoomLike,
 } from '../../../../apps/platform/server/party/gameAuth';
+import { createPartyMemory } from '../../../../apps/platform/server/party/partyMemory';
 import {
   attachSocketEventDebugLogging,
   createSocketLogger,
@@ -61,6 +62,7 @@ type JoinResult =
   | { ok: false; error: string };
 
 const GAME_ID = 'krakelpost';
+const getSeenIdeas = createPartyMemory();
 const INVALID_REQUEST = { ok: false, error: 'Invalid request' } as const;
 const ACTION_FAILED = { ok: false, error: 'Action failed' } as const;
 
@@ -219,6 +221,7 @@ function registerGameHandlers(
         matchKey: sessionId,
         hostPlayerId: playerId,
         locale: authorization.locale,
+        seenIdeas: getSeenIdeas(authorization.party),
       });
       player = room.players[0]!;
     } else if (!player) {

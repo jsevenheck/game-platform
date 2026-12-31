@@ -38,6 +38,8 @@ export interface CreateRoomOptions {
   hostPlayerId?: string;
   /** Content language for the question deck (defaults to English). */
   locale?: 'en' | 'de';
+  /** Question ids the party has already played; shared across its matches. */
+  seenQuestionIds?: Set<string>;
 }
 
 export function createRoom(hostName: string, opts: CreateRoomOptions): ServerRoom {
@@ -53,9 +55,12 @@ export function createRoom(hostName: string, opts: CreateRoomOptions): ServerRoo
     phase: 'lobby' as Phase,
     currentRound: 0,
     totalRounds: opts.totalRounds ?? DEFAULT_TOTAL_ROUNDS,
+    scoring: 'closest',
     question: null,
     questionDeck: [],
     locale: opts.locale ?? 'en',
+    seenQuestionIds: opts.seenQuestionIds ?? new Set(),
+    waitingSkipped: false,
     players: [host],
     guesses: new Map(),
     scores: new Map(),

@@ -13,6 +13,7 @@ import {
   setTotalRounds,
   startGame,
   submitAgentGuess,
+  skipWaiting,
   submitStroke,
   submitVote,
 } from '../server/src/managers/roundManager';
@@ -433,4 +434,59 @@ describe('room model smoke', () => {
     expect(findPlayer(room, playerIds[1]!)?.connected).toBe(false);
     expect(() => startGame(room)).toThrow('Need at least 5 connected players');
   });
+});
+
+describe('skipWaiting', () => {
+  it('forfeits one stroke and lets the artist draw again on the next pass', () => {
+    const { room } = setupRoom();
+    startGame(room);
+    const idle = currentDrawingPlayerId(room)!;
+    skipWaiting(room, 'drawing', 1, 0);
+    expect(currentDrawingPlayerId(room)).not.toBe(idle);
+    expect(() => skipWaiting(room, 'drawing', 1, 0)).toThrow('The game has already moved on');
+    for (let turn = 1; turn < 5; turn += 1)
+      submitStroke(room, currentDrawingPlayerId(room)!, stroke);
+    expect(currentDrawingPlayerId(room)).toBe(idle);
+    for (let turn = 5; turn < 10; turn += 1) skipWaiting(room, 'drawing', 1, turn);
+    expect(room.phase).toBe('voting');
+  });
+
+  it('closes the vote with the votes that are in, then counts a missing guess as wrong', () => {
+    const { room, playerIds } = setupRoom();
+    startGame(room);
+    finishDrawing(room);
+    const skip = (phase: 'voting' | 'agentGuess') =>
+      skipWaiting(room, phase, room.currentRound, room.drawingTurn);
+    expect(() => skip('voting')).toThrow('At least 1 player must have voted first');
+    submitVote(
+      room,
+      playerIds.find((id) => id !== room.agentId)!,
+      room.agentId!
+    );
+    skip('voting');
+    expect(room.phase).toBe('agentGuess');
+    skip('agentGuess');
+    expect(room.phase).toBe('reveal');
+    expect(room.roundResult!.agentGuessed).toBe(false);
+    expect(() => skipWaiting(room, 'reveal', 1, room.drawingTurn)).toThrow(
+      'Cannot skip waiting in phase reveal'
+    );
+  });
+});
+
+it('does not repeat topics in the next match of the same party', () => {
+  __setTopicFileReaderForTests(() => 'category,topic\nTiere,Hund\nTiere,Katze\n');
+  try {
+    const seenTopicIds = new Set<string>();
+    const topics = ['one', 'two'].map((matchKey) => {
+      const room = createRoom('Host', { matchKey, totalRounds: 1, seenTopicIds });
+      for (let index = 1; index < 5; index += 1) attachPlayerToRoom(room, `P${index}`);
+      startGame(room);
+      return room.topic!.topic;
+    });
+    expect(topics.sort()).toEqual(['Hund', 'Katze']);
+  } finally {
+    __resetTopicFileReaderForTests();
+    __resetTopicLibraryCacheForTests();
+  }
 });

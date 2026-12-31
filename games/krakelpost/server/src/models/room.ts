@@ -34,6 +34,8 @@ export interface CreateRoomOptions {
   hostPlayerId: string;
   /** Content language for the suggested sentences (defaults to English). */
   locale?: 'en' | 'de';
+  /** Ideas the party already knows from earlier matches. */
+  seenIdeas?: Set<string>;
 }
 
 export function createRoom(hostName: string, options: CreateRoomOptions): ServerRoom {
@@ -50,6 +52,7 @@ export function createRoom(hostName: string, options: CreateRoomOptions): Server
     order: [],
     chains: [],
     ideas: new Map(),
+    seenIdeas: options.seenIdeas ?? new Set(),
     step: 0,
     totalSteps: 0,
     submissions: new Map(),

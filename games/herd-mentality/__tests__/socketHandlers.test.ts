@@ -281,4 +281,34 @@ describe('Herd Mentality socket handlers', () => {
     sockets[3]!.handlers.disconnect!();
     expect(room.phase).toBe('allSubmitted');
   });
+
+  it('lets the host skip idle players and keeps the phase when one of them reconnects', () => {
+    const namespace = setupServer();
+    const { tokens } = setupParty();
+    const ids = ['host', 'ben', 'clara', 'david'];
+    const sockets = ids.map((id) => makeSocket(`${id}-socket`));
+    sockets.forEach((socket) => namespace.connect(socket));
+    const roomCode = sockets.map((socket, i) => autoJoin(socket, ids[i]!, tokens[ids[i]!]!))[0]!
+      .roomCode as string;
+    const send = (index: number, event: string, extra = {}) => {
+      const cb = vi.fn();
+      sockets[index]!.handlers[event]!({ roomCode, ...extra }, cb);
+      return cb.mock.calls[0]![0];
+    };
+    send(0, 'startGame');
+    send(0, 'submitAnswer', { answer: 'Pizza' });
+    send(1, 'submitAnswer', { answer: 'Pizza' });
+    expect(send(1, 'skipWaiting', { round: 1 })).toEqual({
+      ok: false,
+      error: 'Only host can skip waiting',
+    });
+    expect(send(0, 'skipWaiting', {})).toEqual({ ok: false, error: 'Invalid request' });
+    expect(send(0, 'skipWaiting', { round: 1 })).toEqual({ ok: true });
+
+    sockets[3]!.handlers.disconnect!();
+    const back = makeSocket('david-back');
+    namespace.connect(back);
+    autoJoin(back, 'david', tokens.david!);
+    expect(getRoomByCode(roomCode)!.phase).toBe('allSubmitted');
+  });
 });

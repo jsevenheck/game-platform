@@ -1,7 +1,7 @@
 category,topic
 Animals,Penguin
 Animals,Elephant
-Animals,"Red fox"
+Animals,Fox
 Animals,Butterfly
 Food,Spaghetti
 Food,Pineapple
@@ -39,3 +39,137 @@ Travel,Tent
 Travel,Suitcase
 Travel,Map
 Travel,"Hot air balloon"
+Animals,Shark
+Animals,Giraffe
+Animals,Turtle
+Animals,Owl
+Animals,Octopus
+Animals,Hedgehog
+Animals,Crocodile
+Animals,Camel
+Animals,Snail
+Animals,Bat
+Animals,Kangaroo
+Food,Pizza
+Food,Hamburger
+Food,Fried egg
+Food,Pretzel
+Food,Banana
+Food,Corn on the cob
+Food,Cheese
+Food,Sushi
+Food,Donut
+Food,Watermelon
+Food,Lollipop
+Places,Pyramid
+Places,Farm
+Places,Island
+Places,Zoo
+Places,Petrol station
+Places,Cemetery
+Places,Bridge
+Places,Swimming pool
+Places,Windmill
+Places,Eiffel Tower
+Places,Circus
+Jobs,Chef
+Jobs,Clown
+Jobs,Astronaut
+Jobs,Pirate
+Jobs,Hairdresser
+Jobs,Diver
+Jobs,Painter
+Jobs,Gardener
+Jobs,Dentist
+Jobs,Captain
+Jobs,Police officer
+Nature,Lightning
+Nature,Moon
+Nature,Cactus
+Nature,Waterfall
+Nature,Mushroom
+Nature,Sunflower
+Nature,Snowflake
+Nature,Tornado
+Nature,Mountain
+Nature,Clover
+Nature,Spider web
+Vehicles,Submarine
+Vehicles,Helicopter
+Vehicles,Digger
+Vehicles,Train
+Vehicles,Motorcycle
+Vehicles,Bus
+Vehicles,Rocket
+Vehicles,Fire engine
+Vehicles,Plane
+Vehicles,Pram
+Vehicles,Cable car
+Household,Bathtub
+Household,Toilet
+Household,Candle
+Household,Scissors
+Household,Ladder
+Household,Key
+Household,Teapot
+Household,Toothbrush
+Household,Washing machine
+Household,Lamp
+Household,Broom
+Fairy tales,Unicorn
+Fairy tales,Witch
+Fairy tales,Giant
+Fairy tales,Dwarf
+Fairy tales,Crown
+Fairy tales,Knight
+Fairy tales,Frog prince
+Fairy tales,Treasure chest
+Fairy tales,Flying carpet
+Fairy tales,Wolf
+Fairy tales,Gingerbread house
+Sports,Basketball
+Sports,Bowling
+Sports,Boxing
+Sports,Fishing
+Sports,Skiing
+Sports,Surfing
+Sports,Golf
+Sports,Weightlifting
+Sports,Archery
+Sports,Swimming
+Sports,Trophy
+Travel,Compass
+Travel,Backpack
+Travel,Sunglasses
+Travel,Parachute
+Travel,Postcard
+Travel,Camera
+Travel,Hammock
+Travel,Sandcastle
+Travel,Campfire
+Travel,Passport
+Travel,Binoculars
+Music,Guitar
+Music,Piano
+Music,Drum kit
+Music,Trumpet
+Music,Microphone
+Music,Headphones
+Music,Violin
+Music,Musical note
+Clothes,Hat
+Clothes,Glove
+Clothes,Tie
+Clothes,Rubber boots
+Clothes,Sock
+Clothes,Scarf
+Clothes,Bikini
+Clothes,Dungarees
+Toys,Teddy bear
+Toys,Robot
+Toys,Kite
+Toys,Rocking horse
+Toys,Dice
+Toys,Jigsaw
+Toys,Yo-yo
+Toys,Doll

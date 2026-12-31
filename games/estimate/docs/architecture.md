@@ -16,6 +16,8 @@ lobby ──► guessing ──► allSubmitted ──► reveal ──► guess
 - **`allSubmitted`** — server-driven transition once every _connected_ player has submitted.
   A disconnect can trigger it at once, without a grace period. Someone who returns before the
   reveal without a guess puts the room back into `guessing`.
+  The host can also force it with `skipWaiting` from `MIN_GUESSES_TO_SKIP` (1) guess on. That is
+  final for the round (`waitingSkipped`): a returning player does not reopen it.
   The room view shows every guess on the number line. The solution stays hidden until the
   host presses the explicit `revealSolution` event.
 - **`reveal`** — host pressed "Auflösen". The solution marker appears on the number line,
@@ -33,7 +35,7 @@ and we should show the winner banner".
 | ------------------------------ | ----------------------------------------------------------------- |
 | `models/room.ts`               | in-memory room store keyed by `roomCode` and `matchKey`           |
 | `models/player.ts`             | `createPlayer`, socket-id index, resume-token generation          |
-| `managers/scoreManager.ts`     | `computeRoundWinners` (pure helper, easy to test)                 |
+| `managers/scoreManager.ts`     | `computeRoundWinners`, `computeRoundPoints` (pure helpers)        |
 | `managers/broadcastManager.ts` | `buildRoomView` — the single source of truth for what clients see |
 | `managers/roundManager.ts`     | state transitions, guess validation, scoring, advance / restart   |
 | `utils/questionLibrary.ts`     | CSV parser, cache, fallback to `DEFAULT_QUESTIONS`                |
@@ -61,6 +63,8 @@ exposes every guess and the solution without relying on the visual chart.
 
 At game start the server draws a shuffled deck containing exactly `totalRounds` unique
 questions. A round consumes the next deck entry, so a match cannot repeat a question.
+`seenQuestionIds` comes from the platform's `createPartyMemory()`, so a replay in the same party
+prefers questions it has not shown yet.
 Socket ownership is indexed by socket id. Rebinding disconnects and unindexes the superseded
 socket; disconnect lookup remains O(1). Empty rooms receive a 30-minute cleanup timer that is
 cancelled by a successful resume.
@@ -70,7 +74,7 @@ cancelled by a successful resume.
 Host identity is **server-derived**, never client-supplied. `autoJoinRoom` calls
 `syncRoomHostAfterJoin` from `apps/platform/server/party/gameAuth.ts` after `authorizePartyJoin`,
 then re-applies the resulting `isHost` flags back to the room's player array. Host-only
-events (`startGame`, `setTotalRounds`, `revealSolution`, `nextRound`, `restartGame`) re-check `isHost` against
+events (`startGame`, `setTotalRounds`, `setScoring`, `skipWaiting`, `revealSolution`, `nextRound`, `restartGame`) re-check `isHost` against
 the socket binding inside the handler — the client `isHost` prop is treated as a hint only.
 
 ## First-join player id
@@ -84,10 +88,10 @@ instead of attempting to add a new one (which would fail with `'Name already tak
 ## Files of interest
 
 - `games/estimate/core/src/types.ts` — `Phase`, `RoomView`, `PlayerView`, `GuessEntry`,
-  `ScoreEntry`, `WinnerEntry`, `StoredSession`, `Question`
+  `ScoreEntry`, `Scoring`, `WinnerEntry`, `StoredSession`, `Question`
 - `games/estimate/core/src/range.ts` — `computeDisplayRange`
 - `games/estimate/core/src/constants.ts` — `MIN_PLAYERS`, `MAX_PLAYERS`, `DEFAULT_TOTAL_ROUNDS`,
-  `MIN_DISPLAY_SPAN`, `GUESS_VALUE_LIMIT`, `DEFAULT_QUESTIONS`
+  `PODIUM_POINTS`, `MIN_GUESSES_TO_SKIP`, `MIN_DISPLAY_SPAN`, `GUESS_VALUE_LIMIT`, `DEFAULT_QUESTIONS`
 - `games/estimate/server/src/socketHandlers.ts` — entry point + all Socket.IO handlers
 - `games/estimate/ui-vue/src/App.vue` — root component, phase routing, socket lifecycle
 - `games/estimate/ui-vue/src/components/NumberLine.vue` — auto-scaled CSS-line with

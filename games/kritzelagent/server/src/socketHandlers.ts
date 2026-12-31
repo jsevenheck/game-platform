@@ -13,6 +13,7 @@ import {
   syncRoomHostFromParty,
   type GameRoomLike,
 } from '../../../../apps/platform/server/party/gameAuth';
+import { createPartyMemory } from '../../../../apps/platform/server/party/partyMemory';
 import {
   attachSocketEventDebugLogging,
   createSocketLogger,
@@ -29,7 +30,7 @@ import {
 import { createSocketRateLimiter } from '../../../../apps/platform/server/observability/rateLimit';
 import { ROOM_IDLE_TIMEOUT_MS } from '../../core/src/constants';
 import type { ClientToServerEvents, ServerToClientEvents } from '../../core/src/events';
-import type { ServerRoom } from '../../core/src/types';
+import type { Phase, ServerRoom } from '../../core/src/types';
 import {
   attachPlayerToRoom,
   clearRoomCleanup,
@@ -50,6 +51,7 @@ import {
   setTotalRounds,
   startGame,
   submitAgentGuess,
+  skipWaiting,
   submitStroke,
   submitVote,
 } from './managers/roundManager';
@@ -58,6 +60,10 @@ type KritzelagentSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
 type KritzelagentNamespace = Namespace<ClientToServerEvents, ServerToClientEvents>;
 
 const GAME_ID = 'kritzelagent';
+
+/** Topics each party has already played; entries disappear together with the party. */
+const getSeenTopics = createPartyMemory();
+
 const INVALID_REQUEST_ERROR = 'Invalid request';
 
 // Per-socket rate limit for stroke submission — the one high-frequency,
@@ -294,6 +300,7 @@ export function registerKritzelagent(
             matchKey: sessionId,
             hostPlayerId: authorizedPlayerId,
             locale: authorization.locale,
+            seenTopicIds: getSeenTopics(authorization.party),
           });
           bindPlayerToSocket(nsp, socket, room, authorizedPlayerId);
           syncHostAfterJoin(room, authorization.hostPlayerId, !authorization.hostConnected);
@@ -501,6 +508,41 @@ export function registerKritzelagent(
         if (error instanceof KritzelagentError) return respond({ ok: false, error: error.message });
         instrumentation.finishError();
         socketLogger.error({ err: error }, 'kritzelagent agent guess failed');
+        return respond({ ok: false, error: 'Action failed' });
+      }
+    });
+
+    socket.on('skipWaiting', (data: unknown, callback: unknown) => {
+      const instrumentation = startSocketHandlerInstrumentation(namespace, 'skipWaiting', GAME_ID);
+      const respond = createResponder<ActionResponse>(instrumentation, callback);
+      try {
+        if (!isObjectPayload(data)) return respond({ ok: false, error: INVALID_REQUEST_ERROR });
+        const roomCode = requiredString(data.roomCode);
+        const phase = requiredString(data.phase);
+        const round = readFiniteNumber(data.round);
+        const turn = readFiniteNumber(data.turn);
+        const room = roomCode ? getRoomByCode(roomCode) : undefined;
+        if (!room) return respond({ ok: false, error: 'Room not found' });
+        if (!phase || round === undefined || turn === undefined)
+          return respond({ ok: false, error: INVALID_REQUEST_ERROR });
+        const authorization = authorizeHost(nsp, socket, room);
+        if (!authorization.ok) {
+          return respond({
+            ok: false,
+            error: authorization.error === 'Only host' ? 'Only host can act' : authorization.error,
+          });
+        }
+        skipWaiting(room, phase as Phase, round, turn);
+        broadcastGameRoom(nsp, room);
+        socketLogger.info(
+          { roomCode: room.roomCode, phase, currentRound: round },
+          'kritzelagent host moved on without waiting'
+        );
+        return respond({ ok: true });
+      } catch (error) {
+        if (error instanceof KritzelagentError) return respond({ ok: false, error: error.message });
+        instrumentation.finishError();
+        socketLogger.error({ err: error }, 'kritzelagent skip failed');
         return respond({ ok: false, error: 'Action failed' });
       }
     });

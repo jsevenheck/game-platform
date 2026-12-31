@@ -7,11 +7,12 @@ export const rulesEn = {
 Everyone else calls out a fitting answer. The first correct one wins the round and 1 point.
 The reader decides who was first and marks that player.
 The winner reads the next task. Most points after all rounds wins.`,
-  imposter: `Everyone sees the same secret word, except the infiltrator. Depending on the setting there may be none.
+  imposter: `Everyone sees the same secret word, except the imposter. Depending on the setting there may be none.
+In Undercover mode the imposter gets a similar word and does not know it.
 In turn, each player gives a short clue that shows they know the word without giving it away.
 After a discussion, everyone votes for a suspect.
-A caught infiltrator may still guess the word. If it is right, the infiltrator wins the round.
-The infiltrator gets 2 points for a win, otherwise everyone else gets 1 point. The first to reach the target score wins.`,
+A caught imposter may still guess the word. If it is right, the imposter wins the round.
+The imposter gets 2 points for a win, otherwise everyone else gets 1 point. The first to reach the target score wins.`,
   'secret-signals': `The game is played in teams. Each team has one Director, the others are Agents.
 Only Directors see which words on the board belong to which team.
 On their turn, the Director gives one word and a number: how many of the team’s words it fits.
@@ -30,11 +31,12 @@ Cards you beat and Scout tokens bring points, cards left in your hand cost point
   estimate: `Everyone secretly estimates the answer to the same question as a number.
 After the last estimate the host reveals the answer.
 The closest estimate wins 1 point. In a tie, everyone involved gets it.
+With “Podium” scoring the three closest estimates earn 3, 2 and 1 point.
 Most points after all questions wins.`,
   kritzelagent: `Everyone knows the topic, except the Kritzelagent, who only sees the category.
 In turn, each player adds one single stroke to the shared picture, for two passes.
 Then everyone votes: who drew without a clue?
-An agent who gets caught may still guess the topic.
+An agent who gets caught may still guess the topic. A small typo does not matter.
 The agent gets 2 points for staying hidden or guessing right, otherwise everyone else gets 1 point.`,
   'herd-mentality': `Everyone secretly answers the same question. The aim is to think like the others.
 Whoever gave the most common answer gets one cow each. In a tie, nobody gets one.
@@ -44,7 +46,8 @@ The first to reach the cow target without the Pink Cow wins.`,
 Then all bluffs appear, mixed with the real answer. Choose the one you believe.
 Finding the real answer: 2 points.
 Every player who falls for your bluff: 1 point.
-Writing the real answer yourself: 3 points, and you sit out the vote.`,
+Writing the real answer yourself: 3 points, and you sit out the vote.
+In number bluff every answer is a whole number, and they are listed by size for the vote.`,
   krakelpost: `Everyone writes a sentence and passes it on.
 Whoever gets a text draws it. Whoever gets a drawing describes it.
 You only ever see the last sheet, never what came before.
@@ -62,6 +65,22 @@ The word itself and the five forbidden words on the card must not be used.
 The other team sees the card too and presses “Forbidden!” when one slips out.
 A correct word is worth 1 point, a forbidden one costs 1 point. Skipping costs only time.
 After each turn the host can correct disputed cards. Most points wins.`,
+  pinselblitz: `One player picks one of three words and draws it. Letters and numbers are not allowed.
+Everyone else types guesses at the same time. Capital letters, spaces and articles do not matter.
+A correct guess is worth 100 points at once and falls to 40 by the end of the time.
+The drawer gets the average of what the others scored, so a clear picture pays off.
+At half time and at three quarters, one letter of longer words appears.
+Everyone draws equally often. Most points wins.`,
+  tierlist: `Everyone secretly sorts the same eight things into the tiers S, A, B, C and D. S is the best.
+All lists together make the group list: for each item, the middle placement counts.
+An exact match scores 2 points, one tier off scores 1 point.
+If the middle falls between two tiers, both count as a match.
+Then you see what you disagree about most. Most points wins.`,
+  zeitstrahl: `The timeline starts with three events and their years.
+Each round adds a new one. Everyone secretly picks the gap it belongs in.
+The right gap scores 2 points, the gap right next to it scores 1 point.
+Then the event joins the line with its year, and the gaps get tighter.
+With a time limit, the last gap you tapped counts. Most points wins.`,
 };
 
 export type RulesMessages = typeof rulesEn;

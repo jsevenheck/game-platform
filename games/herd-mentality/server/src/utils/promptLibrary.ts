@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { createComponentLogger } from '../../../../../apps/platform/server/logging/logger';
+import { pickUnseen } from '../../../../../apps/platform/server/party/partyMemory';
 import { DEFAULT_PROMPTS } from '../../../core/src/constants';
 import type { Prompt } from '../../../core/src/types';
 
@@ -56,13 +57,13 @@ export function getPromptLibrary(locale: PromptLocale = 'en'): Prompt[] {
   return prompts.map((prompt) => ({ ...prompt }));
 }
 
-export function pickRandomPrompts(count: number, locale: PromptLocale = 'en'): Prompt[] {
-  const pool = getPromptLibrary(locale);
-  for (let i = pool.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j]!, pool[i]!];
-  }
-  return pool.slice(0, Math.max(0, count)).map((prompt) => ({ ...prompt }));
+/** Draws distinct prompts, preferring ones the party has not played yet. */
+export function pickRandomPrompts(
+  count: number,
+  locale: PromptLocale = 'en',
+  seenPromptIds: Set<string> = new Set()
+): Prompt[] {
+  return pickUnseen(getPromptLibrary(locale), count, seenPromptIds, (prompt) => prompt.id);
 }
 
 export function __resetPromptLibraryCacheForTests(): void {

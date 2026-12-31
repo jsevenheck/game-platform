@@ -1,7 +1,7 @@
 import type { Namespace, Server, Socket } from 'socket.io';
 import type { Logger } from 'pino';
 import { getPartyByActiveMatch } from '../../../../apps/platform/server/party/partyStore';
-import type { PartySession } from '../../../../apps/platform/server/party/types';
+import { createPartyMemory } from '../../../../apps/platform/server/party/partyMemory';
 import {
   authorizePartyJoin,
   createAbsentPlayerRecheck,
@@ -39,6 +39,7 @@ import {
   settleRoom,
   skipWaiting,
   startGame,
+  isGameMode,
   submitBluff,
   submitVote,
   updateSettings,
@@ -71,16 +72,7 @@ const gameplayRateLimit = createSocketRateLimiter({ windowMs: 1_000, max: 20 });
  * Questions each party has already played, so a replay does not repeat known
  * answers. Entries disappear together with the party.
  */
-const seenQuestionsByParty = new WeakMap<PartySession, Set<string>>();
-
-function getSeenQuestions(party: PartySession): Set<string> {
-  let seen = seenQuestionsByParty.get(party);
-  if (!seen) {
-    seen = new Set();
-    seenQuestionsByParty.set(party, seen);
-  }
-  return seen;
-}
+const getSeenQuestions = createPartyMemory();
 
 function isObjectPayload(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -343,8 +335,9 @@ function registerGameHandlers(
         cb,
         (room, _playerId, payload) => {
           const totalRounds = readFiniteNumber(payload.totalRounds);
-          if (totalRounds === undefined) return INVALID_REQUEST;
-          updateSettings(room, totalRounds);
+          const mode = payload.mode ?? room.mode;
+          if (totalRounds === undefined || !isGameMode(mode)) return INVALID_REQUEST;
+          updateSettings(room, totalRounds, mode);
           broadcastRoom(nsp, room);
           return { ok: true };
         },

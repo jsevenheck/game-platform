@@ -13,6 +13,7 @@ export const en = {
     kick: 'Kick',
     kickPlayer: 'Kick {name}',
     settings: 'Game Settings',
+    mode: 'Game mode',
     infiltrators: 'Imposters',
     paranoia: '(Paranoia Mode!)',
     timer: 'Discussion Timer',
@@ -29,7 +30,15 @@ export const en = {
     decrease: 'Decrease',
     increase: 'Increase',
   },
+  mode: {
+    classic: 'Classic',
+    classicText: 'The imposter sees no word and has to bluff.',
+    undercover: 'Undercover',
+    undercoverText: 'The imposter gets a similar word and does not know it.',
+  },
   description: {
+    yourWord: 'Your Word',
+    undercoverHint: 'At most one player has a similar but different word. Could it be you?',
     secretWord: 'The Secret Word',
     civilian: 'You are a Civilian',
     yourRole: 'Your Role',
@@ -56,6 +65,7 @@ export const en = {
     submittedCount: '{count} / {total} submitted',
   },
   voting: {
+    skipHelp: 'Missing votes do not count.',
     descriptions: 'Descriptions',
     discussion: 'Discussion Time',
     discuss: 'Discuss who might be the Imposter!',
@@ -81,6 +91,9 @@ export const en = {
     caught: 'Caught!',
     escaped: 'Escaped!',
     lastChance: 'Last Chance!',
+    decoyWas: 'The imposter had “{word}”',
+    caughtUndercoverHint:
+      'You were the imposter, and your word “{word}” was not the one the others had. Guess theirs and steal the win!',
     caughtHint: 'You were caught! Guess the secret word to steal the win!',
     guessLabel: 'Secret word guess',
     guessPlaceholder: 'Your guess...',
@@ -112,6 +125,7 @@ export const en = {
     waiting: 'Waiting for host to restart...',
   },
   errors: {
+    at_least_n_player_must_have_voted_first: 'At least {0} player must have voted first.',
     you_were_removed_from_the_lobby: 'You were removed from the lobby.',
     can_only_advance_from_reveal: 'You can only advance from the reveal.',
     can_only_configure_in_lobby: 'Settings can only be changed in the lobby.',

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import SkipIdleTurn from '@platform/components/SkipIdleTurn.vue';
 import { useGameStore } from '../stores/game';
 import PlayerBoard from './PlayerBoard.vue';
 import HitStayControls from './HitStayControls.vue';
@@ -8,10 +9,12 @@ import ActionTargetPicker from './ActionTargetPicker.vue';
 import CardDrawToast from './CardDrawToast.vue';
 import ActionAnnouncement from './ActionAnnouncement.vue';
 
+defineProps<{ skipPending?: boolean }>();
 const emit = defineEmits<{
   hit: [];
   stay: [];
   'choose-target': [targetPlayerId: string];
+  skip: [turnKey: string];
 }>();
 
 const { t } = useI18n();
@@ -51,6 +54,13 @@ const showFlipThreePrompt = computed(
     !store.hasPendingActionToResolve &&
     (store.myRoundPlayer?.flipThreeRemaining ?? 0) > 0
 );
+
+/** Whom the round waits for, unless it is you. */
+const awaitedNames = computed(() => {
+  const id = round.value?.pendingAction?.drawerId ?? round.value?.currentTurnPlayerId;
+  const name = id && id !== store.playerId ? playerMap.value[id]?.name : undefined;
+  return name ? [name] : [];
+});
 
 const currentTurnPlayerName = computed(() => {
   const id = round.value?.currentTurnPlayerId;
@@ -143,6 +153,18 @@ const currentTurnPlayerName = computed(() => {
         {{ t('flip7.table.drawCard') }}
       </button>
     </div>
+
+    <!-- Idle player: the host can move on -->
+    <SkipIdleTurn
+      v-if="store.isHost && round && awaitedNames.length > 0"
+      class="mt-auto pt-4 text-center"
+      :turn-key="round.turnKey"
+      :names="awaitedNames"
+      :help="t('flip7.table.skipHelp')"
+      :pending="skipPending"
+      test-id="flip7-skip"
+      @skip="emit('skip', $event)"
+    />
 
     <!-- Action target picker modal -->
     <ActionTargetPicker

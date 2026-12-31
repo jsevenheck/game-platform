@@ -39,6 +39,9 @@ export const en = {
       host: 'Host a Party →',
     },
     library: 'Game Library',
+    groupSize: 'How many are you?',
+    groupSizeAny: 'Any number',
+    groupSizeResult: '{n} game fits | {n} games fit',
     liveRooms: 'Live Rooms',
     host: {
       name: 'Your Name',
@@ -87,6 +90,12 @@ export const en = {
     inviteText: 'Join my party with the code {code}:',
     inviteCopied: 'Link copied ✓',
     inviteManual: 'Share this link:',
+    qrCode: 'QR code',
+    qrTitle: 'Scan to join',
+    qrImage: 'QR code with the invite link for party {code}',
+    qrClose: 'Close',
+    fitMissing: '{n} more needed',
+    fitTooMany: 'Too many players',
     launch: 'Launch Game',
     launchHintSelect: 'Pick a game to launch.',
     launchHintPlayers: '{game} needs at least {min} players ({connected} online).',
@@ -118,6 +127,11 @@ export const en = {
   stepper: {
     decrease: 'Decrease: {label}',
     increase: 'Increase: {label}',
+  },
+  skipWaiting: {
+    waitingFor: 'Still missing: {names}',
+    button: 'Continue without the others',
+    buttonOne: 'Continue without {name}',
   },
   standings: {
     title: 'Standings',
@@ -190,8 +204,22 @@ export const en = {
       description: 'Explain the word to your team without using the forbidden ones',
       category: 'Teams · Words',
     },
+    pinselblitz: {
+      description: 'Draw a word against the clock while everyone else types their guesses',
+      category: 'Drawing · Guessing',
+    },
+    tierlist: {
+      description: 'Sort eight things from S to D and land as close to the group as you can',
+      category: 'Opinions · Party',
+    },
+    zeitstrahl: {
+      description: 'What came first? Slot each event into a timeline that keeps getting tighter',
+      category: 'Knowledge · Guessing',
+    },
   },
   errors: {
+    only_host_can_skip_waiting: 'Only the host can continue without the others.',
+    the_game_has_already_moved_on: 'The game has already moved on.',
     only_the_host_can_remove_players: 'Only the host can remove players.',
     you_cannot_remove_yourself: 'You cannot remove yourself.',
     request_timed_out: 'The server did not respond. Check your connection and try again.',

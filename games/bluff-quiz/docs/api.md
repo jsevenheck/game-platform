@@ -13,7 +13,8 @@ pro Sekunde und Socket begrenzt.
   tritt bei oder verbindet neu. Antwort: `roomCode`, `playerId` und ein privater
   `resumeToken`.
 - `syncAuthority({ roomCode })` gleicht die Host-Rolle mit der Party ab.
-- `updateSettings({ roomCode, totalRounds })` — nur Host, nur in `lobby`; ganze Zahl 1–15.
+- `updateSettings({ roomCode, totalRounds, mode? })` — nur Host, nur in `lobby`; ganze Zahl 1–15,
+  `mode` ist `words` oder `numbers` (ohne Angabe bleibt der Modus).
 - `startGame({ roomCode })` — nur Host, nur in `lobby`, ab drei verbundenen Spielern.
 - `submitBluff({ roomCode, bluff })` — einmal pro Runde, höchstens 60 Zeichen, nur in
   `writing`.

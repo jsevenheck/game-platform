@@ -16,15 +16,14 @@ const props = defineProps<{
 const emit = defineEmits<{ reveal: []; next: [] }>();
 const { t, locale } = useI18n();
 const numberFormatter = computed(() => createNumberFormat(locale.value));
-const standings = computed<StandingEntry[]>(() => {
-  const winnerIds = new Set(props.room.winners.map((winner) => winner.playerId));
-  return props.room.scores.map((score) => ({
+const standings = computed<StandingEntry[]>(() =>
+  props.room.scores.map((score) => ({
     id: score.playerId,
     name: score.name,
     points: score.points,
-    delta: winnerIds.has(score.playerId) ? 1 : 0,
-  }));
-});
+    delta: props.room.roundPoints[score.playerId] ?? 0,
+  }))
+);
 const formatPoints = (points: number) =>
   `${points} ${points === 1 ? t('estimate.scoreboard.point') : t('estimate.scoreboard.points')}`;
 const isLastRound = computed(() => props.room.currentRound >= props.room.totalRounds);

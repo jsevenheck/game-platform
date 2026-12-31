@@ -1,14 +1,15 @@
 import {
   MAX_PLAYERS,
   MAX_TOTAL_ROUNDS,
+  MIN_GUESSES_TO_SKIP,
   MIN_PLAYERS,
   MIN_TOTAL_ROUNDS,
   GUESS_VALUE_LIMIT,
 } from '../../../core/src/constants';
-import type { Phase, ServerRoom } from '../../../core/src/types';
+import type { Phase, Scoring, ServerRoom } from '../../../core/src/types';
 import { findPlayer } from '../models/room';
 import { getQuestionLibrary, pickRandomQuestions } from '../utils/questionLibrary';
-import { computeRoundWinners } from './scoreManager';
+import { computeRoundPoints } from './scoreManager';
 
 export class EstimateError extends Error {
   constructor(message: string) {
@@ -28,7 +29,7 @@ export function allConnectedPlayersSubmitted(room: ServerRoom): boolean {
 }
 
 function prepareQuestionDeck(room: ServerRoom): void {
-  const deck = pickRandomQuestions(room.totalRounds, room.locale);
+  const deck = pickRandomQuestions(room.totalRounds, room.locale, room.seenQuestionIds);
   if (deck.length < room.totalRounds) {
     throw new EstimateError(
       `Need ${room.totalRounds} unique questions, library has ${deck.length}`
@@ -49,6 +50,15 @@ export function setTotalRounds(room: ServerRoom, totalRounds: number): void {
     );
   }
   room.totalRounds = totalRounds;
+}
+
+/** Host picks how rounds are scored; only possible before the game starts. */
+export function setScoring(room: ServerRoom, scoring: unknown): void {
+  if (room.phase !== 'lobby') {
+    throw new EstimateError(`Cannot change settings in phase ${room.phase}`);
+  }
+  if (scoring !== 'closest' && scoring !== 'podium') throw new EstimateError('Invalid scoring');
+  room.scoring = scoring satisfies Scoring;
 }
 
 /** Start the first round. The host triggers this. */
@@ -80,7 +90,9 @@ function advanceRound(room: ServerRoom): void {
   if (!room.question) {
     throw new EstimateError(`Question deck exhausted at round ${room.currentRound}`);
   }
+  room.seenQuestionIds.add(room.question.id);
   room.guesses.clear();
+  room.waitingSkipped = false;
   room.phase = 'guessing';
 }
 
@@ -109,6 +121,18 @@ export function submitGuess(room: ServerRoom, playerId: string, guess: number): 
   }
 }
 
+/** Host goes on without the players who have not guessed yet. */
+export function skipWaiting(room: ServerRoom, round: number): void {
+  if (room.phase !== 'guessing' || room.currentRound !== round) {
+    throw new EstimateError('The game has already moved on');
+  }
+  if (room.guesses.size < MIN_GUESSES_TO_SKIP) {
+    throw new EstimateError(`At least ${MIN_GUESSES_TO_SKIP} player must have guessed first`);
+  }
+  room.waitingSkipped = true;
+  room.phase = 'allSubmitted';
+}
+
 /** Host reveals the solution; winners are computed and awarded. */
 export function revealSolution(room: ServerRoom): void {
   if (room.phase !== 'allSubmitted') {
@@ -118,14 +142,13 @@ export function revealSolution(room: ServerRoom): void {
     throw new EstimateError('No question to reveal');
   }
 
-  // Award +1 to every winner (ties all get the point).
   const guesses = Array.from(room.guesses.entries()).map(([playerId, guess]) => ({
     playerId,
     guess,
   }));
-  const winnerIds = computeRoundWinners(guesses, room.question.answer);
-  for (const id of winnerIds) {
-    room.scores.set(id, (room.scores.get(id) ?? 0) + 1);
+  const points = computeRoundPoints(guesses, room.question.answer, room.scoring);
+  for (const [id, earned] of Object.entries(points)) {
+    room.scores.set(id, (room.scores.get(id) ?? 0) + earned);
   }
 
   // Phase stays 'reveal' so clients continue to show the solution +

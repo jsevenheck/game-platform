@@ -8,6 +8,8 @@ import App from '../src/App.vue';
 import ReplayWish from '../src/components/ReplayWish.vue';
 import RulesButton from '../src/components/RulesButton.vue';
 import ScoreStandings from '../src/components/ScoreStandings.vue';
+import SkipIdleTurn from '../src/components/SkipIdleTurn.vue';
+import SkipWaiting from '../src/components/SkipWaiting.vue';
 import { partyConnectionLost, partyServerRestarting } from '../src/composables/usePartySocket';
 import { clientGameRegistry } from '../src/games';
 import { i18n, setLocale } from '../src/i18n';
@@ -89,6 +91,34 @@ describe('ReplayWish', () => {
     const html = await render(ReplayWish);
     expect(html.includes('data-testid="replay-wish"')).toBe(hasButton);
     expect(text(html.slice(html.indexOf('<p')))).toBe(names && `Want to play again: ${names}`);
+  });
+});
+
+describe('SkipWaiting', () => {
+  const props = { names: ['Bob', 'Carol'], canSkip: true, help: 'They get nothing.' };
+
+  it('names who is missing and offers to go on', async () => {
+    expect(text(await render(SkipWaiting, props))).toBe(
+      'Still missing: Bob, Carol Continue without the others They get nothing.'
+    );
+  });
+
+  it('names a single missing player on the button', async () => {
+    expect(text(await render(SkipWaiting, { ...props, names: ['Bob'] }))).toContain(
+      'Continue without Bob'
+    );
+  });
+
+  it('only informs players who may not skip and disappears when nobody is missing', async () => {
+    expect(await render(SkipWaiting, { ...props, canSkip: false })).not.toContain('<button');
+    expect(text(await render(SkipWaiting, { ...props, names: [] }))).toBe('');
+  });
+});
+
+describe('SkipIdleTurn', () => {
+  it('stays hidden at first, so nobody is rushed', async () => {
+    const props = { turnKey: '1|a', names: ['Bob'], help: 'Bob stays.' };
+    expect(text(await render(SkipIdleTurn, props))).toBe('');
   });
 });
 

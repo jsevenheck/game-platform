@@ -7,8 +7,16 @@ import {
   MIN_TOTAL_ROUNDS,
   MIN_VOTES_TO_SKIP,
 } from '../../../core/src/constants';
-import { buildOptions, isRealAnswer, normalizeBluff, scoreRound } from '../../../core/src/rules';
-import type { Phase, ServerRoom } from '../../../core/src/types';
+import {
+  buildOptions,
+  compareNumberOptions,
+  formatNumber,
+  isRealAnswer,
+  normalizeBluff,
+  parseWholeNumber,
+  scoreRound,
+} from '../../../core/src/rules';
+import type { GameMode, Phase, ServerRoom } from '../../../core/src/types';
 import { findPlayer } from '../models/room';
 import { getQuestionLibrary, pickQuestions, shuffle } from '../utils/questionLibrary';
 
@@ -19,16 +27,25 @@ export class BluffQuizError extends Error {
   }
 }
 
-/** The host picks the match length; only possible before the game starts. */
-export function updateSettings(room: ServerRoom, totalRounds: number): void {
+export function isGameMode(value: unknown): value is GameMode {
+  return value === 'words' || value === 'numbers';
+}
+
+/** The host picks match length and mode; only possible before the game starts. */
+export function updateSettings(
+  room: ServerRoom,
+  totalRounds: number,
+  mode: GameMode = room.mode
+): void {
   if (room.phase !== 'lobby')
     throw new BluffQuizError(`Cannot change settings in phase ${room.phase}`);
-  const maxRounds = Math.min(MAX_TOTAL_ROUNDS, getQuestionLibrary(room.locale).length);
+  const maxRounds = Math.min(MAX_TOTAL_ROUNDS, getQuestionLibrary(room.locale, mode).length);
   if (!Number.isInteger(totalRounds) || totalRounds < MIN_TOTAL_ROUNDS || totalRounds > maxRounds)
     throw new BluffQuizError(
       `Rounds must be a whole number between ${MIN_TOTAL_ROUNDS} and ${maxRounds}`
     );
   room.totalRounds = totalRounds;
+  room.mode = mode;
 }
 
 export function startGame(room: ServerRoom): void {
@@ -37,7 +54,7 @@ export function startGame(room: ServerRoom): void {
     throw new BluffQuizError(`Need at least ${MIN_PLAYERS} connected players to start`);
   if (room.players.length > MAX_PLAYERS)
     throw new BluffQuizError(`Too many players (max ${MAX_PLAYERS})`);
-  const deck = pickQuestions(room.totalRounds, room.locale, room.seenQuestionIds);
+  const deck = pickQuestions(room.totalRounds, room.locale, room.seenQuestionIds, room.mode);
   if (deck.length < room.totalRounds) throw new BluffQuizError('Not enough unique questions');
   room.questionDeck = deck;
   beginRound(room, 1);
@@ -62,13 +79,23 @@ function requireConnectedPlayer(room: ServerRoom, playerId: string): void {
     throw new BluffQuizError('Player is not connected to this room');
 }
 
+function readBluff(room: ServerRoom, rawBluff: unknown): string {
+  if (room.mode === 'numbers') {
+    const value = parseWholeNumber(rawBluff);
+    if (value === null) throw new BluffQuizError('Please enter a whole number');
+    return formatNumber(value, room.locale);
+  }
+  const bluff = normalizeBluff(rawBluff, room.locale);
+  if (!bluff) throw new BluffQuizError('Please enter a valid bluff');
+  return bluff;
+}
+
 export function submitBluff(room: ServerRoom, playerId: string, rawBluff: unknown): void {
   if (room.phase !== 'writing' || !room.question)
     throw new BluffQuizError(`Cannot submit a bluff in phase ${room.phase}`);
   requireConnectedPlayer(room, playerId);
   if (isPlayerDone(room, playerId)) throw new BluffQuizError('Bluff already submitted');
-  const bluff = normalizeBluff(rawBluff, room.locale);
-  if (!bluff) throw new BluffQuizError('Please enter a valid bluff');
+  const bluff = readBluff(room, rawBluff);
   // The submission counts either way. Rejecting the real answer would let a
   // player test guesses until one is refused.
   if (isRealAnswer(room.question, bluff)) room.knewAnswerIds.add(playerId);
@@ -115,7 +142,10 @@ export function getStepState(room: ServerRoom, now: number = Date.now()): StepSt
 }
 
 function finishWriting(room: ServerRoom): void {
-  room.options = shuffle(buildOptions(room.question!, room.bluffs)).map((option, index) => ({
+  const options = buildOptions(room.question!, room.bluffs);
+  // Numbers are easier to compare by size, and the order says nothing about the author.
+  const ordered = room.mode === 'numbers' ? options.sort(compareNumberOptions) : shuffle(options);
+  room.options = ordered.map((option, index) => ({
     ...option,
     // Unique per round, so a late vote can never hit an option of the next round.
     id: `${room.currentRound}-${index}`,

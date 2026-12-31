@@ -1,4 +1,4 @@
-import type { RoomView } from './types';
+import type { GameMode, RoomView } from './types';
 
 // ─── Client → Server ─────────────────────────────────────────────────────────
 
@@ -51,6 +51,7 @@ export interface ClientToServerEvents {
       infiltratorCount: number;
       discussionDurationMs: number;
       targetScore: number;
+      mode: GameMode;
     },
     cb: (res: { ok: true } | { ok: false; error: string }) => void
   ) => void;
@@ -82,6 +83,12 @@ export interface ClientToServerEvents {
   /** Player casts a vote during the voting phase */
   submitVote: (
     data: { roomCode: string; playerId: string; targetId: string },
+    cb: (res: { ok: true } | { ok: false; error: string }) => void
+  ) => void;
+
+  /** Host closes the vote without the players who have not voted yet */
+  skipVoting: (
+    data: { roomCode: string; playerId: string; round: number },
     cb: (res: { ok: true } | { ok: false; error: string }) => void
   ) => void;
 

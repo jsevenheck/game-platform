@@ -229,6 +229,54 @@ export const clientGameRegistry: PlatformGameModule[] = [
     },
     loadClient: () => import('@wortsperre-ui/PlatformAdapter.vue'),
   },
+  {
+    definition: {
+      id: 'pinselblitz',
+      name: 'Pinselblitz',
+      minPlayers: 3,
+      maxPlayers: 16,
+    },
+    platformMeta: {
+      icon: '🎨',
+      gradFrom: '#854d0e',
+      gradTo: '#140e04',
+      description: 'Draw a word against the clock while everyone else types their guesses',
+      category: 'Drawing · Guessing',
+    },
+    loadClient: () => import('@pinselblitz-ui/PlatformAdapter.vue'),
+  },
+  {
+    definition: {
+      id: 'tierlist',
+      name: 'Tierlist',
+      minPlayers: 3,
+      maxPlayers: 12,
+    },
+    platformMeta: {
+      icon: '🏆',
+      gradFrom: '#3730a3',
+      gradTo: '#0a0a1f',
+      description: 'Sort eight things from S to D and land as close to the group as you can',
+      category: 'Opinions · Party',
+    },
+    loadClient: () => import('@tierlist-ui/PlatformAdapter.vue'),
+  },
+  {
+    definition: {
+      id: 'zeitstrahl',
+      name: 'Zeitstrahl',
+      minPlayers: 2,
+      maxPlayers: 12,
+    },
+    platformMeta: {
+      icon: '⏳',
+      gradFrom: '#7c4a1e',
+      gradTo: '#160d06',
+      description: 'What came first? Slot each event into a timeline that keeps getting tighter',
+      category: 'Knowledge · Guessing',
+    },
+    loadClient: () => import('@zeitstrahl-ui/PlatformAdapter.vue'),
+  },
 ];
 export function getClientGame(gameId: string): PlatformGameModule | undefined {
   return clientGameRegistry.find((g) => g.definition.id === gameId);

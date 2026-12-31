@@ -1,4 +1,4 @@
-import type { Phase, RoomView } from './types';
+import type { GameMode, Phase, RoomView } from './types';
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 type Ack = (res: ActionResult) => void;
@@ -13,7 +13,10 @@ export interface ClientToServerEvents {
     ) => void
   ) => void;
   syncAuthority: (data: { roomCode: string }, cb: Ack) => void;
-  updateSettings: (data: { roomCode: string; totalRounds: number }, cb: Ack) => void;
+  updateSettings: (
+    data: { roomCode: string; totalRounds: number; mode?: GameMode },
+    cb: Ack
+  ) => void;
   startGame: (data: { roomCode: string }, cb: Ack) => void;
   submitBluff: (data: { roomCode: string; bluff: string }, cb: Ack) => void;
   submitVote: (data: { roomCode: string; optionId: string }, cb: Ack) => void;

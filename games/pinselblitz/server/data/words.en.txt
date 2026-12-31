@@ -1,0 +1,360 @@
+# One word per line, followed by other accepted answers separated by |. Each line holds the same word in both languages.
+Apple
+Banana
+Strawberry
+Pineapple
+Cherry
+Grapes|Grape
+Watermelon|Melon
+Lemon
+Pear
+Carrot
+Tomato
+Pumpkin
+Corn|Corncob
+Broccoli
+Mushroom
+Onion
+Pizza
+Hamburger|Burger
+Hot dog
+Fries|French fries|Chips
+Spaghetti|Pasta|Noodles
+Fried egg|Egg
+Pretzel
+Croissant
+Cheese
+Sandwich
+Sushi
+Ice cream cone|Ice cream
+Birthday cake|Cake
+Gingerbread man
+Lollipop
+Donut|Doughnut
+Popcorn
+Coffee cup|Cup|Mug
+Teapot
+Dog
+Cat
+Mouse
+Rabbit|Bunny
+Hedgehog
+Squirrel
+Fox
+Bear
+Polar bear
+Panda
+Lion
+Tiger
+Elephant
+Giraffe
+Zebra
+Rhinoceros|Rhino
+Hippopotamus|Hippo
+Monkey
+Kangaroo
+Koala
+Camel
+Horse
+Cow
+Pig
+Sheep
+Goat
+Rooster
+Chicken|Hen
+Duck
+Swan
+Owl
+Parrot
+Penguin
+Flamingo
+Eagle
+Peacock
+Bat
+Snake
+Crocodile|Alligator
+Turtle|Tortoise
+Frog
+Chameleon
+Snail
+Butterfly
+Bee
+Ladybird|Ladybug
+Spider
+Ant
+Caterpillar
+Earthworm|Worm
+Shark
+Whale|Blue whale
+Dolphin
+Octopus|Squid
+Jellyfish
+Seahorse
+Crab
+Starfish
+Dinosaur
+Dragon
+Unicorn
+Mermaid
+Ghost
+Vampire
+Witch
+Wizard|Magician
+Pirate
+Knight
+Princess
+King
+Clown
+Robot
+Alien
+Astronaut
+Ninja
+Cowboy
+Angel
+Devil
+Mummy
+Zombie
+Santa Claus|Santa|Father Christmas
+Snowman
+Scarecrow
+Police officer|Policeman
+Firefighter|Fireman
+Doctor
+Chef|Cook
+Painter
+Diver
+Bicycle|Bike
+Motorcycle|Motorbike
+Car
+Bus
+Tractor
+Excavator|Digger
+Fire engine|Fire truck
+Ambulance
+Train
+Airplane|Plane|Aeroplane
+Helicopter
+Hot air balloon
+Rocket
+UFO|Flying saucer
+Sailboat|Sailing boat
+Submarine
+Anchor
+Skateboard
+Sledge|Sled
+Pram|Stroller|Baby carriage
+Traffic light|Traffic lights
+Petrol station|Gas station
+Bridge
+Road|Street
+House
+Castle
+Tent
+Igloo
+Tree house
+Lighthouse
+Windmill
+Pyramid|Pyramids
+Eiffel Tower
+Statue of Liberty
+Church
+Farm
+Ferris wheel|Big wheel
+Roller coaster
+Carousel|Merry-go-round
+Circus|Circus tent
+Playground
+Swing
+Slide
+Fountain
+Garden gnome|Gnome
+Graveyard|Cemetery
+Sun
+Moon
+Star
+Cloud
+Rainbow
+Lightning
+Umbrella
+Tornado|Whirlwind
+Snowflake
+Volcano
+Mountain
+Island
+Beach
+Waterfall
+Desert
+Palm tree|Palm
+Christmas tree|Fir tree
+Tree
+Flower
+Sunflower
+Rose
+Cactus
+Shamrock|Four-leaf clover|Clover
+Campfire|Fire
+Globe|Earth
+Saturn
+Telescope
+Chair
+Table
+Bed
+Sofa|Couch
+Lamp
+Light bulb
+Candle
+Television|TV
+Fridge|Refrigerator
+Washing machine
+Toaster
+Microwave
+Vacuum cleaner|Hoover
+Iron
+Bathtub|Bath
+Shower
+Toilet
+Toilet paper|Loo roll
+Toothbrush
+Soap
+Mirror
+Hairdryer
+Comb
+Hairbrush|Brush
+Stairs|Staircase
+Ladder
+Door
+Window
+Key
+Padlock|Lock
+Alarm clock
+Hourglass
+Wristwatch|Watch
+Letterbox|Mailbox|Postbox
+Present|Gift
+Balloon
+Teddy bear|Teddy
+Doll
+Dice|Die
+Jigsaw|Jigsaw puzzle|Puzzle
+Kite
+Yo-yo
+Book
+Newspaper
+Pencil
+Scissors
+Ruler
+Paper clip
+Backpack|Rucksack
+Suitcase
+Computer
+Mobile phone|Smartphone|Cell phone|Phone
+Headphones
+Camera
+Microphone
+Guitar
+Piano
+Drum|Drums
+Trumpet
+Violin|Fiddle
+Hammer
+Saw
+Screwdriver
+Shovel|Spade
+Watering can
+Lawn mower
+Bucket
+Broom
+Axe
+Magnet
+Torch|Flashlight
+Battery
+Mousetrap
+Fishing rod
+Fork
+Spoon
+Knife
+Frying pan|Pan
+Corkscrew
+Glasses
+Sunglasses
+Hat
+Crown
+Beanie|Woolly hat
+Scarf
+Glove|Gloves
+Trousers|Pants
+Dress
+Sock|Socks
+Shoe
+Wellington boots|Rubber boots|Boots
+Flip-flops
+Tie
+Bow tie
+Bikini
+Ring|Wedding ring
+Necklace
+Hand
+Foot
+Eye
+Ear
+Nose
+Mouth
+Tooth
+Heart
+Brain
+Skeleton
+Skull
+Moustache|Mustache
+Football|Soccer
+Basketball
+Tennis
+Golf
+Bowling
+Boxing
+Skiing
+Surfing
+Fishing
+Yoga
+Swimming
+Trophy|Cup
+Medal|Gold medal
+Target|Bullseye
+Treasure chest
+Treasure map
+Sword
+Cannon
+Bomb
+Bow and arrow
+Boomerang
+Easter bunny
+Easter egg
+Fireworks|Firework
+Wedding
+School
+Hospital
+Prison|Jail
+Library
+Airport
+Sleeping|Sleep
+Brushing teeth
+Taking a shower|Showering
+Dancing
+Crying
+Laughing
+Sneezing
+Spider web|Cobweb
+Bird's nest|Nest
+Doghouse|Kennel
+Fishbowl|Goldfish bowl
+Socket|Power outlet
+Shopping trolley|Shopping cart
+Paintbrush|Brush
+Plaster|Band-aid
+Syringe
+Crutches|Crutch
+Wheelchair
+Parachute
+Magic wand
+Crystal ball
+Horseshoe
+Message in a bottle

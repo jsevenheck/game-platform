@@ -113,16 +113,19 @@ const voteTally = computed(() => {
 
     <div
       v-if="store.room?.secretWord"
-      class="text-center px-8 py-6 bg-success-muted border border-success/20 rounded-xl"
+      class="max-w-full text-center px-[min(2rem,8vw)] py-6 bg-success-muted border border-success/20 rounded-xl"
     >
       <p class="text-muted-foreground text-sm uppercase tracking-[0.15em] mb-1">
         {{ t('imposter.reveal.wordWas') }}
       </p>
-      <h1 class="text-4xl font-black text-success">{{ store.room?.secretWord }}</h1>
+      <h1 class="text-4xl font-black text-success wrap-anywhere">{{ store.room?.secretWord }}</h1>
+      <p v-if="store.room?.decoyWord" class="text-muted text-sm mt-2" data-testid="imposter-decoy">
+        {{ t('imposter.reveal.decoyWas', { word: store.room.decoyWord }) }}
+      </p>
     </div>
     <div
       v-else-if="store.room?.waitingForGuess"
-      class="word-hidden text-center px-8 py-6 bg-imposter-muted border border-imposter/25 rounded-xl"
+      class="word-hidden max-w-full text-center px-[min(2rem,8vw)] py-6 bg-imposter-muted border border-imposter/25 rounded-xl"
     >
       <p class="text-muted-foreground text-sm uppercase tracking-[0.15em] mb-1">
         {{ t('imposter.reveal.secretWord') }}
@@ -155,7 +158,7 @@ const voteTally = computed(() => {
           <span
             v-for="id in store.room.infiltratorIds"
             :key="id"
-            class="inline-flex items-center gap-1.5 px-4 py-2 bg-danger/10 border border-danger/30 rounded-md text-danger font-bold text-lg"
+            class="inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 px-[min(1rem,16px)] py-2 wrap-anywhere bg-danger/10 border border-danger/30 rounded-md text-danger font-bold text-lg"
           >
             {{ getPlayerName(id) }}
             <span
@@ -177,7 +180,11 @@ const voteTally = computed(() => {
     >
       <h3 class="text-danger text-xl mb-1">{{ t('imposter.reveal.lastChance') }}</h3>
       <p class="text-muted text-sm mb-4">
-        {{ t('imposter.reveal.caughtHint') }}
+        {{
+          store.room?.mode === 'undercover'
+            ? t('imposter.reveal.caughtUndercoverHint', { word: store.myWord })
+            : t('imposter.reveal.caughtHint')
+        }}
       </p>
       <div class="flex gap-2 flex-wrap">
         <label for="imposter-guess" class="sr-only">{{ t('imposter.reveal.guessLabel') }}</label>

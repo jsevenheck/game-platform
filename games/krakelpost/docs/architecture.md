@@ -31,6 +31,9 @@ nutzt das Spiel `createAbsentPlayerRecheck` nicht.
 **Entwürfe** liegen in `sessionStorage`. Auch ein kurzer Verbindungsabbruch baut die Ansicht
 neu auf und würde die Zeichnung sonst verwerfen.
 
+**Satzvorschläge** zieht `startGame` über die Party-Erinnerung (`createPartyMemory`), damit ein
+neues Spiel zuerst Sätze bringt, die die Party noch nicht kennt.
+
 **Teilnehmer** stehen beim Start fest. Wer da länger als zehn Sekunden getrennt war, schaut
 nach einer Rückkehr nur zu.
 

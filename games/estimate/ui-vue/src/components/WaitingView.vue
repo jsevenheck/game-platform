@@ -1,13 +1,18 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import SkipWaiting from '@platform/components/SkipWaiting.vue';
 import { createNumberFormat } from '../lib/numberFormat';
 
 defineProps<{
   submitted: number;
   total: number;
   myGuess: number | null;
+  missingNames: string[];
+  canSkip: boolean;
+  pending: boolean;
 }>();
+const emit = defineEmits<{ skip: [] }>();
 
 const { t, locale } = useI18n();
 const numberFormatter = computed(() => createNumberFormat(locale.value));
@@ -29,6 +34,14 @@ const numberFormatter = computed(() => createNumberFormat(locale.value));
     <p class="text-muted-foreground mt-1">
       {{ t('estimate.waiting.connectedGuessed') }}
     </p>
-    <p class="text-muted-foreground mt-3">{{ t('estimate.waiting.waiting') }}</p>
+    <SkipWaiting
+      class="mt-3"
+      :names="missingNames"
+      :can-skip="canSkip"
+      :help="t('estimate.waiting.skipHelp')"
+      :pending="pending"
+      test-id="estimate-skip"
+      @skip="emit('skip')"
+    />
   </section>
 </template>

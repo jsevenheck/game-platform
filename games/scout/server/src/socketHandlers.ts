@@ -58,6 +58,7 @@ import {
   passAndScout,
   playCards,
   resetToLobby,
+  skipWaiting,
   startGame,
 } from './managers/trickManager';
 
@@ -459,6 +460,33 @@ export function registerScout(io: Server, namespace = '/g/scout'): void {
         }
         return respond({ ok: true });
       } catch (err) {
+        return respond({ ok: false, error: callbackErrorMessage(err) });
+      }
+    });
+
+    socket.on('skipWaiting', (data: unknown, cb: unknown) => {
+      const instrumentation = startSocketHandlerInstrumentation(namespace, 'skipWaiting', gameId);
+      const respond = createInstrumentedResponder<BasicResponse>(instrumentation, cb);
+      try {
+        if (!isObjectPayload(data)) return respond({ ok: false, error: INVALID_REQUEST_ERROR });
+        const roomCode = normalizeRequiredString(data.roomCode);
+        const turnKey = normalizeRequiredString(data.turnKey);
+        if (!roomCode || !turnKey) return respond({ ok: false, error: INVALID_REQUEST_ERROR });
+
+        const room = getRoom(roomCode);
+        if (!room) return respond({ ok: false, error: 'Room not found' });
+        if (!verifyIsHost(socket, room))
+          return respond({ ok: false, error: 'Only host can skip waiting' });
+        const error = skipWaiting(room, turnKey);
+        if (error) return respond({ ok: false, error });
+
+        broadcastRoom(nsp, room);
+        const ended = room.phase === 'ended';
+        socketLogger.info({ roomCode: room.code, ended }, 'scout host moved on without waiting');
+        if (ended) scheduleRoomCleanup(room.code, ROOM_ENDED_CLEANUP_MS);
+        return respond({ ok: true });
+      } catch (err) {
+        instrumentation.finishError();
         return respond({ ok: false, error: callbackErrorMessage(err) });
       }
     });

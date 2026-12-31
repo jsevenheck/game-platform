@@ -98,7 +98,16 @@ ballots without inventing a self/spectator vote.
 ```
 
 Only the caught agent may submit a non-empty topic guess during `agentGuess`.
+Articles, hyphens, spaces and umlaut spelling do not matter, and topics of six or more letters
+allow one typo (`topicMatchesGuess`, built on the shared `guessMatch.ts`).
 The server normalizes case and diacritics for matching.
+
+### `skipWaiting`
+
+Host-only: `{ roomCode, phase, round, turn }`. Goes on without the player(s) the step waits for:
+the active artist forfeits this stroke (`drawing`), missing votes do not count (`voting`, at least
+one vote is needed), a missing agent guess counts as wrong (`agentGuess`). `phase`, `round` and
+`turn` must match the room, otherwise the click came too late and is rejected.
 
 ### `nextRound`, `restartGame`, `syncAuthority`
 

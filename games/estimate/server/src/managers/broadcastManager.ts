@@ -7,7 +7,7 @@ import type {
   ServerRoom,
   WinnerEntry,
 } from '../../../core/src/types';
-import { computeRoundWinners } from './scoreManager';
+import { computeRoundPoints, computeRoundWinners } from './scoreManager';
 
 export function buildRoomView(room: ServerRoom): RoomView {
   const players: PlayerView[] = room.players.map((p) => ({
@@ -59,6 +59,8 @@ export function buildRoomView(room: ServerRoom): RoomView {
     guesses,
     solution,
     winners,
+    scoring: room.scoring,
+    roundPoints: solution !== null ? computeRoundPoints(guesses, solution, room.scoring) : {},
     scores,
     displayRange,
   };

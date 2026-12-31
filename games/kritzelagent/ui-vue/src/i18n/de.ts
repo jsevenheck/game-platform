@@ -12,6 +12,8 @@ export const de: KritzelagentMessages = {
   waiting: {
     title: 'Warte auf die Auflösung…',
     hint: 'Der Kritzelagent gibt seinen letzten Tipp ab.',
+    skip: 'Ohne Tipp auflösen',
+    skipHelp: 'Der fehlende Tipp zählt als falsch geraten.',
   },
   lobby: {
     subtitle: '{min}–{max} Spieler · Zeichnen und Deduktion',
@@ -45,6 +47,8 @@ export const de: KritzelagentMessages = {
     activeTurn: 'Am Zug: {name}',
     nobody: 'niemand',
     canvas: 'Gemeinsame Kritzel-Leinwand',
+    skip: 'Zug überspringen',
+    skipHelp: '{name} verliert diesen Strich und ist im nächsten Durchgang wieder dran.',
   },
   voting: {
     done: 'Die Skizze ist fertig.',
@@ -54,6 +58,7 @@ export const de: KritzelagentMessages = {
     submit: 'Stimme abgeben',
     sending: 'Wird gesendet…',
     progress: '{voted} von {total} Stimmen abgegeben',
+    skipHelp: 'Fehlende Stimmen zählen nicht.',
   },
   agentGuess: {
     done: 'Die Abstimmung ist entschieden.',
@@ -92,6 +97,7 @@ export const de: KritzelagentMessages = {
       'Die Rundenzahl muss eine ganze Zahl zwischen {0} und {1} sein.',
     not_in_room: 'Du bist nicht in diesem Raum.',
     only_host: 'Das kann nur der Host.',
+    at_least_n_player_must_have_voted_first: 'Mindestens {0} Person muss vorher abgestimmt haben.',
     invalid_stroke: 'Ungültiger Strich.',
     invalid_topic_guess: 'Ungültiger Motiv-Tipp.',
     it_is_not_your_drawing_turn: 'Du bist nicht am Zug.',

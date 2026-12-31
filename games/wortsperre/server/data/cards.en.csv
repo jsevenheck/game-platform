@@ -44,7 +44,7 @@ Unicorn,horse,horn,magic,rainbow,mythical
 Sushi,fish,Japan,rice,raw,chopsticks
 Hamburger,bun,meat,fries,cheese,McDonald's
 Pretzel,salt,twist,dough,snack,Germany
-Popcorn,movie,corn,butter,snack,cinema
+Popcorn,movie,kernels,butter,snack,cinema
 Lasagna,pasta,Italy,cheese,layers,Garfield
 Ice cube,cold,drink,frozen,water,glass
 Onion,cry,chop,vegetable,layers,rings
@@ -154,4 +154,104 @@ Secret,tell,whisper,nobody,hide,know
 Lie,truth,nose,Pinocchio,false,tell
 Jealousy,love,relationship,green,envy,feeling
 Compliment,nice,say,pretty,praise,flatter
-Boredom,nothing,do,yawn,time,dull
+Boredom,nothing,wait,yawn,time,dull
+Elephant,trunk,gray,Africa,tusks,big
+Crocodile,teeth,jaws,reptile,river,dangerous
+Butterfly,caterpillar,wings,colorful,flower,insect
+Spider,web,eight,legs,scared,insect
+Shark,fin,ocean,teeth,bite,swim
+Parrot,talk,colorful,bird,repeat,cage
+Mole,dirt,dig,blind,hill,yard
+Camel,desert,hump,thirsty,ride,caravan
+Squirrel,nut,climb,tree,tail,bury
+Frog,croak,green,pond,jump,kiss
+Snail,slow,slimy,shell,crawl,garden
+Whale,ocean,huge,mammal,Moby Dick,swim
+Banana,yellow,monkey,peel,fruit,bunch
+Cheese,milk,holes,mouse,Swiss,yellow
+Hot dog,bun,sausage,mustard,baseball,stand
+Ice cream,cold,cone,scoop,summer,lick
+Honey,bee,sweet,jar,sticky,bear
+Garlic,vampire,smell,clove,breath,cook
+Coffee,bean,awake,mug,drink,morning
+Cotton candy,fair,pink,sweet,sticky,sugar
+Jam,breakfast,toast,strawberry,jar,sweet
+Picnic,blanket,basket,park,outside,eat
+Barbecue,grill,meat,summer,charcoal,backyard
+Cookbook,recipe,kitchen,read,ingredients,food
+Train station,platform,tracks,schedule,travel,wait
+Helicopter,fly,rotor,pilot,land,air
+Submarine,dive,ocean,periscope,water,captain
+Hot-air balloon,basket,fly,sky,flame,float
+Bicycle,seat,pedals,chain,helmet,wheels
+Driver's license,car,test,police,card,photo
+Camper van,vacation,drive,sleep,campsite,road
+Passport,border,ID,photo,travel,stamp
+Suitcase,pack,vacation,wheels,clothes,luggage
+Souvenir,vacation,bring,memory,buy,magnet
+Postcard,write,vacation,stamp,send,greetings
+Jet lag,tired,flight,time,sleep,travel
+Prison,cell,bars,crime,escape,guard
+Hospital,doctor,surgery,bed,sick,nurse
+Farm,cow,barn,tractor,animals,country
+Cemetery,grave,dead,flowers,funeral,bury
+Supermarket,groceries,shop,aisle,checkout,cart
+Construction site,crane,digger,helmet,noise,build
+Zoo,animals,cage,ticket,lion,visit
+Bakery,bread,rolls,flour,oven,early
+Theme park,roller coaster,ticket,rides,line,fun
+Sauna,sweat,hot,towel,steam,Finland
+Moon,night,sky,astronaut,stars,full
+Sunglasses,eyes,dark,summer,shades,cool
+Snowball,throw,cold,winter,fight,roll
+Fog,see,weather,cloud,gray,thick
+Comet,space,tail,sky,ice,star
+Magnet,attract,pole,refrigerator,iron,stick
+Mirror,see,bathroom,glass,face,reflection
+Candle,wax,wick,light,birthday,flame
+Pillow fight,feathers,bed,hit,sleepover,throw
+Rocking chair,grandma,sit,porch,wood,swing
+Toilet paper,roll,wipe,bathroom,white,sheets
+Sewing machine,thread,needle,fabric,clothes,stitch
+Ladder,climb,rungs,high,lean,steps
+Broom,sweep,witch,dust,stick,floor
+Band-Aid,cut,stick,blood,finger,wound
+Lipstick,mouth,red,makeup,kiss,color
+Necktie,collar,suit,knot,office,wear
+Rain boots,puddle,feet,mud,waterproof,rubber
+Wig,hair,head,fake,costume,bald
+Bathrobe,shower,wear,hotel,belt,towel
+Garage sale,used,cheap,yard,junk,neighbors
+Username,log in,account,password,nickname,online
+Influencer,followers,ads,Instagram,famous,post
+Hashtag,pound sign,Instagram,symbol,trend,tweet
+Screen,computer,watch,TV,flat,touch
+Drone,fly,camera,propeller,control,air
+Basketball,hoop,shoot,tall,dribble,dunk
+Whistle,referee,loud,blow,lips,sound
+Referee,whistle,card,rules,foul,game
+Golf,club,hole,green,ball,cart
+Judo,belt,throw,mat,Japan,fight
+Fishing,rod,hook,worm,lake,patience
+Jigsaw puzzle,pieces,picture,edge,fit,game
+Dice,six,numbers,game,roll,dots
+Quiz show,questions,television,contestant,money,answer
+Horror movie,scary,scream,blood,monster,afraid
+Conductor,orchestra,baton,music,lead,train
+Autograph,star,sign,fan,pen,name
+Viking,ship,helmet,north,raid,beard
+Knight,armor,castle,sword,horse,Middle Ages
+Alien,UFO,green,space,planet,Mars
+Treasure map,pirate,X,search,gold,island
+Magic potion,cauldron,witch,drink,brew,spell
+Babysitter,kids,watch,parents,evening,money
+Twins,same,siblings,two,birth,identical
+Mother-in-law,marriage,spouse,family,wedding,relative
+Neighbor,live,next door,house,noise,fence
+Moving day,boxes,apartment,carry,new,truck
+Hangover,alcohol,headache,morning,party,drunk
+Stage fright,nervous,audience,perform,afraid,theater
+Excuse,lie,reason,late,make up,sorry
+Nightmare,sleep,dream,scary,wake,bad
+Déjà vu,again,feeling,before,Matrix,happened
+Fear of heights,tower,look down,dizzy,ladder,phobia

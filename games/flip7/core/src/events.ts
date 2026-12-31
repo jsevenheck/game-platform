@@ -46,6 +46,12 @@ export interface ClientToServerEvents {
 
   chooseActionTarget: (data: { roomCode: string; targetPlayerId: string }) => void;
 
+  /** Host ends the turn of an idle player; `turnKey` comes from the round view. */
+  skipWaiting: (
+    data: { roomCode: string; turnKey: string },
+    cb: (res: { ok: true } | ErrorResponse) => void
+  ) => void;
+
   playAgain: (data: { roomCode: string }) => void;
 
   requestState: (data: { roomCode: string }) => void;

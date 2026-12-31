@@ -10,6 +10,8 @@ export const DEFAULT_INFILTRATOR_COUNT = 1;
  * `setInfiltratorCount` validation both bounded by this constant.
  */
 export const MAX_INFILTRATOR_COUNT = 1;
+/** Votes needed before the host may close the vote without the missing ones. */
+export const MIN_VOTES_TO_SKIP = 1;
 export const DESCRIPTION_MAX_LENGTH = 30;
 export const DEFAULT_DISCUSSION_DURATION_MS = 90_000; // 90 seconds
 export const MIN_DISCUSSION_DURATION_MS = 30_000;
@@ -78,7 +80,7 @@ export const DEFAULT_WORD_LIBRARY: string[] = [
   'Apfel',
   'Strand',
   'Schloss',
-  'Drachen',
+  'Drache',
   'Elefant',
   'Wald',
   'Gitarre',

@@ -41,6 +41,16 @@ describe('topicLibrary', () => {
     expect(topicMatchesGuess('Pinguin', 'Panda')).toBe(false);
   });
 
+  it('forgives articles, hyphens and one typo, but only in longer words', () => {
+    expect(topicMatchesGuess('U-Boot', 'das uboot')).toBe(true);
+    expect(topicMatchesGuess('Käse', 'Kaese')).toBe(true);
+    expect(topicMatchesGuess('Schildkröte', 'Schildkrote')).toBe(true);
+    expect(topicMatchesGuess('Leuchtturm', 'Leuchturm')).toBe(true);
+    expect(topicMatchesGuess('Hut', 'Hai')).toBe(false);
+    expect(topicMatchesGuess('Hai', 'Hain')).toBe(false);
+    expect(topicMatchesGuess('Vulkan', '')).toBe(false);
+  });
+
   it('restores the real reader after each test', () => {
     __resetTopicFileReaderForTests();
     __resetTopicLibraryCacheForTests();

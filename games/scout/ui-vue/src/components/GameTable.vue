@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
+import SkipIdleTurn from '@platform/components/SkipIdleTurn.vue';
 import { useGameStore } from '../stores/game';
 import Card from './Card.vue';
 import PlayControls from './PlayControls.vue';
 import ScoutDialog from './ScoutDialog.vue';
 import TrickHistory from './TrickHistory.vue';
 
+defineProps<{ skipPending?: boolean }>();
 const emit = defineEmits<{
   playCards: [payload: { startIndex: number; count: number }];
   scout: [
@@ -17,6 +19,7 @@ const emit = defineEmits<{
       thenPlay?: { startIndex: number; count: number };
     },
   ];
+  skip: [turnKey: string];
 }>();
 
 const { t } = useI18n();
@@ -85,6 +88,17 @@ function handleScout(payload: {
           }}</span>
         </div>
       </header>
+
+      <SkipIdleTurn
+        v-if="store.isHost && !store.isMyTurn && room.trick?.currentTurnPlayerId"
+        class="ui-panel text-center"
+        :turn-key="room.turnKey"
+        :names="[currentTurnName]"
+        :help="t(isTwoPlayer ? 'scout.table.skipHelpTwoPlayer' : 'scout.table.skipHelp')"
+        :pending="skipPending"
+        test-id="scout-skip"
+        @skip="emit('skip', $event)"
+      />
 
       <section class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <article

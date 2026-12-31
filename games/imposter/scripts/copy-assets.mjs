@@ -6,7 +6,7 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const gameDir = path.resolve(scriptDir, '..');
 const workspaceRoot = path.resolve(gameDir, '..', '..');
 const sourceDir = path.join(gameDir, 'server', 'data');
-const files = ['words.en.txt', 'words.de.txt'];
+const files = ['words.en.txt', 'words.de.txt', 'pairs.en.csv', 'pairs.de.csv'];
 const targetDir = path.join(
   workspaceRoot,
   'apps',

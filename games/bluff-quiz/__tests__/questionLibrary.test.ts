@@ -1,5 +1,5 @@
 import { MAX_BLUFF_LENGTH, MAX_TOTAL_ROUNDS } from '../core/src/constants';
-import { answerKey } from '../core/src/rules';
+import { answerKey, parseWholeNumber } from '../core/src/rules';
 import {
   __setQuestionFileReaderForTests,
   getQuestionLibrary,
@@ -62,5 +62,27 @@ describe('pickQuestions', () => {
     expect(new Set(deck).size).toBe(5);
     expect(deck).toEqual(expect.arrayContaining(fresh));
     expect(seen.size).toBe(0);
+  });
+});
+
+describe('bundled number questions', () => {
+  it('holds the same questions and numbers in both languages', () => {
+    const en = getQuestionLibrary('en', 'numbers');
+    const de = getQuestionLibrary('de', 'numbers');
+    expect(en.length).toBeGreaterThanOrEqual(60);
+    expect(de.map(({ id, answer }) => [id, parseWholeNumber(answer)])).toEqual(
+      en.map(({ id, answer }) => [id, parseWholeNumber(answer)])
+    );
+    for (const { text, answer } of [...en, ...de]) {
+      expect(` ${answerKey(text)} `).not.toContain(` ${answerKey(answer)} `);
+    }
+    expect(new Set(de.map(({ text }) => text)).size).toBe(de.length);
+  });
+
+  it('starts over in one mode without forgetting the other', () => {
+    const seen = new Set(getQuestionLibrary('en', 'numbers').map(({ id }) => id));
+    seen.add('q-001');
+    expect(pickQuestions(3, 'en', seen, 'numbers')).toHaveLength(3);
+    expect([...seen]).toEqual(['q-001']);
   });
 });

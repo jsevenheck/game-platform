@@ -9,6 +9,7 @@ export function buildRoomView(room: ServerRoom, viewerId: string): RoomView {
     phase: room.phase,
     currentRound: room.currentRound,
     totalRounds: room.totalRounds,
+    mode: room.mode,
     question: room.question?.text ?? null,
     players: room.players.map((player) => ({
       id: player.id,

@@ -61,6 +61,7 @@ import {
   chooseActionTarget,
   computeWinners,
   popResolvedAction,
+  skipWaiting,
   autoPlayDisconnectedPlayers,
 } from './managers/roundManager';
 import {
@@ -528,6 +529,32 @@ export function registerFlip7(io: Server, namespace = '/g/flip7'): void {
       } catch (err) {
         instrumentation.finishError();
         socketLogger.error({ err: toLoggableError(err) }, 'chooseActionTarget failed unexpectedly');
+      }
+    });
+
+    // ── skipWaiting ───────────────────────────────────────────────────────────
+    socket.on('skipWaiting', (data, cb) => {
+      const instrumentation = startSocketHandlerInstrumentation(namespace, 'skipWaiting', gameId);
+      const respond = instrumentation.wrapCallback(cb);
+      try {
+        const roomCode = readString(data?.roomCode);
+        const turnKey = readString(data?.turnKey);
+        if (!roomCode || !turnKey) return respond({ ok: false, error: 'Invalid request' });
+        const room = getRoom(roomCode);
+        if (!room) return respond({ ok: false, error: 'Room not found' });
+        if (!verifyIsHost(socket, room)) {
+          return respond({ ok: false, error: 'Only host can skip waiting' });
+        }
+        const error = skipWaiting(room, turnKey);
+        if (error) return respond({ ok: false, error });
+
+        settleRound(room);
+        socketLogger.info({ roomCode: room.code }, 'flip7 host moved on without waiting');
+        respond({ ok: true });
+      } catch (err) {
+        instrumentation.finishError();
+        socketLogger.error({ err: toLoggableError(err) }, 'skipWaiting failed unexpectedly');
+        respond({ ok: false, error: 'Internal error' });
       }
     });
 

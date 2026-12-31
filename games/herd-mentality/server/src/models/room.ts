@@ -35,6 +35,8 @@ export interface CreateRoomOptions {
   hostPlayerId?: string;
   /** Content language for the prompt deck (defaults to English). */
   locale?: 'en' | 'de';
+  /** Prompt ids the party has already played; shared across its matches. */
+  seenPromptIds?: Set<string>;
 }
 
 export function createRoom(hostName: string, options: CreateRoomOptions): ServerRoom {
@@ -52,6 +54,8 @@ export function createRoom(hostName: string, options: CreateRoomOptions): Server
     prompt: null,
     promptDeck: [],
     locale: options.locale ?? 'en',
+    seenPromptIds: options.seenPromptIds ?? new Set(),
+    waitingSkipped: false,
     players: [host],
     answers: new Map(),
     cows: new Map([[host.id, 0]]),

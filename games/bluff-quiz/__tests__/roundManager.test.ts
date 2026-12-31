@@ -171,3 +171,42 @@ describe('views', () => {
     expect(JSON.stringify(voting)).not.toMatch(/SECRETALIAS|resumeToken|isTruth/);
   });
 });
+
+describe('number mode', () => {
+  function startNumbers() {
+    const room = makeRoom();
+    updateSettings(room, 2, 'numbers');
+    startGame(room);
+    room.question = { id: 'n-x', text: 'How many?', answer: '1,500', aliases: [] };
+    return room;
+  }
+
+  it('lists the numbers by size in one notation', () => {
+    const room = startNumbers();
+    submitBluff(room, 'anna', '12000');
+    submitBluff(room, 'ben', ' 1.499 ');
+    submitBluff(room, 'clara', '007');
+    settleRoom(room);
+    expect(buildRoomView(room, 'anna')).toMatchObject({ mode: 'numbers', phase: 'voting' });
+    expect(room.options.map(({ text }) => text)).toEqual(['7', '1,499', '1,500', '12,000']);
+  });
+
+  it('merges equal numbers and recognises the real one in any notation', () => {
+    const room = startNumbers();
+    submitBluff(room, 'anna', '1.500');
+    submitBluff(room, 'ben', '2 000');
+    submitBluff(room, 'clara', '2000');
+    settleRoom(room);
+    expect([...room.knewAnswerIds]).toEqual(['anna']);
+    expect(room.options.map(({ authorIds }) => authorIds)).toEqual([[], ['ben', 'clara']]);
+  });
+
+  it.each(['', 'many', '-5', '3,5', '1.23.456', '1e5', '1,500.000', '1234567890123', 5, null])(
+    'rejects %s',
+    (bluff) => {
+      const room = startNumbers();
+      expect(() => submitBluff(room, 'anna', bluff)).toThrow('Please enter a whole number');
+      expect(room.bluffs.size).toBe(0);
+    }
+  );
+});

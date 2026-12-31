@@ -34,6 +34,7 @@ export const de: HerdMentalityMessages = {
     saved: 'Antwort gespeichert',
     connectedAnswered: 'verbundene Spieler haben geantwortet',
     secret: 'Deine Antwort bleibt geheim. Warte auf die Herde…',
+    skipHelp: 'Wer noch nicht geantwortet hat, gehört in dieser Runde nicht zur Herde.',
   },
   reveal: {
     progress: 'Frage {round} von {total} · Ziel: {cows} Kühe',
@@ -70,6 +71,8 @@ export const de: HerdMentalityMessages = {
     only_host_can_advance: 'Nur der Host kann zur nächsten Frage wechseln.',
     invalid_answer: 'Ungültige Antwort.',
     please_enter_a_valid_answer: 'Bitte eine gültige Antwort eingeben.',
+    at_least_n_players_must_have_answered_first:
+      'Mindestens {0} Spieler müssen vorher geantwortet haben.',
     answer_already_submitted: 'Du hast schon geantwortet.',
     player_is_not_connected_to_this_room: 'Du bist nicht mit diesem Raum verbunden.',
     not_enough_unique_prompts: 'Nicht genug verschiedene Fragen.',

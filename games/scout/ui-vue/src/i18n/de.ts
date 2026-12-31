@@ -31,6 +31,7 @@ export const de: ScoutMessages = {
     count: '{count} Karten',
     keep: 'Reihe behalten',
     flip: 'Reihe drehen',
+    skipHelp: 'Wer noch nicht gewählt hat, behält die Reihe wie ausgeteilt.',
     locked:
       'Wahl gespeichert. Warte auf {count} Spieler… | Wahl gespeichert. Warte auf {count} Spieler…',
   },
@@ -46,6 +47,10 @@ export const de: ScoutMessages = {
     priorSet: 'Aktuelles Set',
     beat: 'Übertreffe {kind} · {count} · niedrig {low} · hoch {high}',
     priorSetSummary: '{kind} / {count} / niedrig {low}',
+    skipHelp:
+      'Die Person nimmt die linke Karte des Sets. Liegt keins, spielt sie ihre erste Karte aus.',
+    skipHelpTwoPlayer:
+      'Die Person spielt aus, wenn sie kann. Sonst scoutet sie, solange sie Marker hat.',
     setGone: 'Das Set ist weg. Spiele beliebige Karten aus.',
     leaderOpens: 'Der Startspieler eröffnet mit dem ersten Set.',
     roundScoring: 'Rundenwertung',

@@ -41,6 +41,9 @@ export const de: MessageSchema = {
       host: 'Runde hosten →',
     },
     library: 'Spielebibliothek',
+    groupSize: 'Wie viele seid ihr?',
+    groupSizeAny: 'Beliebig viele',
+    groupSizeResult: '{n} Spiel passt | {n} Spiele passen',
     liveRooms: 'Offene Räume',
     host: {
       name: 'Dein Name',
@@ -89,6 +92,12 @@ export const de: MessageSchema = {
     inviteText: 'Komm in meine Runde, der Code ist {code}:',
     inviteCopied: 'Link kopiert ✓',
     inviteManual: 'Teile diesen Link:',
+    qrCode: 'QR-Code',
+    qrTitle: 'Zum Beitreten scannen',
+    qrImage: 'QR-Code mit dem Einladungslink für Party {code}',
+    qrClose: 'Schließen',
+    fitMissing: 'Noch {n} nötig',
+    fitTooMany: 'Zu viele Spieler',
     launch: 'Spiel starten',
     launchHintSelect: 'Wähle ein Spiel aus, um zu starten.',
     launchHintPlayers: '{game} braucht mindestens {min} Spieler ({connected} online).',
@@ -121,6 +130,11 @@ export const de: MessageSchema = {
   stepper: {
     decrease: 'Verringern: {label}',
     increase: 'Erhöhen: {label}',
+  },
+  skipWaiting: {
+    waitingFor: 'Es fehlen noch: {names}',
+    button: 'Ohne die anderen weiter',
+    buttonOne: 'Ohne {name} weiter',
   },
   standings: {
     title: 'Zwischenstand',
@@ -193,8 +207,22 @@ export const de: MessageSchema = {
       description: 'Erkläre deinem Team den Begriff, ohne die verbotenen Wörter zu benutzen',
       category: 'Teams · Wörter',
     },
+    pinselblitz: {
+      description: 'Zeichne einen Begriff gegen die Uhr, während alle anderen um die Wette raten',
+      category: 'Zeichnen · Raten',
+    },
+    tierlist: {
+      description: 'Sortiere acht Dinge von S bis D und triff dabei die Meinung der Gruppe',
+      category: 'Meinungen · Party',
+    },
+    zeitstrahl: {
+      description: 'Was war zuerst? Ordne Ereignisse in eine Reihe ein, die immer enger wird',
+      category: 'Wissen · Raten',
+    },
   },
   errors: {
+    only_host_can_skip_waiting: 'Nur der Host kann ohne die anderen weitermachen.',
+    the_game_has_already_moved_on: 'Das Spiel ist schon weitergegangen.',
     only_the_host_can_remove_players: 'Nur der Host kann Personen entfernen.',
     you_cannot_remove_yourself: 'Du kannst dich nicht selbst entfernen.',
     already_in_a_party:

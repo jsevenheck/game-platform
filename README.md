@@ -4,31 +4,39 @@ A real-time multiplayer party game platform built as a single **pnpm workspace m
 
 ## Games
 
-| Game               | Players | Match length           | Description                                                                     |
-| ------------------ | ------- | ---------------------- | ------------------------------------------------------------------------------- |
-| **Blackout**       | 3-20    | 10 rounds (5-30)       | Shout an answer that fits the category and task; the host picks the winner      |
-| **Imposter**       | 3-16    | first to 5 (3-15)      | Social deduction: one player does not know the word; describe, discuss and vote |
-| **Secret Signals** | 4-24    | one board              | Team word association: Directors give clues, Agents reveal cards                |
-| **Flip 7**         | 3-18    | first to 200 (100-500) | Push your luck: collect seven different numbers without drawing a duplicate     |
-| **Scout**          | 2-5     | one round per player   | Ladder-climbing card game about timing, scouting and a hand you cannot sort     |
-| **Estimate**       | 2-12    | 5 rounds (1-20)        | Numeric trivia where the closest estimate wins the round                        |
-| **Kritzelagent**   | 5-12    | 5 rounds (1-12)        | Shared drawing: find the player who knows only the category                     |
-| **Herd Mentality** | 4-20    | 8 rounds (1-20)        | Secret majority answers, cows and the Pink Cow                                  |
-| **Bluff Quiz**     | 3-10    | 5 rounds (1-15)        | Invent believable wrong answers and find the real one among them                |
-| **Krakelpost**     | 4-12    | one chain per player   | Pass sentences around as drawings and descriptions, then reveal every chain     |
-| **Fingerzeig**     | 3-20    | 8 rounds (3-20)        | "Who is most likely to …?" Point at someone in secret; the majority scores      |
-| **Peilung**        | 2-12    | 1 hint each (1-3)      | Give a hint for a secret spot on a scale; play together or against each other   |
-| **Wortsperre**     | 4-16    | 2 rounds (1-3)         | Explain words to your team against the clock without the forbidden words        |
+| Game               | Players | Match length           | Description                                                                                |
+| ------------------ | ------- | ---------------------- | ------------------------------------------------------------------------------------------ |
+| **Blackout**       | 3-20    | 10 rounds (5-30)       | Shout an answer that fits the category and task; the host picks the winner                 |
+| **Imposter**       | 3-16    | first to 5 (3-15)      | Social deduction: one player has no word or only a similar one; describe, discuss and vote |
+| **Secret Signals** | 4-24    | one board              | Team word association: Directors give clues, Agents reveal cards                           |
+| **Flip 7**         | 3-18    | first to 200 (100-500) | Push your luck: collect seven different numbers without drawing a duplicate                |
+| **Scout**          | 2-5     | one round per player   | Ladder-climbing card game about timing, scouting and a hand you cannot sort                |
+| **Estimate**       | 2-12    | 5 rounds (1-20)        | Numeric trivia: the closest estimate scores, or the best three with podium scoring         |
+| **Kritzelagent**   | 5-12    | 5 rounds (1-12)        | Shared drawing: find the player who knows only the category                                |
+| **Herd Mentality** | 4-20    | 8 rounds (1-20)        | Secret majority answers, cows and the Pink Cow                                             |
+| **Bluff Quiz**     | 3-10    | 5 rounds (1-15)        | Invent believable wrong answers (texts or numbers) and find the real one among them        |
+| **Krakelpost**     | 4-12    | one chain per player   | Pass sentences around as drawings and descriptions, then reveal every chain                |
+| **Fingerzeig**     | 3-20    | 8 rounds (3-20)        | "Who is most likely to …?" Point at someone in secret; the majority scores                 |
+| **Peilung**        | 2-12    | 1 hint each (1-3)      | Give a hint for a secret spot on a scale; play together or against each other              |
+| **Wortsperre**     | 4-16    | 2 rounds (1-3)         | Explain words to your team against the clock without the forbidden words                   |
+| **Pinselblitz**    | 3-16    | 2 drawings each (1-3)  | Draw a word against the clock while everyone else types their guesses                      |
+| **Tierlist**       | 3-12    | 4 rounds (2-10)        | Sort eight things from S to D and land as close to the group as you can                    |
+| **Zeitstrahl**     | 2-12    | 8 rounds (4-12)        | Slot each event into a timeline that keeps getting tighter                                 |
 
 Every game folder has its own `README.md` and `docs/` (`api.md`, `architecture.md`).
 
 ## Party Features
 
-- **Invite link** to share or copy; it opens the join form with the code filled in
+- **Invite link and QR code**; both open the join form with the code filled in
+- **Group size filter** on the home screen: only games that fit the number of players
 - **Public lobbies:** the host can list a party on the home screen
 - **English and German**, chosen per player; the host picks the content language of a match
 - **Rules** for every game, in the party lobby and during a match
 - **Reconnect** after a page reload or a short connection loss
+- **No repeats:** questions, words and topics do not come back in a party until all were played
+  (except Blackout, Krakelpost and Secret Signals)
+- **No dead ends:** where a match waits for everyone's input, the host can go on without idle players
+- The **screen stays on** during a match, where the browser supports it
 - The host can **remove players** in the lobby; guests can **ask for another round** after a match
 
 ## Tech Stack
@@ -132,7 +140,7 @@ pnpm dev                  # start dev server (Express + Vite HMR)
 pnpm build                # build client + server for production
 pnpm start                # run production build
 
-pnpm test                 # run all unit tests (Vitest, all 13 game projects)
+pnpm test                 # run all unit tests (Vitest, all 16 game projects)
 pnpm test:blackout        # run Blackout tests only
 pnpm test:imposter        # run Imposter tests only
 pnpm test:secret-signals  # run Secret Signals tests only
@@ -146,6 +154,9 @@ pnpm test:krakelpost      # run Krakelpost tests only
 pnpm test:fingerzeig      # run Fingerzeig tests only
 pnpm test:peilung         # run Peilung tests only
 pnpm test:wortsperre      # run Wortsperre tests only
+pnpm test:pinselblitz     # run Pinselblitz tests only
+pnpm test:tierlist        # run Tierlist tests only
+pnpm test:zeitstrahl      # run Zeitstrahl tests only
 pnpm test:e2e             # run Playwright E2E tests (starts server automatically)
 
 pnpm lint                 # ESLint across all source (zero warnings)
@@ -191,3 +202,4 @@ See [docs/adding-a-new-game.md](docs/adding-a-new-game.md) for the full integrat
 - [docs/observability-metrics.md](docs/observability-metrics.md) - metrics contract, scrape config, and alert/dashboard seeds
 - [docs/rules-audit.md](docs/rules-audit.md) - current rule compatibility and deliberate variants
 - [docs/known-issues.md](docs/known-issues.md) - current limitations, open work, and workarounds
+- [docs/game-ideas.md](docs/game-ideas.md) - evaluated game ideas with priority, feasibility and integration notes (German)

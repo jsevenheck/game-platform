@@ -2,7 +2,7 @@
 
 ## Umfang
 
-Dieser Audit beschreibt den aktuellen Regelstand der dreizehn integrierten Spiele. Er trennt
+Dieser Audit beschreibt den aktuellen Regelstand der sechzehn integrierten Spiele. Er trennt
 regelnahe Adaptionen von eigenständigen Plattformvarianten und kennzeichnet bekannte
 Abweichungen ausdrücklich. Das ist keine juristische Marken- oder Copyright-Bewertung.
 
@@ -15,7 +15,7 @@ Abweichungen ausdrücklich. Das ist keine juristische Marken- oder Copyright-Bew
 | Herd Mentality | Regelnahe Adaption von Big Potato            | Gleichstand und Tiebreaker implementiert            |
 | Secret Signals | Eigenständige Codenames-inspirierte Variante | Bewusste Plattformvariante                          |
 | Blackout       | Eigenständiges Plattformspiel                | Keine externe Regelvorlage                          |
-| Imposter       | Eigenständige Social-Deduction-Variante      | Maximal ein Infiltrator unterstützt                 |
+| Imposter       | Eigenständige Social-Deduction-Variante      | Maximal ein Hochstapler unterstützt                 |
 | Estimate       | Eigenständiges Schätzspiel                   | Keine externe Regelvorlage                          |
 | Kritzelagent   | Eigenständiges Zeichen-/Deduktionsspiel      | Keine externe Regelvorlage                          |
 | Bluff Quiz     | Eigenständiges Bluff-Quiz                    | Keine externe Regelvorlage                          |
@@ -23,6 +23,9 @@ Abweichungen ausdrücklich. Das ist keine juristische Marken- oder Copyright-Bew
 | Fingerzeig     | Eigenständiges „Wer würde eher“-Spiel        | Keine externe Regelvorlage                          |
 | Peilung        | Eigenständiges Skalen-Ratespiel              | Keine externe Regelvorlage                          |
 | Wortsperre     | Eigenständiges Team-Erklärspiel              | Keine externe Regelvorlage                          |
+| Pinselblitz    | Eigenständiges Zeichen-Ratespiel             | Keine externe Regelvorlage                          |
+| Tierlist       | Eigenständiges Meinungsspiel                 | Keine externe Regelvorlage                          |
+| Zeitstrahl     | Eigenständiges Ordnungsspiel                 | Keine externe Regelvorlage                          |
 
 ## Quellen und Prüfpunkte
 
@@ -93,11 +96,13 @@ unbeabsichtigten Regelabweichungen.
 ### Imposter
 
 Imposter ist eine eigenständige Social-Deduction-Variante. Das Spiel unterstützt aktuell
-null oder einen Infiltrator. Mehrere Infiltratoren sind absichtlich deaktiviert, weil die
-aktuelle Rundenauflösung nur einen gefangenen Infiltrator pro Runde verfolgt und sonst kein
-verlässlicher ziviler Sieg garantiert werden kann.
+null oder einen Hochstapler. Mehrere Hochstapler sind absichtlich deaktiviert, weil die
+aktuelle Rundenauflösung nur einen gefangenen Hochstapler pro Runde verfolgt und sonst kein
+verlässlicher ziviler Sieg garantiert werden kann. Im Undercover-Modus bekommt der Hochstapler ein
+ähnliches Wort; bis zur Auflösung verrät die Ansicht niemandem, wer es hat. Beim Raten des Wortes
+sind Artikel, Umlautschreibweise und ein Tippfehler in längeren Wörtern erlaubt.
 
-### Blackout, Estimate, Kritzelagent, Bluff Quiz, Krakelpost, Fingerzeig, Peilung und Wortsperre
+### Blackout, Estimate, Kritzelagent, Bluff Quiz, Krakelpost, Fingerzeig, Peilung, Wortsperre, Pinselblitz, Tierlist und Zeitstrahl
 
 Für diese Spiele wurde keine eindeutige externe Vorlage als verbindlicher Regelstandard
 festgelegt. Sie werden gegen ihre eigenen README-, Core- und Server-Verträge geprüft:
@@ -105,12 +110,13 @@ festgelegt. Sie werden gegen ihre eigenen README-, Core- und Server-Verträge ge
 - **Blackout:** Prompt-Reveal, optionale Buchstabenbedingung, Host-/Reader-Wechsel,
   Gewinnerpunkt und Rundenende.
 - **Estimate:** geheime Schätzwerte bis zur vollständigen Abgabe, absolute Distanz,
-  geteilte Siege und ein Punkt pro Gewinner.
+  geteilte Siege und ein Punkt pro Gewinner, wahlweise 3, 2 und 1 Punkt für die drei nächsten.
 - **Kritzelagent:** private Rollen-/Themenzuweisung, zwei Zeichenrunden pro Person,
   Voting, Guess-Phase, Disconnect-Quorum und Score-Deltas.
 - **Bluff Quiz:** geheime Bluffs bis zur Abstimmung, gesperrter eigener Bluff,
   zusammengelegte gleiche Bluffs, stilles Annehmen der echten Antwort und Punkte
-  (2 für die echte Antwort, 1 pro getäuschter Person, 3 fürs Selbstwissen). Das Prinzip
+  (2 für die echte Antwort, 1 pro getäuschter Person, 3 fürs Selbstwissen). Im Zahlenbluff
+  sind alle Antworten ganze Zahlen, und nur die exakte Zahl gilt als gewusst. Das Prinzip
   ist von Spielen wie Balderdash und Fibbage bekannt; ein Abgleich mit deren offiziellen
   Regeln fand nicht statt.
 - **Krakelpost:** gleichzeitige Weitergabe, nur das letzte Blatt sichtbar, jede Kette
@@ -126,6 +132,16 @@ festgelegt. Sie werden gegen ihre eigenen README-, Core- und Server-Verträge ge
 - **Wortsperre:** zwei Teams, Züge gegen die Uhr, fünf verbotene Wörter je Karte, +1 für
   richtig, −1 für verboten, Überspringen ohne Abzug, Korrektur durch den Host nach dem Zug.
   Das Prinzip ist von Tabu bekannt; ein Regelabgleich fand nicht statt.
+- **Pinselblitz:** Auswahl aus drei Begriffen, Zeichnen gegen die Uhr, gleichzeitiges Raten,
+  100 bis 40 Punkte nach Tempo, Durchschnitt der anderen fürs Zeichnen, Buchstabenhilfen in
+  der zweiten Hälfte. Das Prinzip ist von Montagsmaler, Pictionary und skribbl.io bekannt;
+  ein Regelabgleich fand nicht statt.
+- **Tierlist:** acht Einträge in fünf Stufen, geheim und bis zur Auflösung änderbar, die mittlere
+  Einordnung als Gruppenliste, 2 Punkte für die Mitte und 1 für eine Stufe daneben. Tierlisten
+  sind ein verbreitetes Internetformat; ein Regelabgleich fand nicht statt.
+- **Zeitstrahl:** drei Startereignisse, je Runde ein neues für alle gleichzeitig, 2 Punkte für
+  die richtige Lücke und 1 für die direkt daneben, wahlweise mit Uhr. Das Prinzip ist von
+  Timeline bekannt; ein Regelabgleich fand nicht statt.
 
 ## Verifikation
 

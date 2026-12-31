@@ -221,6 +221,54 @@ const wortsperreModule: GameServerModule = {
   cleanupMatch: wortsperreCleanup,
 };
 
+// ─── Pinselblitz ────────────────────────────────────────────────────────────────
+
+import {
+  definition as pinselblitzDef,
+  register as pinselblitzRegister,
+  cleanupMatch as pinselblitzCleanup,
+} from '../../../../games/pinselblitz/server/src/index';
+
+const pinselblitzModule: GameServerModule = {
+  definition: pinselblitzDef,
+  registerServer(io: Server, namespacePath: string) {
+    pinselblitzRegister(io, namespacePath);
+  },
+  cleanupMatch: pinselblitzCleanup,
+};
+
+// ─── Tierlist ────────────────────────────────────────────────────────────────
+
+import {
+  definition as tierlistDef,
+  register as tierlistRegister,
+  cleanupMatch as tierlistCleanup,
+} from '../../../../games/tierlist/server/src/index';
+
+const tierlistModule: GameServerModule = {
+  definition: tierlistDef,
+  registerServer(io: Server, namespacePath: string) {
+    tierlistRegister(io, namespacePath);
+  },
+  cleanupMatch: tierlistCleanup,
+};
+
+// ─── Zeitstrahl ────────────────────────────────────────────────────────────────
+
+import {
+  definition as zeitstrahlDef,
+  register as zeitstrahlRegister,
+  cleanupMatch as zeitstrahlCleanup,
+} from '../../../../games/zeitstrahl/server/src/index';
+
+const zeitstrahlModule: GameServerModule = {
+  definition: zeitstrahlDef,
+  registerServer(io: Server, namespacePath: string) {
+    zeitstrahlRegister(io, namespacePath);
+  },
+  cleanupMatch: zeitstrahlCleanup,
+};
+
 export const gameRegistry = new Map<string, GameServerModule>([
   ['blackout', blackoutModule],
   ['imposter', imposterModule],
@@ -235,6 +283,9 @@ export const gameRegistry = new Map<string, GameServerModule>([
   ['fingerzeig', fingerzeigModule],
   ['peilung', peilungModule],
   ['wortsperre', wortsperreModule],
+  ['pinselblitz', pinselblitzModule],
+  ['tierlist', tierlistModule],
+  ['zeitstrahl', zeitstrahlModule],
 ]);
 
 export function getGame(gameId: string): GameServerModule | undefined {

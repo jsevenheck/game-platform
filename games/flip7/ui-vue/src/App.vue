@@ -274,6 +274,22 @@ function handleChooseTarget(targetPlayerId: string) {
   socket.emit('chooseActionTarget', { roomCode: store.roomCode, targetPlayerId });
 }
 
+const skipPending = ref(false);
+
+function handleSkip(turnKey: string) {
+  if (skipPending.value) return;
+  skipPending.value = true;
+  socket.emit('skipWaiting', { roomCode: store.roomCode, turnKey }, (res) => {
+    skipPending.value = false;
+    if (!res.ok) embeddedError.value = res.error;
+  });
+}
+
+/** The ack of a skip sent just before the drop never arrives. */
+function handleDisconnect() {
+  skipPending.value = false;
+}
+
 function handlePlayAgain() {
   socket.emit('playAgain', { roomCode: store.roomCode });
 }
@@ -292,6 +308,7 @@ onMounted(() => {
   socket.on('roomUpdate', handleRoomUpdate);
   socket.on('actionResolved', handleActionResolved);
   socket.on('connect', handleConnect);
+  socket.on('disconnect', handleDisconnect);
   socket.on('connect_error', handleConnectError);
 
   if (!props.sessionId) {
@@ -339,6 +356,7 @@ onBeforeUnmount(() => {
   socket?.off('roomUpdate', handleRoomUpdate);
   socket?.off('actionResolved', handleActionResolved);
   socket?.off('connect', handleConnect);
+  socket?.off('disconnect', handleDisconnect);
   socket?.off('connect_error', handleConnectError);
 });
 </script>
@@ -375,9 +393,11 @@ onBeforeUnmount(() => {
     <!-- Active game -->
     <GameTable
       v-else-if="store.phase === 'playing'"
+      :skip-pending="skipPending"
       @hit="handleHit"
       @stay="handleStay"
       @choose-target="handleChooseTarget"
+      @skip="handleSkip"
     />
 
     <!-- Round summary -->

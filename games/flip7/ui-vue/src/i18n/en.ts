@@ -51,6 +51,8 @@ export const en = {
     turnOf: "{name}'s turn",
     scores: 'Scores',
     flipThreePrompt: 'Flip Three! Draw {count} more card. | Flip Three! Draw {count} more cards.',
+    skipHelp:
+      'The player stays and keeps their points. Open actions hit themselves; forced cards are drawn for them.',
     drawCard: 'Draw card',
   },
   board: {
