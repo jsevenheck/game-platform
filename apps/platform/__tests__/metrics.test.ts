@@ -131,6 +131,8 @@ describe('metrics/collectors – room gauges', () => {
     ['peilung', () => import('../../../games/peilung/server/src/models/room')],
     ['wortsperre', () => import('../../../games/wortsperre/server/src/models/room')],
     ['pinselblitz', () => import('../../../games/pinselblitz/server/src/models/room')],
+    ['tierlist', () => import('../../../games/tierlist/server/src/models/room')],
+    ['zeitstrahl', () => import('../../../games/zeitstrahl/server/src/models/room')],
   ] as const)('counts rooms and connected players of %s', async (gameId, importRooms) => {
     await import('../server/metrics/collectors');
     const { attachPlayerToRoom, createRoom, deleteRoomByCode } = await importRooms();

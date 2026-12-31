@@ -24,6 +24,8 @@ COPY games/fingerzeig/package.json games/fingerzeig/
 COPY games/peilung/package.json games/peilung/
 COPY games/wortsperre/package.json games/wortsperre/
 COPY games/pinselblitz/package.json games/pinselblitz/
+COPY games/tierlist/package.json games/tierlist/
+COPY games/zeitstrahl/package.json games/zeitstrahl/
 
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm config set store-dir /pnpm/store && \
@@ -52,6 +54,8 @@ COPY games/fingerzeig/package.json games/fingerzeig/
 COPY games/peilung/package.json games/peilung/
 COPY games/wortsperre/package.json games/wortsperre/
 COPY games/pinselblitz/package.json games/pinselblitz/
+COPY games/tierlist/package.json games/tierlist/
+COPY games/zeitstrahl/package.json games/zeitstrahl/
 
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm config set store-dir /pnpm/store && \

@@ -208,6 +208,14 @@ export const en = {
       description: 'Draw a word against the clock while everyone else types their guesses',
       category: 'Drawing · Guessing',
     },
+    tierlist: {
+      description: 'Sort eight things from S to D and land as close to the group as you can',
+      category: 'Opinions · Party',
+    },
+    zeitstrahl: {
+      description: 'What came first? Slot each event into a timeline that keeps getting tighter',
+      category: 'Knowledge · Guessing',
+    },
   },
   errors: {
     only_host_can_skip_waiting: 'Only the host can continue without the others.',

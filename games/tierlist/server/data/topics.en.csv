@@ -1,0 +1,61 @@
+# One topic per line: title and eight items. Both language files must match line by line.
+Pizza toppings,Salami,Ham,Pineapple,Mushrooms,Tuna,Olives,Artichokes,Extra cheese
+Ice cream flavours,Vanilla,Chocolate,Strawberry,Lemon,Pistachio,Stracciatella,Mint chocolate,Hazelnut
+Vegetables,Broccoli,Brussels sprouts,Spinach,Bell peppers,Carrots,Aubergine,Cauliflower,Asparagus
+Fruit,Strawberries,Bananas,Watermelon,Apples,Mango,Grapes,Grapefruit,Kiwi
+Breakfasts,Muesli,Scrambled eggs,Pancakes,Bread roll with jam,Croissant,Porridge,Yoghurt with fruit,Just coffee
+Potato dishes,Fries,Mashed potatoes,Fried potatoes,Potato salad,Croquettes,Gratin,Baked potato,Potato pancakes
+Sauces for fries,Ketchup,Mayo,Mustard,Barbecue sauce,Curry sauce,Garlic sauce,Sweet and sour,None at all
+Film night snacks,Crisps,Sweet popcorn,Salted popcorn,Nachos,Gummy bears,Chocolate,Peanuts,Veggie sticks
+Fast food,Burger,Kebab,Pizza,Hot dog,Takeaway sushi,Chicken nuggets,Falafel,Fish sandwich
+Cuisines of the world,Italian,Japanese,Mexican,Indian,Greek,Thai,Turkish,French
+Cakes,Cheesecake,Apple pie,Black Forest gateau,Brownies,Carrot cake,Marble cake,Lemon drizzle cake,Fruit cake
+Cheeses,Gouda,Mozzarella,Camembert,Parmesan,Feta,Blue cheese,Cheddar,Cream cheese
+Soft drinks,Tap water,Sparkling water,Cola,Apple spritzer,Orange juice,Iced tea,Lemonade,Hot chocolate
+Hot drinks,Filter coffee,Cappuccino,Espresso,Black tea,Herbal tea,Hot chocolate,Matcha latte,Hot lemon
+Sweets,Liquorice,Marzipan,Gummy bears,Nougat,White chocolate,Dark chocolate,Caramel,Candyfloss
+Divisive foods,Coriander,Raisins,Meat jelly,Oysters,Tofu,Beetroot,Sauerkraut,Olives
+Spreads,Chocolate spread,Honey,Peanut butter,Strawberry jam,Cream cheese,Hummus,Liver pâté,Just butter
+Pasta dishes,Bolognese,Carbonara,Lasagne,Pesto,Mac and cheese,Aglio e olio,Tomato sauce,Tinned ravioli
+Pets,Dog,Cat,Hamster,Parrot,Aquarium,Tortoise,Rabbit,Tarantula
+Zoo animals,Penguins,Elephants,Lions,Giraffes,Monkeys,Otters,Snakes,Flamingos
+Annoying animals,Mosquitoes,Wasps,Pigeons,Seagulls,Ticks,Fruit flies,Slugs,Roosters at dawn
+Superpowers,Flying,Being invisible,Reading minds,Time travel,Super strength,Teleporting,Talking to animals,Never needing sleep
+Mythical flatmates,Dragon,Unicorn,Dwarf,Vampire,Mermaid,Ghost,Giant,Goblin
+Surviving a zombie apocalypse,Helicopter,Tinned food,Frying pan,Dog,Island,Bicycle,Tree house,Two-way radio
+For a desert island,Knife,Lighter,Sunscreen,Hammock,Book,Fishing rod,Guitar,Toilet paper
+Household chores,Washing up,Hoovering,Ironing,Cleaning the bathroom,Taking out the bins,Cleaning windows,Hanging up laundry,Cooking
+Excuses for being late,Traffic jam,Overslept,Train delayed,Looking for my keys,Wrong address,Dog needed a walk,Clock was wrong,No excuse at all
+Annoying sounds,Snoring,Power drill,Loud chewing,Alarm clock,Chalk on a blackboard,Leaf blower,Dripping tap,Buzzing mosquito
+Pleasant sounds,Rain on the window,Ocean waves,Crackling fire,Purring cat,Birdsong,Opening a can,Children laughing,Complete silence
+Smells,Fresh coffee,Petrol,Freshly cut grass,New car,Summer rain,Campfire,Fresh bread,Old books
+Seasons and moments,First snow,Summer evening,Spring sunshine,Golden autumn,Thunderstorm,Christmas time,Heatwave,Foggy morning
+Days of the week,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday,Bank holiday on Wednesday
+Types of holiday,Beach holiday,Hiking,City break,Camping,Skiing,Cruise,Road trip,Staying at home
+Travel destinations,Italy,Japan,Iceland,Australia,USA,Thailand,Norway,Baltic Sea
+Ways to get around,Bicycle,Car,Train,Bus,E-scooter,Plane,Ferry,On foot
+Theme park,Roller coaster,Log flume,Ghost train,Ferris wheel,Carousel,Bumper cars,Drop tower,Snack stand
+Sports to watch,Football,Tennis,Formula 1,Ski jumping,Handball,Gymnastics,Darts,Boxing
+Sports to do yourself,Jogging,Swimming,Yoga,Climbing,Weight training,Dancing,Table tennis,Cycling
+Film genres,Horror,Romantic comedy,Science fiction,Action,Crime,Musical,Animation,Documentary
+Music genres,Rock,Pop,Hip-hop,Techno,Classical,Country,Jazz,Metal
+Musical instruments,Guitar,Piano,Drums,Violin,Recorder,Saxophone,Bagpipes,Triangle
+Party games,Charades,Karaoke,Pin the tail on the donkey,The telephone game,Spin the bottle,Truth or dare,Limbo,Musical chairs
+Board game night,Reading long rules,Winning by miles,Losing narrowly,Inventing house rules,Snacks,Arguing,Rematch,Packing up
+Celebrations,Christmas,New Year's Eve,Birthday,Wedding,Carnival,Halloween,Easter,Barbecue
+Gifts,Voucher,Socks,Something handmade,Cash,Book,Surprise trip,Perfume,Pot plant
+School subjects,Maths,PE,Art,History,Chemistry,Foreign languages,Music,Geography
+Dream jobs,Space travel,Fire brigade,Vet,Star chef,Rock star,Pilot,Magician,Ice cream taster
+At the office,Coffee machine,Open-plan office,Working from home,Video call,Canteen,Works outing,Printer trouble,Leaving early
+Ways to get in touch,Voice message,Phone call,Short text,Email,Letter,Emojis only,Video call,Postcard
+Emojis,Tears of joy 😂,Heart ❤️,Thumbs up 👍,Screaming 😱,Eye roll 🙄,Poo 💩,Sunglasses 😎,Monkey 🙈
+Inventions,Wheel,Washing machine,Internet,Smartphone,Flush toilet,Fridge,Glasses,Hook-and-loop tape
+Household appliances,Dishwasher,Microwave,Air fryer,Robot vacuum,Toaster,Kettle,Washing machine,Egg boiler
+Clothes,Tracksuit bottoms,Jeans,Hoodie,Sandals with socks,Tie,Hawaiian shirt,Turtleneck,Dungarees
+Colours,Blue,Red,Green,Yellow,Purple,Orange,Brown,Black
+Sleeping habits,Sleeping in,Afternoon nap,Getting up early,Snooze button,Open window,Lots of pillows,Light on,Falling asleep on the sofa
+At the restaurant,Dish of the day,Starter,Dessert,Buffet,Splitting the bill,Eating off others' plates,Waiting,Sitting outside
+Places to live,Big city,Village,Houseboat,Castle,Tree house,Mountain hut,Lake house,Motorhome
+Childhood memories,Sandpit,Hide and seek,Pillow fort,Swimming lessons,First day at school,Climbing frame,School play,Homework
+Lift situations,Awkward silence,Small talk,Getting stuck,All buttons pressed,Lift music,Mirror,Jumping in just in time,Taking the stairs
+Little joys,Finding money in a jacket,All lights green,Freshly made bed,Cancelled meeting,Last parking space,Compliment,Parcel arrives,Taking your shoes off

@@ -211,6 +211,14 @@ export const de: MessageSchema = {
       description: 'Zeichne einen Begriff gegen die Uhr, während alle anderen um die Wette raten',
       category: 'Zeichnen · Raten',
     },
+    tierlist: {
+      description: 'Sortiere acht Dinge von S bis D und triff dabei die Meinung der Gruppe',
+      category: 'Meinungen · Party',
+    },
+    zeitstrahl: {
+      description: 'Was war zuerst? Ordne Ereignisse in eine Reihe ein, die immer enger wird',
+      category: 'Wissen · Raten',
+    },
   },
   errors: {
     only_host_can_skip_waiting: 'Nur der Host kann ohne die anderen weitermachen.',

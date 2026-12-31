@@ -69,4 +69,14 @@ Ein richtiger Tipp bringt sofort 100 Punkte, am Ende der Zeit noch 40.
 Wer zeichnet, bekommt den Durchschnitt der anderen. Ein klares Bild lohnt sich also.
 Nach der halben Zeit und nach drei Vierteln erscheint bei längeren Wörtern je ein Buchstabe.
 Alle zeichnen gleich oft. Die meisten Punkte gewinnen.`,
+  tierlist: `Alle ordnen dieselben acht Dinge geheim in die Stufen S, A, B, C und D ein. S ist die beste.
+Aus allen Listen entsteht die Gruppenliste: Für jeden Eintrag zählt die mittlere Einordnung.
+Genau getroffen bringt 2 Punkte, eine Stufe daneben 1 Punkt.
+Liegt die Mitte zwischen zwei Stufen, zählen beide als Treffer.
+Danach seht ihr, worüber ihr am meisten streitet. Die meisten Punkte gewinnen.`,
+  zeitstrahl: `Auf dem Zeitstrahl liegen am Anfang drei Ereignisse mit Jahr.
+Jede Runde kommt ein neues dazu. Alle wählen geheim die Lücke, in die es gehört.
+Die richtige Lücke bringt 2 Punkte, die Lücke direkt daneben 1 Punkt.
+Danach kommt das Ereignis mit seinem Jahr in die Reihe, und die Lücken werden enger.
+Mit Zeitlimit zählt am Ende die zuletzt angetippte Lücke. Die meisten Punkte gewinnen.`,
 };

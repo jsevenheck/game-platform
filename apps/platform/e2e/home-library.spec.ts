@@ -15,6 +15,8 @@ const expectedGames = [
   'Peilung',
   'Wortsperre',
   'Pinselblitz',
+  'Tierlist',
+  'Zeitstrahl',
 ];
 
 test.describe('home library', () => {
@@ -36,10 +38,11 @@ test.describe('home library', () => {
     await page.goto('/');
     const cards = page.getByTestId('game-library-card');
     await page.getByLabel('How many are you?').selectOption('2');
-    await expect(cards).toHaveCount(3);
+    await expect(cards).toHaveCount(4);
     await expect(cards.filter({ hasText: 'Scout' })).toBeVisible();
+    await expect(cards.filter({ hasText: 'Zeitstrahl' })).toBeVisible();
     await expect(cards.filter({ hasText: 'Kritzelagent' })).toHaveCount(0);
-    await expect(page.getByText('3 games fit')).toBeVisible();
+    await expect(page.getByText('4 games fit')).toBeVisible();
 
     await page.getByLabel('How many are you?').selectOption('Any number');
     await expect(cards).toHaveCount(expectedGames.length);

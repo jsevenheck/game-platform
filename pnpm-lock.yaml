@@ -381,7 +381,11 @@ importers:
 
   games/secret-signals: {}
 
+  games/tierlist: {}
+
   games/wortsperre: {}
+
+  games/zeitstrahl: {}
 
 packages:
 

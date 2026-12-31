@@ -15,6 +15,8 @@ import { registerFingerzeig } from '../../../games/fingerzeig/server/src/socketH
 import { registerPeilung } from '../../../games/peilung/server/src/socketHandlers';
 import { registerWortsperre } from '../../../games/wortsperre/server/src/socketHandlers';
 import { registerPinselblitz } from '../../../games/pinselblitz/server/src/socketHandlers';
+import { registerTierlist } from '../../../games/tierlist/server/src/socketHandlers';
+import { registerZeitstrahl } from '../../../games/zeitstrahl/server/src/socketHandlers';
 import { registerKritzelagent } from '../../../games/kritzelagent/server/src/socketHandlers';
 import { registerScout } from '../../../games/scout/server/src/socketHandlers';
 import { getRoom as getScoutRoom } from '../../../games/scout/server/src/models/room';
@@ -57,6 +59,8 @@ describe.each([
   ['peilung', (io: Server) => registerPeilung(io, '/g/peilung', testLogger)],
   ['wortsperre', (io: Server) => registerWortsperre(io, '/g/wortsperre', testLogger)],
   ['pinselblitz', (io: Server) => registerPinselblitz(io, '/g/pinselblitz', testLogger)],
+  ['tierlist', (io: Server) => registerTierlist(io, '/g/tierlist', testLogger)],
+  ['zeitstrahl', (io: Server) => registerZeitstrahl(io, '/g/zeitstrahl', testLogger)],
 ] as const)('%s autoJoinRoom for an existing seat', (gameId, register) => {
   const start = () => startMatch(gameId, register as Register, ['a', 'b', 'c', 'd', 'e']);
 

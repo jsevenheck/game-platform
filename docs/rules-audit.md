@@ -2,7 +2,7 @@
 
 ## Umfang
 
-Dieser Audit beschreibt den aktuellen Regelstand der vierzehn integrierten Spiele. Er trennt
+Dieser Audit beschreibt den aktuellen Regelstand der sechzehn integrierten Spiele. Er trennt
 regelnahe Adaptionen von eigenständigen Plattformvarianten und kennzeichnet bekannte
 Abweichungen ausdrücklich. Das ist keine juristische Marken- oder Copyright-Bewertung.
 
@@ -24,6 +24,8 @@ Abweichungen ausdrücklich. Das ist keine juristische Marken- oder Copyright-Bew
 | Peilung        | Eigenständiges Skalen-Ratespiel              | Keine externe Regelvorlage                          |
 | Wortsperre     | Eigenständiges Team-Erklärspiel              | Keine externe Regelvorlage                          |
 | Pinselblitz    | Eigenständiges Zeichen-Ratespiel             | Keine externe Regelvorlage                          |
+| Tierlist       | Eigenständiges Meinungsspiel                 | Keine externe Regelvorlage                          |
+| Zeitstrahl     | Eigenständiges Ordnungsspiel                 | Keine externe Regelvorlage                          |
 
 ## Quellen und Prüfpunkte
 
@@ -100,7 +102,7 @@ verlässlicher ziviler Sieg garantiert werden kann. Im Undercover-Modus bekommt 
 ähnliches Wort; bis zur Auflösung verrät die Ansicht niemandem, wer es hat. Beim Raten des Wortes
 sind Artikel, Umlautschreibweise und ein Tippfehler in längeren Wörtern erlaubt.
 
-### Blackout, Estimate, Kritzelagent, Bluff Quiz, Krakelpost, Fingerzeig, Peilung, Wortsperre und Pinselblitz
+### Blackout, Estimate, Kritzelagent, Bluff Quiz, Krakelpost, Fingerzeig, Peilung, Wortsperre, Pinselblitz, Tierlist und Zeitstrahl
 
 Für diese Spiele wurde keine eindeutige externe Vorlage als verbindlicher Regelstandard
 festgelegt. Sie werden gegen ihre eigenen README-, Core- und Server-Verträge geprüft:
@@ -134,6 +136,12 @@ festgelegt. Sie werden gegen ihre eigenen README-, Core- und Server-Verträge ge
   100 bis 40 Punkte nach Tempo, Durchschnitt der anderen fürs Zeichnen, Buchstabenhilfen in
   der zweiten Hälfte. Das Prinzip ist von Montagsmaler, Pictionary und skribbl.io bekannt;
   ein Regelabgleich fand nicht statt.
+- **Tierlist:** acht Einträge in fünf Stufen, geheim und bis zur Auflösung änderbar, die mittlere
+  Einordnung als Gruppenliste, 2 Punkte für die Mitte und 1 für eine Stufe daneben. Tierlisten
+  sind ein verbreitetes Internetformat; ein Regelabgleich fand nicht statt.
+- **Zeitstrahl:** drei Startereignisse, je Runde ein neues für alle gleichzeitig, 2 Punkte für
+  die richtige Lücke und 1 für die direkt daneben, wahlweise mit Uhr. Das Prinzip ist von
+  Timeline bekannt; ein Regelabgleich fand nicht statt.
 
 ## Verifikation
 

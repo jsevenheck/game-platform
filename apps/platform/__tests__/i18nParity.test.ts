@@ -23,6 +23,8 @@ const GAMES = [
   'peilung',
   'wortsperre',
   'pinselblitz',
+  'tierlist',
+  'zeitstrahl',
 ];
 
 const gameModules = import.meta.glob<{ en?: Tree; de?: Tree }>(

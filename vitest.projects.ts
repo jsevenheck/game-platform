@@ -197,6 +197,32 @@ export const pinselblitzProject = {
   },
 };
 
+export const tierlistProject = {
+  resolve: {
+    alias: [{ find: '@shared', replacement: resolve(GAMES_ROOT, 'tierlist/core/src') }],
+  },
+  test: {
+    name: 'tierlist',
+    include: ['games/tierlist/__tests__/**/*.test.ts'],
+    environment: 'node',
+    globals: true,
+    clearMocks: true,
+  },
+};
+
+export const zeitstrahlProject = {
+  resolve: {
+    alias: [{ find: '@shared', replacement: resolve(GAMES_ROOT, 'zeitstrahl/core/src') }],
+  },
+  test: {
+    name: 'zeitstrahl',
+    include: ['games/zeitstrahl/__tests__/**/*.test.ts'],
+    environment: 'node',
+    globals: true,
+    clearMocks: true,
+  },
+};
+
 export const allProjects = [
   platformProject,
   blackoutProject,
@@ -213,4 +239,6 @@ export const allProjects = [
   peilungProject,
   wortsperreProject,
   pinselblitzProject,
+  tierlistProject,
+  zeitstrahlProject,
 ];

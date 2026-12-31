@@ -1,7 +1,7 @@
 # Spielideen: Priorität, Machbarkeit und Integration
 
-Stand: 31.12.2026. Planungsgrundlage. **Gebaut sind** Zahlenbluff, Undercover-Modus und das
-Podium in Estimate, alles andere noch nicht.
+Stand: 31.12.2026. Planungsgrundlage. **Gebaut sind** Tierlist, Zeitstrahl,
+Zahlenbluff, der Undercover-Modus und das Podium in Estimate, alles andere noch nicht.
 
 Bewertet sind 19 Spiele einer verglichenen Partyspiel-Seite anhand ihrer dort veröffentlichten
 Kurzregeln (gespielt wurden sie nicht) und vier Kandidaten aus der früheren Recherche. Alle Titel
@@ -10,9 +10,9 @@ Fragenlisten.
 
 ## Ergebnis auf einen Blick
 
-**Empfohlene Reihenfolge:** Tierlist → Zeitstrahl → Wie gut kennst du mich? → Ein-Wort-Hinweise →
-Kritzel-Galerie. Zahlenbluff und der Undercover-Modus waren kleine Erweiterungen vorhandener Spiele
-und sind umgesetzt.
+**Empfohlene Reihenfolge:** Wie gut kennst du mich? → Ein-Wort-Hinweise → Kritzel-Galerie.
+Tierlist und Zeitstrahl sind als eigene Spiele gebaut, Zahlenbluff und der Undercover-Modus als
+Erweiterungen vorhandener Spiele.
 
 - **Nutzen:** Wie viel bringt es der Sammlung neu? (5 = echte Lücke, 1 = haben wir schon)
 - **Machbarkeit:** Wie gut geht es mit unserer Technik und unseren Inhalten? (5 = problemlos)
@@ -24,8 +24,8 @@ Die Punkte sind Einschätzungen, keine Messwerte.
 
 | Rang | Spiel                                            | Nutzen | Machbarkeit | Aufwand | Form                  |
 | ---: | ------------------------------------------------ | :----: | :---------: | :-----: | --------------------- |
-|    1 | Tierlist                                         |   5    |      5      |    M    | neues Spiel           |
-|    2 | Zeitstrahl                                       |   4    |      4      |    M    | neues Spiel           |
+|    1 | Tierlist                                         |   5    |      5      |    M    | gebaut                |
+|    2 | Zeitstrahl                                       |   4    |      4      |    M    | gebaut                |
 |    3 | Wie gut kennst du mich?                          |   5    |      5      |    M    | neues Spiel           |
 |    4 | Ein-Wort-Hinweise                                |   5    |      5      |    M    | neues Spiel           |
 |    5 | Kritzel-Galerie                                  |   4    |      4      |    M    | neues Spiel           |
@@ -66,42 +66,15 @@ anpassen. Wird etwas zum dritten oder vierten Mal gebraucht, lohnt sich ein geme
 
 ## Empfohlene Spiele
 
-### 1. Tierlist
+### 1. Tierlist und 2. Zeitstrahl (gebaut)
 
-**Ablauf:** Alle ordnen dieselben Einträge (etwa „Pizzabeläge“) geheim von S bis F ein. Die mittlere
-Einordnung der Gruppe ist die Lösung. Je näher daran, desto mehr Punkte.
+Beide sind eigene Spiele: [Tierlist](../games/tierlist/README.md) und
+[Zeitstrahl](../games/zeitstrahl/README.md). Die damals offenen Fragen sind so entschieden:
 
-- **Warum:** Völlig neu in der Sammlung, alle spielen gleichzeitig, und die gemeinsame Rangliste
-  liefert Gesprächsstoff.
-- **Abgrenzung:** Auch bei Herd Mentality denkt man wie die Gruppe, gibt aber nur eine Antwort.
-- **Integration:** Vorlage ist Herd Mentality (Eingabe, Auflösung, nächste Runde). Neu sind die
-  Einordnung und die Berechnung der Mitte.
-- **Oberfläche:** Eintrag antippen, Stufe antippen. Ziehen höchstens als Zusatz am Desktop.
-- **Inhalte:** rund 60 Themen mit je 8 Einträgen pro Sprache. Es sind Meinungen, also keine
-  Faktenprüfung.
-- **Personen:** 3–12. Zu zweit gibt es keine sinnvolle Gruppenmeinung.
-- **Risiko:** gering. Vorab zu klären: die Mitte bei gerader Personenzahl und ob die eigene Stimme
-  mitzählt.
-
-### 2. Zeitstrahl
-
-**Ablauf:** Eine gemeinsame Reihe beginnt mit einem Ereignis samt Jahr. Jede Runde sehen alle dasselbe
-neue Ereignis ohne Jahr und wählen geheim die passende Lücke. Danach kommt es in die Reihe, und die
-Lücken werden enger.
-
-- **Warum:** Schnell verstanden, alle spielen gleichzeitig, und es wird von selbst schwerer.
-- **Abgrenzung:** Estimate enthält viele Jahresfragen (39 von 135 nach Stichwortsuche). Das Prinzip
-  ist anders, das Thema ähnlich. Deshalb auch Filme, Erfindungen, Spiele und Marken aufnehmen und
-  Ereignisse aus Estimate weglassen.
-- **Integration:** Vorlage ist Fingerzeig (alle wählen, dann Auflösung), dazu die serverseitige Uhr
-  aus Pinselblitz.
-- **Oberfläche:** senkrechte Liste mit antippbaren Lücken, auf dem Handy scrollbar.
-- **Inhalte:** mindestens 150 Ereignisse. Jedes Jahr muss belegt sein, strittige Datierungen fallen
-  weg. In einer Partie darf kein Jahr doppelt vorkommen.
-- **Personen:** 2–12.
-- **Abweichung vom Vorbild:** Dort scheidet nach drei Fehlern aus, wer keine Leben mehr hat. Besser:
-  feste Kartenzahl und Punkte, damit niemand zusehen muss. Leben höchstens als Option.
-- **Risiko:** mittel, wegen der Faktenprüfung.
+- **Tierlist:** Die eigene Liste zählt zur Gruppe. Liegt die Mitte zwischen zwei Stufen, gelten beide
+  als Treffer. Fünf Stufen (S bis D) statt sechs, damit es auf dem Handy übersichtlich bleibt.
+- **Zeitstrahl:** Start mit drei Ereignissen, damit schon die erste Runde etwas zu entscheiden hat.
+  Feste Rundenzahl und Punkte statt Leben. Die Uhr ist abschaltbar.
 
 ### 3. Wie gut kennst du mich?
 
@@ -202,8 +175,7 @@ Tipps. Ein Zeitlimit gibt es weiterhin nicht, der Host kann aber ohne Fehlende w
 
 ## Vorschlag für die Umsetzung
 
-1. **Tierlist** bauen und in einer echten Runde ausprobieren.
-2. **Zeitstrahl**, parallel dazu die Ereignisliste prüfen.
-3. **Wie gut kennst du mich?** und **Ein-Wort-Hinweise**. Beide teilen sich den Ablauf mit Peilung.
-4. Danach neu bewerten: Was wurde wirklich gespielt? Erst dann über das vierte Zeichenspiel und die
+1. **Tierlist** und **Zeitstrahl** in echten Runden ausprobieren.
+2. **Wie gut kennst du mich?** und **Ein-Wort-Hinweise**. Beide teilen sich den Ablauf mit Peilung.
+3. Danach neu bewerten: Was wurde wirklich gespielt? Erst dann über das vierte Zeichenspiel und die
    zweite Reihe entscheiden.

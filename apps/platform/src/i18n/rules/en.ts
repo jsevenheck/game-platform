@@ -71,6 +71,16 @@ A correct guess is worth 100 points at once and falls to 40 by the end of the ti
 The drawer gets the average of what the others scored, so a clear picture pays off.
 At half time and at three quarters, one letter of longer words appears.
 Everyone draws equally often. Most points wins.`,
+  tierlist: `Everyone secretly sorts the same eight things into the tiers S, A, B, C and D. S is the best.
+All lists together make the group list: for each item, the middle placement counts.
+An exact match scores 2 points, one tier off scores 1 point.
+If the middle falls between two tiers, both count as a match.
+Then you see what you disagree about most. Most points wins.`,
+  zeitstrahl: `The timeline starts with three events and their years.
+Each round adds a new one. Everyone secretly picks the gap it belongs in.
+The right gap scores 2 points, the gap right next to it scores 1 point.
+Then the event joins the line with its year, and the gaps get tighter.
+With a time limit, the last gap you tapped counts. Most points wins.`,
 };
 
 export type RulesMessages = typeof rulesEn;
